@@ -105,7 +105,7 @@ class AppTheme {
       // Smooth fade + slide between screens on every platform.
       pageTransitionsTheme: const PageTransitionsTheme(builders: {
         TargetPlatform.android: SmoothPageTransitions(),
-        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.iOS: SmoothPageTransitions(),
         TargetPlatform.windows: SmoothPageTransitions(),
         TargetPlatform.linux: SmoothPageTransitions(),
         TargetPlatform.macOS: SmoothPageTransitions(),
