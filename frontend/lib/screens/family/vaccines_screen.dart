@@ -8,6 +8,7 @@ import '../../services/care_repository.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/state_views.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 String _d(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';
@@ -179,7 +180,7 @@ class _VaccinesScreenState extends State<VaccinesScreen> {
                   Text('· ${_d(e.value.first.due)}', style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
                 ]),
               ),
-              for (final d in e.value) _doseTile(c, d),
+              for (final (k, d) in e.value.indexed) FadeSlideIn(index: k, child: _doseTile(c, d)),
             ],
             const SizedBox(height: 8),
             Text('${c.source} Confirm dates with your EPI centre or Lady Health Worker.',
@@ -219,21 +220,14 @@ class _VaccinesScreenState extends State<VaccinesScreen> {
         borderRadius: BorderRadius.circular(22),
       ),
       child: Row(children: [
-        SizedBox(
-          width: 72,
-          height: 72,
-          child: Stack(alignment: Alignment.center, children: [
-            SizedBox.expand(
-              child: CircularProgressIndicator(
-                value: c.total == 0 ? 0 : c.given / c.total,
-                strokeWidth: 7,
-                backgroundColor: Colors.white24,
-                valueColor: AlwaysStoppedAnimation(AppColors.softGreen),
-              ),
-            ),
-            Text('${c.given}/${c.total}',
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16)),
-          ]),
+        AnimatedRing(
+          size: 72,
+          stroke: 7,
+          value: c.total == 0 ? 0 : c.given / c.total,
+          color: AppColors.softGreen,
+          track: Colors.white24,
+          child: Text('${c.given}/${c.total}',
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16)),
         ),
         const SizedBox(width: 16),
         Expanded(

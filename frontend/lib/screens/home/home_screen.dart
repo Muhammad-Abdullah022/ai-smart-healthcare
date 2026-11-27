@@ -6,6 +6,7 @@ import '../../core/theme/app_colors.dart';
 import '../../models/feature_catalog.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/medicine_repository.dart';
+import '../../widgets/motion.dart';
 import '../../widgets/offline_banner.dart';
 import '../assistant/voice_command_sheet.dart';
 import '../../widgets/pulse_line.dart';
@@ -49,7 +50,7 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
+              children: staggered([
                 const OfflineBanner(),
                 if (user?.familyMember == true) const _FamilyBanner(),
                 const _SosStrip(),
@@ -99,7 +100,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 for (final m in healthModules)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),
-                    child: SectionCard(
+                    child: Pressable(
+                      scale: 0.98,
+                      child: SectionCard(
                       padding: EdgeInsets.zero,
                       child: ListRow(
                         icon: m.icon,
@@ -110,6 +113,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         onTap: () => context.push('/module/${m.id}'),
                       ),
                     ),
+                    ),
                   ),
                 const SizedBox(height: 16),
                 Text(
@@ -117,7 +121,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 12, color: AppColors.textMuted),
                 ),
-              ],
+              ]),
             ),
           ),
         ],
@@ -137,16 +141,10 @@ class _Hero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final top = MediaQuery.of(context).padding.top;
-    return Container(
+    return LivingGradient(
       padding: EdgeInsets.fromLTRB(20, top + 12, 12, 20),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppColors.header, AppColors.primaryDeep],
-        ),
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
-      ),
+      colors: [AppColors.header, AppColors.primaryDeep, AppColors.header],
+      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(32)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -169,8 +167,11 @@ class _Hero extends StatelessWidget {
               ),
             ],
           ),
-          Text(name,
-              style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w800, height: 1.1)),
+          FadeSlideIn(
+            offset: 14,
+            child: Text(name,
+                style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w800, height: 1.1)),
+          ),
           const SizedBox(height: 4),
           const PulseLine(),
           const SizedBox(height: 4),
@@ -227,10 +228,13 @@ class _SosStrip extends StatelessWidget {
       onTap: () => context.push('/feature/12'),
       child: Row(
         children: [
-          CircleAvatar(
-            radius: 22,
-            backgroundColor: AppColors.critical,
-            child: Text(tr('SOS'), style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12)),
+          PulseRing(
+            color: AppColors.critical,
+            child: CircleAvatar(
+              radius: 22,
+              backgroundColor: AppColors.critical,
+              child: Text(tr('SOS'), style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12)),
+            ),
           ),
           SizedBox(width: 14),
           Expanded(
@@ -260,8 +264,8 @@ class _QuickAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(16),
+    return Pressable(
+      scale: 0.9,
       onTap: () => context.push('/feature/$feature'),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
@@ -271,7 +275,7 @@ class _QuickAction extends StatelessWidget {
               width: 56,
               height: 56,
               decoration: BoxDecoration(color: tint, shape: BoxShape.circle),
-              child: Icon(icon, color: color, size: 26),
+              child: FloatingIcon(distance: 2.5, seconds: 2 + feature % 3, child: Icon(icon, color: color, size: 26)),
             ),
             const SizedBox(height: 8),
             SizedBox(
@@ -302,7 +306,9 @@ class _BannerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fg = dark ? Colors.white : AppColors.deep;
-    return Padding(
+    return Pressable(
+      scale: 0.98,
+      child: Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
         color: dark ? AppColors.deep : AppColors.mint,
@@ -332,6 +338,7 @@ class _BannerCard extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }
@@ -375,7 +382,9 @@ class _MiniCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
+    return Pressable(
+      scale: 0.96,
+      child: Material(
       color: AppColors.card,
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
@@ -410,6 +419,7 @@ class _MiniCard extends StatelessWidget {
           ]),
         ),
       ),
+    ),
     );
   }
 }

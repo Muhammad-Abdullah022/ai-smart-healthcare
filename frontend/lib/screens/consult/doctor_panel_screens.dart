@@ -14,6 +14,7 @@ import '../../widgets/confirm_dialog.dart';
 import '../../widgets/state_views.dart';
 import 'consultation_screen.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 Color statusColor(String s) => switch (s) {
       'requested' => AppColors.records,
@@ -160,11 +161,14 @@ class _MyConsultationsScreenState extends State<MyConsultationsScreen> {
           return RefreshIndicator(
             onRefresh: _reload,
             child: ListView(padding: const EdgeInsets.all(16), children: [
-              for (final c in list)
-                ConsultTile(c: c, doctorView: false, onTap: () async {
-                  await openConsultation(context, c.id);
-                  _reload();
-                }),
+              for (final (i, c) in list.indexed)
+                FadeSlideIn(
+                  index: i,
+                  child: ConsultTile(c: c, doctorView: false, onTap: () async {
+                    await openConsultation(context, c.id);
+                    _reload();
+                  }),
+                ),
             ]),
           );
         },
@@ -471,8 +475,8 @@ class _DoctorPanelScreenState extends State<DoctorPanelScreen> {
                               ? 'Completed, declined and cancelled consultations appear here.'
                               : 'Consultations waiting for the patient (payment, reply) appear here.')
                     else
-                      for (final c in shown)
-                        ConsultTile(c: c, doctorView: true, onTap: () => _open(c.id)),
+                      for (final (i, c) in shown.indexed)
+                        FadeSlideIn(index: i, child: ConsultTile(c: c, doctorView: true, onTap: () => _open(c.id))),
                   ]),
                 ),
               ),

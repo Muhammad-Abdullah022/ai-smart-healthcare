@@ -13,6 +13,7 @@ import '../../widgets/state_views.dart';
 import '../labs/lab_options_screen.dart' show CityPickerScreen;
 import 'pharmacy_finder_screen.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 /// Feature 29: type a medicine, its strength (mg) and your city -> every brand of the same medicine with
 /// DRAP's official price (cheapest first) and the pharmacies in that city.
@@ -264,7 +265,8 @@ class _PriceComparisonScreenState extends State<PriceComparisonScreen> {
                   'name (e.g. Paracetamol).'),
             if (r.items.isNotEmpty) ...[
               _section('All brands (${r.items.length})', Icons.format_list_bulleted_rounded),
-              for (final i in r.items) _PriceCard(item: i, cheapest: _same(i, r.cheapest)),
+              for (final (k, i) in r.items.indexed)
+                FadeSlideIn(index: k, child: _PriceCard(item: i, cheapest: _same(i, r.cheapest))),
             ],
             if (r.otherBrands.isNotEmpty) ...[
               _section('Same medicine, price not in the official list', Icons.help_outline_rounded),

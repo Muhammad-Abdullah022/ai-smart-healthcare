@@ -6,6 +6,7 @@ import '../../providers/auth_provider.dart';
 import '../../services/care_repository.dart';
 import '../../widgets/state_views.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 /// "Your week in health" — the same summary that arrives as a notification every Sunday.
 class WeeklySummaryScreen extends StatefulWidget {
@@ -45,21 +46,17 @@ class _WeeklySummaryScreenState extends State<WeeklySummaryScreen> {
                 borderRadius: BorderRadius.circular(24),
               ),
               child: Row(children: [
-                SizedBox(
-                  width: 84,
-                  height: 84,
-                  child: Stack(alignment: Alignment.center, children: [
-                    SizedBox.expand(
-                      child: CircularProgressIndicator(
-                        value: pct == null ? 0 : pct / 100,
-                        strokeWidth: 8,
-                        backgroundColor: Colors.white24,
-                        valueColor: AlwaysStoppedAnimation(AppColors.softGreen),
-                      ),
-                    ),
-                    Text(pct == null ? '–' : '$pct%',
-                        style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)),
-                  ]),
+                AnimatedRing(
+                  size: 84,
+                  value: pct == null ? 0 : pct / 100,
+                  color: AppColors.softGreen,
+                  track: Colors.white24,
+                  child: pct == null
+                      ? const Text('–', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800))
+                      : AnimatedCount(
+                          value: pct,
+                          suffix: '%',
+                          style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)),
                 ),
                 const SizedBox(width: 16),
                 Expanded(

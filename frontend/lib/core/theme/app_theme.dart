@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../widgets/motion.dart';
 import 'app_colors.dart';
 
 /// Spacing values so every screen uses the same gaps.
@@ -101,6 +102,14 @@ class AppTheme {
         backgroundColor: AppColors.card,
       ),
       dividerTheme: DividerThemeData(color: AppColors.border, space: 1),
+      // Smooth fade + slide between screens on every platform.
+      pageTransitionsTheme: const PageTransitionsTheme(builders: {
+        TargetPlatform.android: SmoothPageTransitions(),
+        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.windows: SmoothPageTransitions(),
+        TargetPlatform.linux: SmoothPageTransitions(),
+        TargetPlatform.macOS: SmoothPageTransitions(),
+      }),
     );
   }
 }

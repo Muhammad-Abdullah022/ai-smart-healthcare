@@ -11,6 +11,7 @@ import '../../widgets/state_views.dart';
 import '../prescriptions/prescription_reader_screen.dart';
 import 'add_medicine_screen.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 /// Features 33, 35, 36: today's doses (mark taken/skipped, missed alerts) and the medicine list.
 class MedicinesScreen extends StatefulWidget {
@@ -172,7 +173,8 @@ class _MedicinesScreenState extends State<MedicinesScreen> {
                 for (final part in const ['Morning', 'Afternoon', 'Evening', 'Night'])
                   if (groups[part] != null) ...[
                     _partHeader(part),
-                    for (final d in groups[part]!) _DoseTile(dose: d, onLog: (st) => _log(d, st)),
+                    for (final (i, d) in groups[part]!.indexed)
+                      FadeSlideIn(index: i + 1, child: _DoseTile(dose: d, onLog: (st) => _log(d, st))),
                     const SizedBox(height: 8),
                   ],
               ],
@@ -216,7 +218,7 @@ class _MedicinesScreenState extends State<MedicinesScreen> {
             onRefresh: () async => _reload(),
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
-              children: [for (final m in meds) _MedicineCard(medicine: m, onStop: () => _stop(m))],
+              children: staggered([for (final m in meds) _MedicineCard(medicine: m, onStop: () => _stop(m))]),
             ),
           );
         },
@@ -271,21 +273,15 @@ class _ProgressCard extends StatelessWidget {
         boxShadow: AppColors.softShadow,
       ),
       child: Row(children: [
-        SizedBox(
-          width: 78,
-          height: 78,
-          child: Stack(alignment: Alignment.center, children: [
-            SizedBox.expand(
-              child: CircularProgressIndicator(
-                value: doses.isEmpty ? 0 : taken / doses.length,
-                strokeWidth: 8,
-                strokeCap: StrokeCap.round,
-                backgroundColor: Colors.white.withAlpha(40),
-                valueColor: AlwaysStoppedAnimation(AppColors.softGreen),
-              ),
-            ),
-            Text('$taken/${doses.length}',
-                style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800)),
+        AnimatedRing(
+          value: doses.isEmpty ? 0 : taken / doses.length,
+          color: AppColors.softGreen,
+          track: Colors.white.withAlpha(40),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            AnimatedCount(
+                value: taken, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800)),
+            Text('/${doses.length}',
+                style: const TextStyle(color: Colors.white70, fontSize: 15, fontWeight: FontWeight.w700)),
           ]),
         ),
         const SizedBox(width: 16),

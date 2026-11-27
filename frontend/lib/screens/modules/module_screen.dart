@@ -7,6 +7,7 @@ import '../../widgets/feature_page.dart';
 import '../../widgets/section_card.dart';
 import '../../widgets/state_views.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 /// One health area: all its features in a single calm list.
 class ModuleScreen extends StatelessWidget {
@@ -39,7 +40,7 @@ class ModuleScreen extends StatelessWidget {
           const _MindEaseHero(),
           const SizedBox(height: 16),
         ],
-        GroupedList(children: [
+        GroupedList(children: staggered([
           for (final f in module.features)
             // Features 2–5 (questions, prediction, triage, tests) live inside the Symptom Checker chat.
             // Features 1 and 13 (symptom checker + assistant) and 17 (MindEase) are the large cards above.
@@ -47,7 +48,7 @@ class ModuleScreen extends StatelessWidget {
                 !(module.id == 'diagnosis' && (f.number == 13 || f.number == 1)) &&
                 !(module.id == 'mental' && f.number == 17))
               FeatureTile(feature: f, color: module.color, tint: module.tint, inGroup: true),
-        ]),
+        ], step: 45)),
       ],
     );
   }

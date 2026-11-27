@@ -11,6 +11,7 @@ import '../../widgets/state_views.dart';
 import 'doctor_detail_screen.dart';
 import '../labs/lab_options_screen.dart' show CityPickerScreen;
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 Color get _lime => AppColors.softGreen;
 
@@ -351,7 +352,8 @@ class _DoctorListScreenState extends State<DoctorListScreen> {
               child: Text('${list.length} doctor${list.length == 1 ? '' : 's'} in $_city',
                   style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
             ),
-            for (final d in list) DoctorCard(doctor: d, onTap: () => _open(d)),
+            for (final (i, d) in list.indexed)
+              FadeSlideIn(index: i, child: DoctorCard(doctor: d, onTap: () => _open(d))),
             if (list.isEmpty)
               Padding(
                 padding: EdgeInsets.fromLTRB(4, 8, 4, 14),
