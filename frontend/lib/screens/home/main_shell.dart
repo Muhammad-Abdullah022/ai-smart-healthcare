@@ -1,33 +1,70 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../core/i18n/lang.dart';
+import '../../services/consultation_repository.dart';
+import '../../widgets/motion.dart';
 
 /// Bottom navigation bar shared by the 4 main tabs.
-class MainShell extends StatelessWidget {
+/// The chosen tab's icon bounces, and the bell rings when a new notification arrives.
+class MainShell extends StatefulWidget {
   const MainShell({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
 
   @override
+  State<MainShell> createState() => _MainShellState();
+}
+
+class _MainShellState extends State<MainShell> {
+  int _rings = 0;
+  StreamSubscription? _sub;
+
+  @override
+  void initState() {
+    super.initState();
+    _sub = LiveEvents.instance.events.listen((e) {
+      if (e['type'] == 'notification' && mounted) setState(() => _rings++);
+    });
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final shell = widget.navigationShell;
     return Scaffold(
-      body: navigationShell,
+      body: shell,
       bottomNavigationBar: NavigationBar(
-        selectedIndex: navigationShell.currentIndex,
-        onDestinationSelected: (index) => navigationShell.goBranch(
-          index,
-          initialLocation: index == navigationShell.currentIndex,
-        ),
+        selectedIndex: shell.currentIndex,
+        onDestinationSelected: (index) {
+          HapticFeedback.selectionClick();
+          shell.goBranch(index, initialLocation: index == shell.currentIndex);
+        },
         destinations: [
-          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: tr('Home')),
           NavigationDestination(
-              icon: Icon(Icons.folder_outlined), selectedIcon: Icon(Icons.folder), label: tr('Records')),
+              icon: const Icon(Icons.home_outlined),
+              selectedIcon: const BounceIn(child: Icon(Icons.home)),
+              label: tr('Home')),
           NavigationDestination(
-              icon: Icon(Icons.notifications_outlined),
-              selectedIcon: Icon(Icons.notifications),
+              icon: const Icon(Icons.folder_outlined),
+              selectedIcon: const BounceIn(child: Icon(Icons.folder)),
+              label: tr('Records')),
+          NavigationDestination(
+              icon: RingOnChange(signal: _rings, child: const Icon(Icons.notifications_outlined)),
+              selectedIcon: const BounceIn(child: Icon(Icons.notifications)),
               label: tr('Alerts')),
           NavigationDestination(
-              icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: tr('Profile')),
+              icon: const Icon(Icons.person_outline),
+              selectedIcon: const BounceIn(child: Icon(Icons.person)),
+              label: tr('Profile')),
         ],
       ),
     );

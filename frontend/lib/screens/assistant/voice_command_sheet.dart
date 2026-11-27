@@ -8,6 +8,7 @@ import '../../providers/auth_provider.dart';
 import '../../services/api_client.dart';
 import '../../services/assistant_repository.dart';
 import '../../services/voice_service.dart';
+import '../../widgets/motion.dart';
 
 /// "Bol kar poochiye": tap the mic, ask in Urdu / Roman Urdu / English, hear the answer.
 /// Examples: "meri dawai kab hai?", "آج کی دوائیں", "mera BP kitna tha", "blood donors kholo".
@@ -155,6 +156,15 @@ class _VoiceSheetState extends State<_VoiceSheet> {
             ),
           ),
           const SizedBox(height: 14),
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 250),
+            child: _listening
+                ? WaveBars(key: const ValueKey('w'), color: AppColors.critical, bars: 9)
+                : _thinking
+                    ? TypingDots(key: const ValueKey('t'), color: AppColors.accent)
+                    : const SizedBox(key: ValueKey('n'), height: 28),
+          ),
+          const SizedBox(height: 8),
           Text(
             _listening
                 ? (_lang == 'en' ? 'Listening… speak now' : 'سن رہا ہوں… بولیں')

@@ -9,6 +9,7 @@ import '../../services/api_client.dart';
 import '../../services/mental_repository.dart';
 import '../../widgets/app_button.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 /// One step of a breathing pattern.
 class BreathStep {
@@ -150,12 +151,36 @@ class _BreathingScreenState extends State<BreathingScreen> {
                 curve: Curves.easeInOut,
                 width: size,
                 height: size,
-                decoration: BoxDecoration(color: AppColors.accentTint, shape: BoxShape.circle),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  // Breathe in = green, hold = gold, breathe out = calm purple.
+                  gradient: RadialGradient(colors: [
+                    !_running
+                        ? AppColors.accentTint
+                        : step.expand == true
+                            ? AppColors.softGreen
+                            : step.expand == false
+                                ? AppColors.mindTint
+                                : AppColors.warningTint,
+                    AppColors.accentTint,
+                  ]),
+                  boxShadow: [
+                    BoxShadow(
+                      color: (step.expand == false ? AppColors.mind : AppColors.accent).withAlpha(_running ? 70 : 25),
+                      blurRadius: size / 4,
+                      spreadRadius: size / 20,
+                    ),
+                  ],
+                ),
                 alignment: Alignment.center,
-                child: Text(
-                  _running ? '${step.label}\n$remaining' : 'Ready',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.primary),
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 400),
+                  child: Text(
+                    _running ? '${step.label}\n$remaining' : 'Ready',
+                    key: ValueKey(_running ? step.label : 'ready'),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.primary),
+                  ),
                 ),
               ),
             ),

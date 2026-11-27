@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/theme/app_colors.dart';
 import '../core/i18n/lang.dart';
+import 'motion.dart';
 
 /// Asks "Are you sure?" and returns true only if the user confirms.
 Future<bool> showConfirmDialog(
@@ -42,8 +43,19 @@ void showMessage(BuildContext context, String message, {bool error = false}) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
-      content: Text(message),
-      backgroundColor: error ? AppColors.critical : AppColors.primary,
+      content: error
+          ? ShakeIn(child: Row(children: [
+              const Icon(Icons.error_outline, color: Colors.white),
+              const SizedBox(width: 10),
+              Expanded(child: Text(message)),
+            ]))
+          : Row(children: [
+              const AnimatedCheck(size: 22),
+              const SizedBox(width: 10),
+              Expanded(child: Text(message)),
+            ]),
+      backgroundColor: error ? AppColors.critical : AppColors.header,
       behavior: SnackBarBehavior.floating,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
     ));
 }

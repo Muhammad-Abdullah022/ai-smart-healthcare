@@ -669,7 +669,11 @@ class _Typing extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.accent)),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: AppColors.border)),
+            child: TypingDots(color: AppColors.accent),
+          ),
           const SizedBox(width: 10),
           Flexible(child: Text(text, style: TextStyle(color: AppColors.textMuted))),
         ]),

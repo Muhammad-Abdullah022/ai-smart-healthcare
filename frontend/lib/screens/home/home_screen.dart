@@ -151,7 +151,7 @@ class _Hero extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(greeting, style: const TextStyle(color: Color(0xFFB8C6CF), fontSize: 15)),
+                child: TypewriterText(greeting, style: const TextStyle(color: Color(0xFFB8C6CF), fontSize: 15)),
               ),
               IconButton(
                 tooltip: tr('Search'),

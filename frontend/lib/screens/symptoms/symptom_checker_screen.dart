@@ -290,7 +290,11 @@ class _Typing extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.accent)),
+            Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: AppColors.border)),
+            child: TypingDots(color: AppColors.accent),
+          ),
             SizedBox(width: 10),
             Text(tr('Thinking…'), style: TextStyle(color: AppColors.textMuted)),
           ],

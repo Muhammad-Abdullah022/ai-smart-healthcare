@@ -37,6 +37,12 @@ class _MedicinesScreenState extends State<MedicinesScreen> {
   Future<void> _log(Dose d, String status) async {
     try {
       await _repo.logIntake(d.medicineId, d.time, status);
+      if (status == 'taken' && mounted) {
+        // Little party: tick + confetti; a message when every dose of the day is done.
+        final doses = await _today.catchError((_) => <Dose>[]);
+        final left = doses.where((x) => x.status != 'taken' && x.status != 'skipped' && !(x.medicineId == d.medicineId && x.time == d.time)).length;
+        if (mounted) celebrate(context, message: left == 0 ? 'All doses done today! 🎉' : null);
+      }
       _reload();
     } on ApiException catch (e) {
       if (mounted) showMessage(context, e.message, error: true);
@@ -517,11 +523,16 @@ class _MedicineCard extends StatelessWidget {
               const SizedBox(height: 5),
               ClipRRect(
                 borderRadius: BorderRadius.circular(6),
-                child: LinearProgressIndicator(
-                  value: total == 0 ? 0 : done / total,
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 0, end: total == 0 ? 0 : done / total),
+                  duration: const Duration(milliseconds: 900),
+                  curve: Curves.easeOutCubic,
+                  builder: (context, v, _) => LinearProgressIndicator(
+                  value: v,
                   minHeight: 6,
                   backgroundColor: AppColors.primaryTint,
                   valueColor: AlwaysStoppedAnimation(AppColors.accent),
+                ),
                 ),
               ),
             ]),

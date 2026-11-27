@@ -106,6 +106,7 @@ class _VaccinesScreenState extends State<VaccinesScreen> {
             lastDate: now);
         if (on == null) return;
         await _repo.markGiven(c.id, d.key, on);
+        if (mounted) celebrate(context, message: '${d.vaccine} ✓');
       }
       _reload();
     } on ApiException catch (e) {

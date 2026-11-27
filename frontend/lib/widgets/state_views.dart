@@ -14,6 +14,19 @@ class LoadingView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // A full screen of data loading -> shimmering placeholder cards; a small area -> the capsule.
+    return LayoutBuilder(builder: (context, c) {
+      if (c.maxHeight.isFinite && c.maxHeight > 320 && c.maxWidth > 260) {
+        return Align(
+          alignment: Alignment.topCenter,
+          child: SkeletonList(items: (c.maxHeight / 92).floor().clamp(3, 7)),
+        );
+      }
+      return _capsule();
+    });
+  }
+
+  Widget _capsule() {
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,

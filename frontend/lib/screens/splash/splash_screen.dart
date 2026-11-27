@@ -5,6 +5,7 @@ import '../../core/config/app_config.dart';
 import '../../core/theme/app_colors.dart';
 import '../../providers/auth_provider.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 /// First screen: brand gradient, centred animated logo and a small loading indicator.
 /// Checks for a saved login, then the router moves on automatically.
@@ -100,13 +101,16 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
                               BoxShadow(color: Colors.black.withAlpha(45), blurRadius: 28, offset: const Offset(0, 12)),
                             ],
                           ),
-                          child: Stack(alignment: Alignment.center, children: [
-                            Icon(Icons.favorite_rounded, size: 64, color: AppColors.green),
-                            Padding(
-                              padding: EdgeInsets.only(bottom: 6),
-                              child: Icon(Icons.add_rounded, size: 30, color: Colors.white),
-                            ),
-                          ]),
+                          child: Heartbeat(
+                            amount: 0.12,
+                            child: Stack(alignment: Alignment.center, children: [
+                              Icon(Icons.favorite_rounded, size: 64, color: AppColors.green),
+                              Padding(
+                                padding: EdgeInsets.only(bottom: 6),
+                                child: Icon(Icons.add_rounded, size: 30, color: Colors.white),
+                              ),
+                            ]),
+                          ),
                         ),
                       ),
                     ),

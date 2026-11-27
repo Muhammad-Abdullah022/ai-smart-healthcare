@@ -102,6 +102,7 @@ class AppTheme {
         backgroundColor: AppColors.card,
       ),
       dividerTheme: DividerThemeData(color: AppColors.border, space: 1),
+      progressIndicatorTheme: ProgressIndicatorThemeData(color: AppColors.accent, refreshBackgroundColor: AppColors.card),
       // Smooth fade + slide between screens on every platform.
       pageTransitionsTheme: const PageTransitionsTheme(builders: {
         TargetPlatform.android: SmoothPageTransitions(),

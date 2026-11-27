@@ -326,8 +326,7 @@ class _CompanionChatScreenState extends State<CompanionChatScreen> {
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 10),
                   child: Row(children: [
-                    SizedBox(
-                        width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.mind)),
+                    TypingDots(color: AppColors.mind, size: 7),
                     const SizedBox(width: 10),
                     Text((_stages[_lang.code] ?? _stages['en']!)[_stage],
                         style: TextStyle(color: AppColors.textMuted)),

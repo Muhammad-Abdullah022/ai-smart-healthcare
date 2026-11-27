@@ -49,7 +49,13 @@ class TrendChart extends StatelessWidget {
         SizedBox(
           height: 150,
           width: double.infinity,
-          child: CustomPaint(painter: _TrendPainter(points, color)),
+          // The line draws itself from left to right.
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: 1),
+            duration: const Duration(milliseconds: 1100),
+            curve: Curves.easeOutCubic,
+            builder: (context, t, _) => CustomPaint(painter: _TrendPainter(points, color, t)),
+          ),
         ),
         const SizedBox(height: 6),
         Row(
@@ -67,10 +73,11 @@ class TrendChart extends StatelessWidget {
 }
 
 class _TrendPainter extends CustomPainter {
-  _TrendPainter(this.points, this.color);
+  _TrendPainter(this.points, this.color, [this.progress = 1]);
 
   final List<TrendPoint> points;
   final Color color;
+  final double progress;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -106,10 +113,15 @@ class _TrendPainter extends CustomPainter {
         } else {
           path.lineTo(x, y);
         }
-        canvas.drawCircle(Offset(x, y), 3.5, Paint()..color = c);
+        if (i / (points.length - 1) <= progress + 0.001) canvas.drawCircle(Offset(x, y), 3.5, Paint()..color = c);
+      }
+      final metrics = path.computeMetrics().toList();
+      final drawn = Path();
+      for (final m in metrics) {
+        drawn.addPath(m.extractPath(0, m.length * progress), Offset.zero);
       }
       canvas.drawPath(
-        path,
+        drawn,
         Paint()
           ..color = c
           ..style = PaintingStyle.stroke
@@ -120,5 +132,5 @@ class _TrendPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_TrendPainter old) => old.points != points;
+  bool shouldRepaint(_TrendPainter old) => old.points != points || old.progress != progress;
 }

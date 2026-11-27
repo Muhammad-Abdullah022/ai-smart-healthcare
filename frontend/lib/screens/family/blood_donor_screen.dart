@@ -274,6 +274,7 @@ class _RequestsTabState extends State<_RequestsTab> {
     }
     try {
       await _repo.respond(id, accept);
+      if (accept && mounted) celebrate(context, message: 'Thank you, hero! ❤');
       _reload();
     } on ApiException catch (e) {
       if (mounted) showMessage(context, e.message, error: true);
@@ -462,7 +463,7 @@ class _DonorTabState extends State<_DonorTab> {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(color: _bloodTint, borderRadius: BorderRadius.circular(16)),
         child: const Row(children: [
-          Icon(Icons.volunteer_activism, color: _blood, size: 30),
+          DrippingDrop(child: Icon(Icons.bloodtype_rounded, color: _blood, size: 32)),
           SizedBox(width: 12),
           Expanded(
             child: Text(

@@ -305,7 +305,11 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
             child: Icon(icon, size: 19, color: color),
           ),
           FittedBox(
-            child: Text(value, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.deep)),
+            child: int.tryParse(value) != null
+                ? AnimatedCount(
+                    value: int.parse(value),
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.deep))
+                : Text(value, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.deep)),
           ),
           Text(label, style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
         ]),
@@ -318,11 +322,16 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
           Expanded(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(6),
-              child: LinearProgressIndicator(
-                value: total == 0 ? 0 : n / total,
-                minHeight: 9,
-                backgroundColor: AppColors.mint,
-                color: AppColors.green,
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: total == 0 ? 0 : n / total),
+                duration: const Duration(milliseconds: 900),
+                curve: Curves.easeOutCubic,
+                builder: (context, v, _) => LinearProgressIndicator(
+                  value: v,
+                  minHeight: 9,
+                  backgroundColor: AppColors.mint,
+                  color: AppColors.green,
+                ),
               ),
             ),
           ),

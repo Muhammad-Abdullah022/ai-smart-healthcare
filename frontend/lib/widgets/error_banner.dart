@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_colors.dart';
+import 'motion.dart';
 
 /// Red box with an error message, shown inside forms.
 class ErrorBanner extends StatelessWidget {
@@ -10,7 +11,10 @@ class ErrorBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    // Shakes and buzzes once when it appears, so the user notices what went wrong.
+    return ShakeIn(
+      key: ValueKey(message),
+      child: Container(
       padding: const EdgeInsets.all(12),
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
@@ -21,9 +25,10 @@ class ErrorBanner extends StatelessWidget {
         children: [
           Icon(Icons.error_outline, color: AppColors.critical),
           const SizedBox(width: 8),
-          Expanded(child: Text(message, style: const TextStyle(color: Color(0xFF991B1B)))),
+          Expanded(child: Text(message, style: TextStyle(color: AppColors.critical))),
         ],
       ),
+    ),
     );
   }
 }

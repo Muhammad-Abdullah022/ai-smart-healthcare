@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -7,6 +9,7 @@ import '../../providers/auth_provider.dart';
 import '../../services/api_client.dart';
 import '../../widgets/section_card.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 /// Feature 12: SOS. Numbers are shown at once (no waiting for the server);
 /// pressing the button records the emergency and prepares a message for contacts.
@@ -24,6 +27,37 @@ class _SosScreenState extends State<SosScreen> {
   bool _sending = false;
   Map<String, dynamic>? _result;
   String? _error;
+  int? _count; // 3-2-1 countdown before sending (tap again to cancel)
+  Timer? _timer;
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  void _press() {
+    if (_sending) return;
+    if (_count != null) {
+      // Pressed by mistake: cancel.
+      _timer?.cancel();
+      setState(() => _count = null);
+      return;
+    }
+    HapticFeedback.heavyImpact();
+    setState(() => _count = 3);
+    _timer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) return t.cancel();
+      HapticFeedback.mediumImpact();
+      if (_count! <= 1) {
+        t.cancel();
+        setState(() => _count = null);
+        _trigger();
+      } else {
+        setState(() => _count = _count! - 1);
+      }
+    });
+  }
 
   Future<void> _trigger() async {
     setState(() {
@@ -51,11 +85,14 @@ class _SosScreenState extends State<SosScreen> {
         children: [
           Center(
             child: GestureDetector(
-              onTap: _sending ? null : _trigger,
+              onTap: _sending ? null : _press,
               child: Semantics(
                 button: true,
                 label: tr('Send SOS'),
-                child: Container(
+                child: PulseRing(
+                  color: AppColors.critical,
+                  size: 190,
+                  child: Container(
                   width: 190,
                   height: 190,
                   decoration: BoxDecoration(
@@ -68,7 +105,30 @@ class _SosScreenState extends State<SosScreen> {
                   alignment: Alignment.center,
                   child: _sending
                       ? const CircularProgressIndicator(color: Colors.white)
-                      : Column(
+                      : _count != null
+                          ? Stack(alignment: Alignment.center, children: [
+                              SizedBox(
+                                width: 160,
+                                height: 160,
+                                child: TweenAnimationBuilder<double>(
+                                  tween: Tween(begin: 0, end: 1),
+                                  duration: const Duration(seconds: 3),
+                                  builder: (context, v, _) => CircularProgressIndicator(
+                                      value: v, strokeWidth: 6, color: Colors.white, backgroundColor: Colors.white24),
+                                ),
+                              ),
+                              Column(mainAxisSize: MainAxisSize.min, children: [
+                                AnimatedSwitcher(
+                                  duration: const Duration(milliseconds: 250),
+                                  transitionBuilder: (c, a) => ScaleTransition(scale: a, child: c),
+                                  child: Text('$_count',
+                                      key: ValueKey(_count),
+                                      style: const TextStyle(color: Colors.white, fontSize: 56, fontWeight: FontWeight.w900)),
+                                ),
+                                const Text('Tap to cancel', style: TextStyle(color: Colors.white, fontSize: 13)),
+                              ]),
+                            ])
+                          : Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(tr('SOS'),
@@ -77,6 +137,7 @@ class _SosScreenState extends State<SosScreen> {
                                 style: const TextStyle(color: Colors.white, fontSize: 14)),
                           ],
                         ),
+                ),
                 ),
               ),
             ),

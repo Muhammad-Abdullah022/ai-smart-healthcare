@@ -13,6 +13,7 @@ import '../../../services/mental_repository.dart';
 import 'companion_chat_screen.dart';
 import 'companion_insights_screen.dart';
 import '../../../core/i18n/lang.dart';
+import '../../../widgets/motion.dart';
 
 /// MindEase flow, step 1 and 2: mood check-in, then an affirmation with small tips,
 /// then "Talk about it" opens the companion chat (step 3).
@@ -24,6 +25,7 @@ class MoodCheckInScreen extends StatefulWidget {
 }
 
 class _MoodCheckInScreenState extends State<MoodCheckInScreen> {
+  String? _tapped; // the mood just pressed (it grows and spins before saving)
   String _lang = 'en';
   CheckInMood? _mood;
   bool _saving = false;
@@ -143,9 +145,26 @@ class _MoodCheckInScreenState extends State<MoodCheckInScreen> {
                 borderRadius: BorderRadius.circular(18),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(18),
-                  onTap: _saving ? null : () => _pick(m),
+                  onTap: _saving
+                      ? null
+                      : () {
+                          setState(() => _tapped = m.key);
+                          Future.delayed(const Duration(milliseconds: 380), () {
+                            if (mounted) _pick(m);
+                          });
+                        },
                   child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    Text(m.emoji, style: const TextStyle(fontSize: 34)),
+                    AnimatedScale(
+                      scale: _tapped == m.key ? 1.45 : 1,
+                      duration: const Duration(milliseconds: 380),
+                      curve: Curves.elasticOut,
+                      child: AnimatedRotation(
+                        turns: _tapped == m.key ? 0.08 : 0,
+                        duration: const Duration(milliseconds: 380),
+                        child: FloatingIcon(
+                            distance: 3, seconds: 2 + m.score % 3, child: Text(m.emoji, style: const TextStyle(fontSize: 34))),
+                      ),
+                    ),
                     const SizedBox(height: 6),
                     Text(m.t(m.label, _lang),
                         style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: m.color)),
@@ -171,10 +190,13 @@ class _MoodCheckInScreenState extends State<MoodCheckInScreen> {
           child: TextButton.icon(
             icon: const Icon(Icons.arrow_back, size: 18),
             label: Text(tr('Change mood')),
-            onPressed: () => setState(() => _mood = null),
+            onPressed: () => setState(() {
+              _mood = null;
+              _tapped = null;
+            }),
           ),
         ),
-        Center(child: Text(m.emoji, style: const TextStyle(fontSize: 56))),
+        Center(child: BounceIn(ms: 700, child: Text(m.emoji, style: const TextStyle(fontSize: 56)))),
         const SizedBox(height: 8),
         Center(
           child: Text(m.t(m.label, _lang),
