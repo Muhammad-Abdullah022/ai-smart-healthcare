@@ -8,6 +8,7 @@ import '../../providers/auth_provider.dart';
 import '../../services/mental_repository.dart';
 import '../../widgets/state_views.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 /// One guided step: what to do and for how long.
 class GuideStep {
@@ -299,7 +300,7 @@ class _WellnessPlanScreenState extends State<WellnessPlanScreen> {
     final allDone = [for (var i = 1; i <= sessions.length; i++) _done(day, i)].every((x) => x);
     final locked = day > current;
     final open = openDay == day;
-    return Container(
+    return FadeSlideIn(child: Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
         color: AppColors.card,
@@ -349,7 +350,7 @@ class _WellnessPlanScreenState extends State<WellnessPlanScreen> {
             ]),
           ),
       ]),
-    );
+    ));
   }
 }
 

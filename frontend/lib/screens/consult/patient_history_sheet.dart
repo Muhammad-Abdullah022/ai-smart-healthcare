@@ -5,6 +5,7 @@ import '../../services/api_client.dart';
 import '../../services/consultation_repository.dart';
 import '../../widgets/state_views.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 /// Doctor: the patient's health history (only when the patient has shared it in this consultation).
 Future<void> showPatientHistory(BuildContext context, ConsultationRepository repo, String consultationId) {
@@ -184,7 +185,7 @@ class _HistoryBody extends StatelessWidget {
         child: child,
       );
 
-  static Widget _line(String title, String body, {bool warn = false}) => Container(
+  static Widget _line(String title, String body, {bool warn = false}) => FadeSlideIn(child: Container(
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
@@ -199,7 +200,7 @@ class _HistoryBody extends StatelessWidget {
             Text(body.trim(), style: TextStyle(fontSize: 12.5, color: AppColors.text, height: 1.35)),
           ],
         ]),
-      );
+      ));
 }
 
 extension on String {

@@ -11,6 +11,7 @@ import '../../widgets/confirm_dialog.dart';
 import '../../widgets/state_views.dart';
 import '../labs/lab_options_screen.dart' show CityPickerScreen;
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 /// Feature 28: pharmacies in the user's city — real ones found online, the government hospital pharmacy
 /// (free medicines for registered patients) and demo entries (labelled). Stock is not live: call to check.
@@ -216,7 +217,7 @@ class _PharmacyCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = pharmacy;
     final govt = p.kind == 'government';
-    return Container(
+    return FadeSlideIn(child: Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.fromLTRB(14, 14, 10, 10),
       decoration: BoxDecoration(
@@ -264,7 +265,7 @@ class _PharmacyCard extends StatelessWidget {
             ),
           ),
       ]),
-    );
+    ));
   }
 
   static Widget _tag(String t, Color fg, Color bg) => Container(

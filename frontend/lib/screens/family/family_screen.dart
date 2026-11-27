@@ -9,6 +9,7 @@ import '../../services/care_repository.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/state_views.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 const relations = {
   'mother': 'Mother (Ammi)',
@@ -150,7 +151,7 @@ class _FamilyScreenState extends State<FamilyScreen> {
       if (m.age != null) '${m.age} years',
       if (m.bloodGroup != 'Unknown') m.bloodGroup,
     ].join(' · ');
-    return Container(
+    return FadeSlideIn(child: Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
         color: AppColors.card,
@@ -189,7 +190,7 @@ class _FamilyScreenState extends State<FamilyScreen> {
             ),
         ]),
       ),
-    );
+    ));
   }
 }
 

@@ -7,6 +7,7 @@ import '../../services/api_client.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/state_views.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 const issueCategories = {
   'payment': 'Payment',
@@ -119,7 +120,7 @@ class IssueTile extends StatelessWidget {
     final color = issueStatusColor(status);
     final msgs = issue['messages'] as List? ?? const [];
     final last = msgs.isEmpty ? '' : '${(msgs.last as Map)['text']}';
-    return Container(
+    return FadeSlideIn(child: Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(16), boxShadow: AppColors.softShadow),
       child: ListTile(
@@ -151,7 +152,7 @@ class IssueTile extends StatelessWidget {
           child: Text(issueStatusText(status), style: TextStyle(fontSize: 11, color: color, fontWeight: FontWeight.w700)),
         ),
       ),
-    );
+    ));
   }
 }
 

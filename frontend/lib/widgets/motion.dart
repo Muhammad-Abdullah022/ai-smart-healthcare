@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 
 /// Small motion toolkit that makes the app feel alive:
 ///  * [FadeSlideIn]  – items glide in one after another when a screen opens
@@ -12,10 +13,12 @@ import 'package:flutter/material.dart';
 
 /// Slides up and fades in after [index] × [step]. Plays once per widget.
 class FadeSlideIn extends StatefulWidget {
-  const FadeSlideIn({super.key, required this.child, this.index = 0, this.step = 60, this.offset = 24});
+  const FadeSlideIn({super.key, required this.child, this.index, this.step = 60, this.offset = 24});
 
   final Widget child;
-  final int index;
+
+  /// Position in the list. Leave empty: items built in the same frame get 0, 1, 2… automatically.
+  final int? index;
   final int step; // ms between items
   final double offset; // px it slides from
 
@@ -24,6 +27,20 @@ class FadeSlideIn extends StatefulWidget {
 }
 
 class _FadeSlideInState extends State<FadeSlideIn> with SingleTickerProviderStateMixin {
+  static int _frameCount = 0;
+  static bool _resetPending = false;
+
+  static int _autoIndex() {
+    if (!_resetPending) {
+      _resetPending = true;
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        _frameCount = 0;
+        _resetPending = false;
+      });
+    }
+    return _frameCount++;
+  }
+
   late final AnimationController _c =
       AnimationController(vsync: this, duration: const Duration(milliseconds: 520));
   late final Animation<double> _t = CurvedAnimation(parent: _c, curve: Curves.easeOutCubic);
@@ -31,7 +48,7 @@ class _FadeSlideInState extends State<FadeSlideIn> with SingleTickerProviderStat
   @override
   void initState() {
     super.initState();
-    final delay = Duration(milliseconds: math.min(widget.index, 12) * widget.step);
+    final delay = Duration(milliseconds: math.min(widget.index ?? _autoIndex(), 12) * widget.step);
     Future.delayed(delay, () {
       if (mounted) _c.forward();
     });

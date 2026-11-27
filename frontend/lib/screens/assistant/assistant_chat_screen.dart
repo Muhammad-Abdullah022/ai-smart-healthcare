@@ -20,6 +20,7 @@ import '../symptoms/symptom_history_screen.dart';
 import 'chat_history_screen.dart';
 import 'voice_settings_sheet.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 /// One item in the chat list.
 class _Item {
@@ -500,7 +501,7 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
                   controller: _scroll,
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                   children: [
-                    for (final i in _items) _buildItem(i),
+                    for (final i in _items) FadeSlideIn(offset: 12, step: 35, child: _buildItem(i)),
                     if (_busy) _Typing(text: _busyText),
                   ],
                 ),

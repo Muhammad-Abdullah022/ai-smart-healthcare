@@ -45,7 +45,7 @@ class ConsultTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = statusColor(c.status);
     final name = doctorView ? c.patientName : c.doctorName;
-    return Container(
+    return FadeSlideIn(child: Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
           color: AppColors.card, borderRadius: BorderRadius.circular(16), boxShadow: AppColors.softShadow),
@@ -102,7 +102,7 @@ class ConsultTile extends StatelessWidget {
           ]),
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -709,7 +709,7 @@ class _DoctorPanelScreenState extends State<DoctorPanelScreen> {
       'payment_submitted' => ('Check payment', Icons.receipt_long_outlined, AppColors.medicine),
       _ => ('Write prescription', Icons.edit_note, AppColors.green),
     };
-    return Container(
+    return FadeSlideIn(child: Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
         color: AppColors.card,
@@ -768,7 +768,7 @@ class _DoctorPanelScreenState extends State<DoctorPanelScreen> {
           ]),
         ),
       ),
-    );
+    ));
   }
 }
 

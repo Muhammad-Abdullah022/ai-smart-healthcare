@@ -12,6 +12,7 @@ import '../../widgets/confirm_dialog.dart';
 import '../../widgets/state_views.dart';
 import 'pharmacy_finder_screen.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 /// Feature 30 (+37): search any medicine by brand or salt; open it to see what it is for,
 /// side effects, warnings and every other brand with the SAME salt (e.g. Naprox -> Naprosyn, Neoprox).
@@ -395,7 +396,7 @@ class _MedicineDetailScreenState extends State<MedicineDetailScreen> {
 
   Widget _info(IconData icon, String label, String text, {bool warn = false}) {
     if (text.trim().isEmpty) return const SizedBox.shrink();
-    return Container(
+    return FadeSlideIn(child: Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -414,6 +415,6 @@ class _MedicineDetailScreenState extends State<MedicineDetailScreen> {
           ]),
         ),
       ]),
-    );
+    ));
   }
 }

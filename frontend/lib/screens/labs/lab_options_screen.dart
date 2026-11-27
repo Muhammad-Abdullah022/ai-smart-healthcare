@@ -8,6 +8,7 @@ import '../../services/api_client.dart';
 import '../../services/lab_repository.dart';
 import '../../widgets/state_views.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 /// After a symptom check: each suggested test in English, and labs in the user's city
 /// with their published prices (cheapest first). Only sourced data, with source and date.
@@ -199,7 +200,7 @@ class _TestCard extends StatelessWidget {
     final priced = test.offers.where((o) => o.price != null && !o.demo).toList();
     final demoCount = test.offers.where((o) => o.demo).length;
     final cheapest = priced.isEmpty ? null : priced.first.price;
-    return Container(
+    return FadeSlideIn(child: Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
         color: AppColors.card,
@@ -254,7 +255,7 @@ class _TestCard extends StatelessWidget {
             ),
           ],
       ]),
-    );
+    ));
   }
 }
 

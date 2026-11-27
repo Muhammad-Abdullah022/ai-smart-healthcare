@@ -52,7 +52,7 @@ class ExternalDoctorsCard extends StatelessWidget {
     final linkCity = district ?? city;
     final nearby = district != null && city != null && district!.toLowerCase() != city!.toLowerCase();
     final what = '${specialty ?? 'doctors'}${linkCity == null ? '' : ' in $linkCity'}';
-    return Container(
+    return FadeSlideIn(child: Container(
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(color: AppColors.mint, borderRadius: BorderRadius.circular(24),
@@ -76,7 +76,7 @@ class ExternalDoctorsCard extends StatelessWidget {
             ),
         ]),
       ]),
-    );
+    ));
   }
 }
 

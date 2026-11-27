@@ -24,6 +24,7 @@ import 'issues_screen.dart';
 import 'patient_history_sheet.dart';
 import 'prescribe_sheet.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 /// Live chat between a patient and a doctor, with the consultation steps
 /// (accept → pay with screenshot → doctor confirms → prescription or "visit the clinic").
@@ -556,7 +557,7 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
               controller: _scroll,
               padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
               itemCount: c.messages.length,
-              itemBuilder: (_, i) => _message(c, c.messages[i]),
+              itemBuilder: (_, i) => FadeSlideIn(offset: 12, step: 35, child: _message(c, c.messages[i])),
             ),
           ),
         ),
@@ -818,7 +819,7 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
       ],
       const SizedBox(height: 6),
       for (final x in meds)
-        Container(
+        FadeSlideIn(child: Container(
           margin: const EdgeInsets.only(bottom: 6),
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(color: AppColors.mint, borderRadius: BorderRadius.circular(10)),
@@ -833,7 +834,7 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
               ]),
             ),
           ]),
-        ),
+        )),
       if ('${m.meta['advice'] ?? ''}'.isNotEmpty) _kv('Advice', '${m.meta['advice']}'),
       if (tests.isNotEmpty) _kv('Tests', tests),
       if ('${m.meta['follow_up'] ?? ''}'.isNotEmpty) _kv('Follow-up', '${m.meta['follow_up']}'),

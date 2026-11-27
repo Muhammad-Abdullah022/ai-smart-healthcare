@@ -6,6 +6,7 @@ import '../../../services/companion_repository.dart';
 import '../../../widgets/state_views.dart';
 import '../../../widgets/trend_chart.dart';
 import '../../../core/i18n/lang.dart';
+import '../../../widgets/motion.dart';
 
 const _toneLabels = {
   'hopeless': 'Hopeless', 'fearful': 'Fearful', 'angry': 'Angry', 'sad': 'Sad', 'numb': 'Numb',
@@ -108,7 +109,7 @@ class _CompanionInsightsScreenState extends State<CompanionInsightsScreen> {
     );
   }
 
-  Widget _card(String title, Widget child) => Container(
+  Widget _card(String title, Widget child) => FadeSlideIn(child: Container(
         margin: const EdgeInsets.only(bottom: 14),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
@@ -118,5 +119,5 @@ class _CompanionInsightsScreenState extends State<CompanionInsightsScreen> {
           const SizedBox(height: 12),
           child,
         ]),
-      );
+      ));
 }

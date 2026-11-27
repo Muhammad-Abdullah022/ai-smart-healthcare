@@ -8,6 +8,7 @@ import '../../services/health_repository.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/state_views.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 /// Feature 40 (+45): future health risk from the user's saved data, with the reasons and
 /// personalised recommendations. Calculated by rules in the backend — explainable, not AI.
@@ -119,7 +120,7 @@ class _RiskCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final r = risk;
     final level = r['level'] as String;
-    return Container(
+    return FadeSlideIn(child: Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
         color: AppColors.card,
@@ -155,7 +156,7 @@ class _RiskCard extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 }
 

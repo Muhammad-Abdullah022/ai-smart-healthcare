@@ -256,7 +256,7 @@ class _VaccinesScreenState extends State<VaccinesScreen> {
       'due' => (AppColors.warning, Icons.alarm_rounded, 'Due now'),
       _ => (AppColors.textMuted, Icons.schedule_rounded, 'Upcoming'),
     };
-    return Container(
+    return FadeSlideIn(child: Container(
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
         color: AppColors.card,
@@ -273,6 +273,6 @@ class _VaccinesScreenState extends State<VaccinesScreen> {
             ? Icon(Icons.undo_rounded, color: AppColors.textMuted, size: 20)
             : Text(tr('Mark given'), style: TextStyle(color: AppColors.accent, fontWeight: FontWeight.w700, fontSize: 12.5)),
       ),
-    );
+    ));
   }
 }

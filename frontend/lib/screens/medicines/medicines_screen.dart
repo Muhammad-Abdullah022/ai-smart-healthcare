@@ -329,7 +329,7 @@ class _DoseTile extends StatelessWidget {
     final open = dose.status != 'taken' && dose.status != 'skipped';
     final (time, ampm) = _clock(dose.time);
     final faded = dose.status == 'taken' || dose.status == 'skipped';
-    return Container(
+    return FadeSlideIn(child: Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
         color: AppColors.card,
@@ -416,7 +416,7 @@ class _DoseTile extends StatelessWidget {
           ]),
         ],
       ]),
-    );
+    ));
   }
 }
 
@@ -437,7 +437,7 @@ class _MedicineCard extends StatelessWidget {
       done = (day0.difference(m.startDate!).inDays + 1).clamp(0, t).toInt();
     }
     final sub = [m.salt, m.form].where((s) => s.isNotEmpty && s.toLowerCase() != m.name.toLowerCase()).join(' · ');
-    return Container(
+    return FadeSlideIn(child: Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.fromLTRB(14, 14, 6, 14),
       decoration: BoxDecoration(
@@ -556,7 +556,7 @@ class _MedicineCard extends StatelessWidget {
           ),
         ],
       ]),
-    );
+    ));
   }
 }
 

@@ -18,6 +18,7 @@ import 'symptom_history_screen.dart';
 import 'symptom_result_screen.dart';
 import 'triage_style.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 /// One chat message on screen.
 class _Msg {
@@ -181,7 +182,10 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
               children: [
                 for (final m in _messages)
-                  if (m.assessment != null) SymptomResultBubble(assessment: m.assessment!) else _Bubble(msg: m),
+                  FadeSlideIn(
+                      offset: 12,
+                      step: 35,
+                      child: m.assessment != null ? SymptomResultBubble(assessment: m.assessment!) : _Bubble(msg: m)),
                 if (_busy) const _Typing(),
               ],
             ),
@@ -559,7 +563,7 @@ class _ReportReviewCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final abnormal = (review['abnormal'] as List? ?? const []).cast<Map>();
     final findings = (review['findings'] as List? ?? const []).cast<Object>();
-    return Container(
+    return FadeSlideIn(child: Container(
       margin: const EdgeInsets.only(bottom: 6),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -604,7 +608,7 @@ class _ReportReviewCard extends StatelessWidget {
             child: Text('• $f', style: TextStyle(fontSize: 12.5, color: AppColors.text)),
           ),
       ]),
-    );
+    ));
   }
 }
 
@@ -720,7 +724,7 @@ class _OtcItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final o = option;
     final name = o.name.isEmpty ? '' : o.name[0].toUpperCase() + o.name.substring(1);
-    return Container(
+    return FadeSlideIn(child: Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(14)),
@@ -739,7 +743,7 @@ class _OtcItem extends StatelessWidget {
         if (o.helpsWith.isNotEmpty) _line(Icons.check_circle_rounded, AppColors.success, o.helpsWith),
         if (o.avoidIf.isNotEmpty) _line(Icons.warning_amber_rounded, AppColors.warning, o.avoidIf),
       ]),
-    );
+    ));
   }
 }
 
@@ -806,7 +810,7 @@ Future<void> showOtcReminderSheet(
                 style: TextStyle(color: AppColors.textMuted, fontSize: 13, height: 1.35)),
             const SizedBox(height: 12),
             for (var i = 0; i < options.length; i++)
-              Container(
+              FadeSlideIn(child: Container(
                 margin: const EdgeInsets.only(bottom: 10),
                 padding: const EdgeInsets.fromLTRB(4, 4, 10, 10),
                 decoration: BoxDecoration(
@@ -868,7 +872,7 @@ Future<void> showOtcReminderSheet(
                       ]),
                     ),
                 ]),
-              ),
+              )),
             FilledButton.icon(
               style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52), backgroundColor: _otcInk),
               icon: saving

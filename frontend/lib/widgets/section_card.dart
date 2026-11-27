@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_colors.dart';
+import 'motion.dart';
 
 /// A quiet white surface: hairline border and a barely-there shadow.
 /// Use one per section; put several items inside with [GroupedList] instead of many cards.
@@ -20,7 +21,7 @@ class SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final card = Container(
       decoration: BoxDecoration(
         color: color,
         borderRadius: BorderRadius.circular(18),
@@ -33,6 +34,8 @@ class SectionCard extends StatelessWidget {
         child: InkWell(onTap: onTap, child: Padding(padding: padding, child: child)),
       ),
     );
+    // Cards glide in when the screen opens and shrink a little when pressed.
+    return FadeSlideIn(offset: 18, child: onTap == null ? card : Pressable(scale: 0.98, child: card));
   }
 }
 
@@ -81,7 +84,7 @@ class ListRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    final row = InkWell(
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -107,6 +110,7 @@ class ListRow extends StatelessWidget {
         ),
       ),
     );
+    return onTap == null ? row : Pressable(scale: 0.98, child: row);
   }
 }
 

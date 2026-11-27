@@ -10,6 +10,7 @@ import '../../widgets/state_views.dart';
 import '../consult/doctor_panel_screens.dart' show DoctorJoinScreen;
 import '../consult/issues_screen.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 /// Admin API (backend /admin/*). Admins see names, emails and counts only — never health data.
 class AdminRepository {
@@ -373,7 +374,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
   Widget _doctorTile(Map<String, dynamic> d) {
     final approval = '${d['approval'] ?? 'approved'}';
     final active = d['active'] == true && approval == 'approved';
-    return Container(
+    return FadeSlideIn(child: Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(13),
       decoration: BoxDecoration(
@@ -458,7 +459,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
           ]),
         ],
       ]),
-    );
+    ));
   }
 
   Widget _chip(String text, Color color) => Container(
@@ -482,7 +483,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
           onRefresh: _load,
           child: ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 30), children: [
             for (final u in list)
-              Container(
+              FadeSlideIn(child: Container(
                 margin: const EdgeInsets.only(bottom: 8),
                 decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(14)),
                 child: ListTile(
@@ -514,7 +515,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                           },
                         ),
                 ),
-              ),
+              )),
           ]),
         ),
       ),

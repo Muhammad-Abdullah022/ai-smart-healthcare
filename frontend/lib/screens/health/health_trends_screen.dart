@@ -9,6 +9,7 @@ import '../../widgets/confirm_dialog.dart';
 import '../../widgets/state_views.dart';
 import '../../widgets/trend_chart.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 /// Feature 41: trend lines for readings (BP, sugar, weight, heart rate…), lab values across reports,
 /// medicine adherence per week and mood — with latest / average / min / max and direction.
@@ -113,13 +114,13 @@ class _HealthTrendsScreenState extends State<HealthTrendsScreen> {
       );
 }
 
-Widget _card(Widget child) => Container(
+Widget _card(Widget child) => FadeSlideIn(child: Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
           color: AppColors.card, borderRadius: BorderRadius.circular(20), border: Border.all(color: AppColors.border)),
       child: child,
-    );
+    ));
 
 String _n(num v) => v % 1 == 0 ? v.toInt().toString() : v.toStringAsFixed(1);
 

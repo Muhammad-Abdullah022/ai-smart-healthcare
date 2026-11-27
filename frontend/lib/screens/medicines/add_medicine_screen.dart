@@ -11,6 +11,7 @@ import '../../widgets/app_text_field.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/error_banner.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 /// Add a medicine one by one, exactly as prescribed. The app never suggests doses.
 /// Typing a name suggests matching medicines from the app's list and fills in the salt and form.
@@ -173,7 +174,7 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
               validator: (v) => (v == null || v.trim().length < 2) ? 'Enter the medicine name' : null,
             ),
             if (_suggestions.isNotEmpty)
-              Container(
+              FadeSlideIn(child: Container(
                 margin: const EdgeInsets.only(bottom: 12),
                 decoration: BoxDecoration(
                   color: AppColors.card,
@@ -191,7 +192,7 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
                       onTap: () => _pick(b),
                     ),
                 ]),
-              ),
+              )),
             AppTextField(label: tr('Salt / active ingredient'), controller: _salt, hint: 'Filled in when you pick a medicine'),
             AppTextField(label: tr('Strength (from the pack)'), controller: _strength, hint: 'e.g. 500 mg'),
             if (_strengthChoices.length > 1)

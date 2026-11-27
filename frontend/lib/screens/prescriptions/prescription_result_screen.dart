@@ -12,6 +12,7 @@ import '../../services/prescription_repository.dart';
 import '../../services/voice_service.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 /// What the AI read from a prescription: each medicine explained, unclear parts marked,
 /// then "Check & confirm" and "Add to medicine reminders".
@@ -199,7 +200,7 @@ class _PrescriptionResultScreenState extends State<PrescriptionResultScreen> {
           'The prescription could not be read clearly.'),
       _ => (Icons.cloud_off_outlined, AppColors.critical, AppColors.criticalTint, 'The AI could not read it right now.'),
     };
-    return Container(
+    return FadeSlideIn(child: Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(16)),
@@ -208,7 +209,7 @@ class _PrescriptionResultScreenState extends State<PrescriptionResultScreen> {
         const SizedBox(width: 10),
         Expanded(child: Text(text, style: TextStyle(color: fg, fontWeight: FontWeight.w600, height: 1.35))),
       ]),
-    );
+    ));
   }
 
   Widget _failed() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -306,7 +307,7 @@ class MedicineReadCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final m = medicine;
     final unsure = m.unsure;
-    return Container(
+    return FadeSlideIn(child: Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
         color: AppColors.card,
@@ -367,7 +368,7 @@ class MedicineReadCard extends StatelessWidget {
         else
           const SizedBox(height: 10),
       ]),
-    );
+    ));
   }
 
   static IconData _formIcon(String form) {
@@ -553,7 +554,7 @@ Future<void> showRemindersFromPrescription(BuildContext context, Prescription rx
                 style: TextStyle(color: AppColors.textMuted)),
             const SizedBox(height: 12),
             for (var i = 0; i < meds.length; i++)
-              Container(
+              FadeSlideIn(child: Container(
                 margin: const EdgeInsets.only(bottom: 10),
                 padding: const EdgeInsets.fromLTRB(6, 4, 12, 10),
                 decoration: BoxDecoration(
@@ -599,7 +600,7 @@ Future<void> showRemindersFromPrescription(BuildContext context, Prescription rx
                     ]),
                   ),
                 ]),
-              ),
+              )),
             const SizedBox(height: 6),
             FilledButton.icon(
               style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),

@@ -4,6 +4,7 @@ import '../core/theme/app_colors.dart';
 import 'app_button.dart';
 import 'capsule_loader.dart';
 import '../core/i18n/lang.dart';
+import 'motion.dart';
 
 /// Shown while data is loading.
 class LoadingView extends StatelessWidget {
@@ -105,11 +106,14 @@ class _MessageView extends StatelessWidget {
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          children: [
-            CircleAvatar(
-              radius: 36,
-              backgroundColor: iconBackground,
-              child: Icon(icon, size: 36, color: iconColor),
+          children: staggered([
+            FloatingIcon(
+              distance: 6,
+              child: CircleAvatar(
+                radius: 36,
+                backgroundColor: iconBackground,
+                child: Icon(icon, size: 36, color: iconColor),
+              ),
             ),
             const SizedBox(height: 16),
             Text(title, style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
@@ -119,7 +123,7 @@ class _MessageView extends StatelessWidget {
               const SizedBox(height: 24),
               SizedBox(width: 200, child: AppButton(label: actionLabel!, onPressed: onAction)),
             ],
-          ],
+          ]),
         ),
       ),
     );

@@ -315,7 +315,7 @@ class _PriceComparisonScreenState extends State<PriceComparisonScreen> {
 
   bool _same(PriceItem a, PriceItem? b) => b != null && a.brand == b.brand && a.pack == b.pack && a.mrp == b.mrp;
 
-  Widget _cheapestCard(PriceItem c) => Container(
+  Widget _cheapestCard(PriceItem c) => FadeSlideIn(child: Container(
         margin: const EdgeInsets.only(bottom: 14),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
@@ -342,7 +342,7 @@ class _PriceComparisonScreenState extends State<PriceComparisonScreen> {
             ]),
           ),
         ]),
-      );
+      ));
 
   Widget _section(String t, IconData icon) => Padding(
         padding: const EdgeInsets.fromLTRB(2, 14, 2, 8),
@@ -353,14 +353,14 @@ class _PriceComparisonScreenState extends State<PriceComparisonScreen> {
         ]),
       );
 
-  Widget _notice(String t) => Container(
+  Widget _notice(String t) => FadeSlideIn(child: Container(
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(color: const Color(0xFFFFF4E5), borderRadius: BorderRadius.circular(14)),
         child: Text(t, style: const TextStyle(fontSize: 13, color: Color(0xFF7C4A03), height: 1.4)),
-      );
+      ));
 
-  Widget _pharmacyTile(Pharmacy p) => Container(
+  Widget _pharmacyTile(Pharmacy p) => FadeSlideIn(child: Container(
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
         decoration: BoxDecoration(
@@ -392,7 +392,7 @@ class _PriceComparisonScreenState extends State<PriceComparisonScreen> {
               },
             ),
         ]),
-      );
+      ));
 }
 
 String _unitWord(String form) => switch (form) {
@@ -420,7 +420,7 @@ class _PriceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final i = item;
-    return Container(
+    return FadeSlideIn(child: Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       decoration: BoxDecoration(
@@ -459,7 +459,7 @@ class _PriceCard extends StatelessWidget {
             Text('${_rs(i.perUnit)} each', style: TextStyle(fontSize: 11.5, color: AppColors.textMuted)),
         ]),
       ]),
-    );
+    ));
   }
 
   static Widget _tag(String t, Color fg, Color bg) => Container(

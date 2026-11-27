@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 class _MedRow {
   final name = TextEditingController();
@@ -141,7 +142,7 @@ class _PrescribeSheetState extends State<_PrescribeSheet> {
 
   Widget _medCard(int i) {
     final r = _rows[i];
-    return Container(
+    return FadeSlideIn(child: Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -204,7 +205,7 @@ class _PrescribeSheetState extends State<_PrescribeSheet> {
               child: TextField(controller: r.days, keyboardType: TextInputType.number, decoration: _dec('Days'))),
         ]),
       ]),
-    );
+    ));
   }
 }
 

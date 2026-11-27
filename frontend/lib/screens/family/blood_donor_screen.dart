@@ -11,6 +11,7 @@ import '../../widgets/confirm_dialog.dart';
 import '../../widgets/state_views.dart';
 import '../labs/lab_options_screen.dart' show CityPickerScreen;
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 const bloodGroups = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 const _blood = Color(0xFFC62828);
@@ -225,7 +226,7 @@ class _FindTabState extends State<_FindTab> {
                     message: tr('Send a request anyway, and call the hospital blood bank or a blood donation society.'))
               else
                 for (final d in donors)
-                  Container(
+                  FadeSlideIn(child: Container(
                     margin: const EdgeInsets.only(bottom: 8),
                     decoration: BoxDecoration(
                         color: AppColors.card,
@@ -241,7 +242,7 @@ class _FindTabState extends State<_FindTab> {
                           ? '${d['city']} · can donate now'
                           : '${d['city']} · donated in the last 3 months'),
                     ),
-                  ),
+                  )),
               const SizedBox(height: 6),
               Text('${r['note']}', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
             ]);
@@ -307,7 +308,7 @@ class _RequestsTabState extends State<_RequestsTab> {
     final mine = r['mine'] == true;
     final open = r['status'] == 'open';
     final responses = [for (final x in r['responses'] as List? ?? const []) (x as Map).cast<String, dynamic>()];
-    return Container(
+    return FadeSlideIn(child: Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -383,7 +384,7 @@ class _RequestsTabState extends State<_RequestsTab> {
             ),
         ],
       ]),
-    );
+    ));
   }
 }
 

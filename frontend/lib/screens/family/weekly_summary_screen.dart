@@ -77,7 +77,7 @@ class _WeeklySummaryScreenState extends State<WeeklySummaryScreen> {
                   message: tr('Mark your medicines, add BP / sugar readings and log your mood to see your summary.'))
             else
               for (final l in lines)
-                Container(
+                FadeSlideIn(child: Container(
                   margin: const EdgeInsets.only(bottom: 10),
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
@@ -89,7 +89,7 @@ class _WeeklySummaryScreenState extends State<WeeklySummaryScreen> {
                     const SizedBox(width: 12),
                     Expanded(child: Text(l, style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.deep))),
                   ]),
-                ),
+                )),
             const SizedBox(height: 8),
             Text('Every Sunday this summary also comes as a notification. Health information only — '
                 'talk to your doctor about high readings.',

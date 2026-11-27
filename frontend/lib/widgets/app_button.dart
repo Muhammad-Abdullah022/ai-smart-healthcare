@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'motion.dart';
 
 /// Main button. Shows a spinner and blocks taps while [loading] is true.
 class AppButton extends StatelessWidget {
@@ -34,8 +35,11 @@ class AppButton extends StatelessWidget {
           );
 
     final action = loading ? null : onPressed;
-    return outlined
-        ? OutlinedButton(onPressed: action, child: child)
-        : ElevatedButton(onPressed: action, child: child);
+    return Pressable(
+      scale: 0.97,
+      child: outlined
+          ? OutlinedButton(onPressed: action, child: child)
+          : ElevatedButton(onPressed: action, child: child),
+    );
   }
 }

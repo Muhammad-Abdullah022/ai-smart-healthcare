@@ -14,6 +14,7 @@ import '../../../services/companion_repository.dart';
 import '../../../services/voice_service.dart';
 import 'companion_insights_screen.dart';
 import '../../../core/i18n/lang.dart';
+import '../../../widgets/motion.dart';
 
 class _Msg {
   _Msg.user(this.text)
@@ -320,7 +321,7 @@ class _CompanionChatScreenState extends State<CompanionChatScreen> {
             controller: _scroll,
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
             children: [
-              for (final m in _msgs) _bubble(m),
+              for (final m in _msgs) FadeSlideIn(offset: 12, step: 35, child: _bubble(m)),
               if (_busy)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 10),
@@ -412,7 +413,7 @@ class _CompanionChatScreenState extends State<CompanionChatScreen> {
             ]),
           ),
           if (m.tip.isNotEmpty)
-            Container(
+            FadeSlideIn(child: Container(
               margin: const EdgeInsets.only(bottom: 6),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(color: AppColors.mindTint, borderRadius: BorderRadius.circular(14)),
@@ -421,9 +422,9 @@ class _CompanionChatScreenState extends State<CompanionChatScreen> {
                 const SizedBox(width: 6),
                 Flexible(child: Text(m.tip, textDirection: _urdu.hasMatch(m.tip) ? TextDirection.rtl : null)),
               ]),
-            ),
+            )),
           if (m.lines.isNotEmpty)
-            Container(
+            FadeSlideIn(child: Container(
               margin: const EdgeInsets.only(bottom: 6),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
@@ -445,7 +446,7 @@ class _CompanionChatScreenState extends State<CompanionChatScreen> {
                     ]),
                   ),
               ]),
-            ),
+            )),
         ]),
       ),
     );
