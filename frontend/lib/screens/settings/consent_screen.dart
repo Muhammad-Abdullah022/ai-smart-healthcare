@@ -8,6 +8,7 @@ import '../../services/api_client.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/section_card.dart';
 import '../../widgets/state_views.dart';
+import '../../core/i18n/lang.dart';
 
 /// Privacy & consent (C-15, feature 48). Everything is OFF until the user turns it on.
 class ConsentScreen extends StatefulWidget {
@@ -40,21 +41,21 @@ class _ConsentScreenState extends State<ConsentScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Privacy & consent')),
+      appBar: AppBar(title: Text(tr('Privacy & consent'))),
       body: FutureBuilder<List<ConsentItem>>(
         future: _future,
         builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done && !snap.hasData) return const LoadingView();
           if (snap.hasError) {
             return ErrorView(
-              message: 'Could not load your privacy settings.',
+              message: tr('Could not load your privacy settings.'),
               onRetry: () => setState(() => _future = _repo.consents()),
             );
           }
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              const Text(
+              Text(
                 'You decide what the app may use. You can change these at any time; '
                 'every change is recorded with the date.',
                 style: TextStyle(color: AppColors.textMuted, height: 1.4),

@@ -5,6 +5,7 @@ import '../core/config/app_config.dart';
 import '../core/theme/app_colors.dart';
 import '../providers/auth_provider.dart';
 import '../services/consultation_repository.dart';
+import '../core/i18n/lang.dart';
 
 /// Lets the user point the app at the laptop running the backend, e.g. 192.168.1.10:8000.
 /// The START_BACKEND window shows the address to use ("Phone address").
@@ -33,9 +34,9 @@ Future<void> showServerAddressDialog(BuildContext context) async {
         }
 
         return AlertDialog(
-          title: const Text('Server address'),
+          title: Text(tr('Server address')),
           content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text(
+            Text(
               'Use the "Phone address" shown in the START_BACKEND window on the laptop. '
               'The phone and the laptop must be on the same Wi-Fi.',
               style: TextStyle(fontSize: 13, color: AppColors.textMuted),
@@ -44,21 +45,21 @@ Future<void> showServerAddressDialog(BuildContext context) async {
             TextField(
               controller: ctrl,
               keyboardType: TextInputType.url,
-              decoration: const InputDecoration(
-                labelText: 'Address',
+              decoration: InputDecoration(
+                labelText: tr('Address'),
                 hintText: '192.168.1.10:8000',
                 border: OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 10),
-            Text('Now using: ${api.baseUrl}', style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+            Text('Now using: ${api.baseUrl}', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
             if (testing)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(top: 10),
                 child: Row(children: [
                   SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
                   SizedBox(width: 8),
-                  Text('Checking…'),
+                  Text(tr('Checking…')),
                 ]),
               )
             else if (ok != null)
@@ -81,9 +82,9 @@ Future<void> showServerAddressDialog(BuildContext context) async {
                 await AppConfig.saveServer(null);
                 if (ctx.mounted) Navigator.pop(ctx);
               },
-              child: const Text('Automatic'),
+              child: Text(tr('Automatic')),
             ),
-            OutlinedButton(onPressed: testing ? null : test, child: const Text('Test')),
+            OutlinedButton(onPressed: testing ? null : test, child: Text(tr('Test'))),
             FilledButton(
               onPressed: testing
                   ? null
@@ -95,7 +96,7 @@ Future<void> showServerAddressDialog(BuildContext context) async {
                         if (ctx.mounted) Navigator.pop(ctx);
                       }
                     },
-              child: const Text('Save'),
+              child: Text(tr('Save')),
             ),
           ],
         );

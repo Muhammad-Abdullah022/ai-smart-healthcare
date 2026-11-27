@@ -9,6 +9,7 @@ import '../../widgets/app_button.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/error_banner.dart';
+import '../../core/i18n/lang.dart';
 
 /// Edit personal and basic medical details. Returns `true` when saved.
 class EditProfileScreen extends StatefulWidget {
@@ -115,16 +116,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Edit profile')),
+      appBar: AppBar(title: Text(tr('Edit profile'))),
       body: Form(
         key: _formKey,
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            AppTextField(label: 'Full name', controller: _name, icon: Icons.person_outline, validator: Validators.fullName),
+            AppTextField(label: tr('Full name'), controller: _name, icon: Icons.person_outline, validator: Validators.fullName),
             AppTextField(
-                label: 'Phone', controller: _phone, icon: Icons.phone_outlined, keyboardType: TextInputType.phone),
-            Text('Date of birth', style: Theme.of(context).textTheme.labelLarge),
+                label: tr('Phone'), controller: _phone, icon: Icons.phone_outlined, keyboardType: TextInputType.phone),
+            Text(tr('Date of birth'), style: Theme.of(context).textTheme.labelLarge),
             const SizedBox(height: 6),
             OutlinedButton.icon(
               onPressed: _pickDate,
@@ -134,33 +135,33 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             const SizedBox(height: 16),
             DropdownButtonFormField<String?>(
               value: _gender,
-              decoration: const InputDecoration(labelText: 'Gender'),
-              items: const [
-                DropdownMenuItem(value: null, child: Text('Not set')),
-                DropdownMenuItem(value: 'male', child: Text('Male')),
-                DropdownMenuItem(value: 'female', child: Text('Female')),
-                DropdownMenuItem(value: 'other', child: Text('Other')),
-                DropdownMenuItem(value: 'prefer_not_to_say', child: Text('Prefer not to say')),
+              decoration: InputDecoration(labelText: tr('Gender')),
+              items: [
+                DropdownMenuItem(value: null, child: Text(tr('Not set'))),
+                DropdownMenuItem(value: 'male', child: Text(tr('Male'))),
+                DropdownMenuItem(value: 'female', child: Text(tr('Female'))),
+                DropdownMenuItem(value: 'other', child: Text(tr('Other'))),
+                DropdownMenuItem(value: 'prefer_not_to_say', child: Text(tr('Prefer not to say'))),
               ],
               onChanged: (v) => setState(() => _gender = v),
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
               value: _bloodGroup,
-              decoration: const InputDecoration(labelText: 'Blood group'),
+              decoration: InputDecoration(labelText: tr('Blood group')),
               items: [for (final g in Profile.bloodGroups) DropdownMenuItem(value: g, child: Text(g))],
               onChanged: (v) => setState(() => _bloodGroup = v ?? 'Unknown'),
             ),
             const SizedBox(height: 16),
             AppTextField(
-                label: 'Allergies', controller: _allergies, hint: 'e.g. Penicillin, Peanuts (comma separated)'),
+                label: tr('Allergies'), controller: _allergies, hint: 'e.g. Penicillin, Peanuts (comma separated)'),
             AppTextField(
-                label: 'Medical conditions', controller: _conditions, hint: 'e.g. Asthma, Diabetes (comma separated)'),
+                label: tr('Medical conditions'), controller: _conditions, hint: 'e.g. Asthma, Diabetes (comma separated)'),
             const Divider(),
             const SizedBox(height: 12),
-            AppTextField(label: 'Emergency contact name', controller: _contactName, icon: Icons.contact_phone_outlined),
+            AppTextField(label: tr('Emergency contact name'), controller: _contactName, icon: Icons.contact_phone_outlined),
             AppTextField(
-              label: 'Emergency contact phone',
+              label: tr('Emergency contact phone'),
               controller: _contactPhone,
               icon: Icons.phone_outlined,
               keyboardType: TextInputType.phone,
@@ -168,7 +169,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             ),
             if (_error != null) ErrorBanner(_error!),
             const SizedBox(height: 8),
-            AppButton(label: 'Save changes', loading: _saving, onPressed: _save),
+            AppButton(label: tr('Save changes'), loading: _saving, onPressed: _save),
           ],
         ),
       ),

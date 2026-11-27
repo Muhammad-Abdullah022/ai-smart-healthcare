@@ -26,7 +26,7 @@ class MedicalDisclaimer extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.info_outline, color: AppColors.warning),
+          Icon(Icons.info_outline, color: AppColors.warning),
           const SizedBox(width: 10),
           Expanded(
             child: Text(

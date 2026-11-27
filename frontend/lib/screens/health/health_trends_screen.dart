@@ -8,6 +8,7 @@ import '../../services/health_repository.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/state_views.dart';
 import '../../widgets/trend_chart.dart';
+import '../../core/i18n/lang.dart';
 
 /// Feature 41: trend lines for readings (BP, sugar, weight, heart rate…), lab values across reports,
 /// medicine adherence per week and mood — with latest / average / min / max and direction.
@@ -38,9 +39,9 @@ class _HealthTrendsScreenState extends State<HealthTrendsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Health trends')),
+      appBar: AppBar(title: Text(tr('Health trends'))),
       floatingActionButton: FloatingActionButton.extended(
-          onPressed: _add, icon: const Icon(Icons.add), label: const Text('Add reading')),
+          onPressed: _add, icon: const Icon(Icons.add), label: Text(tr('Add reading'))),
       body: Column(children: [
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -65,7 +66,7 @@ class _HealthTrendsScreenState extends State<HealthTrendsScreen> {
             future: _future,
             builder: (context, snap) {
               if (snap.connectionState != ConnectionState.done) return const LoadingView();
-              if (snap.hasError) return ErrorView(message: 'Could not load trends.', onRetry: _reload);
+              if (snap.hasError) return ErrorView(message: tr('Could not load trends.'), onRetry: _reload);
               final d = snap.data!;
               final vitals = (d['vitals'] as List).cast<Map<String, dynamic>>();
               final labs = (d['labs'] as List).cast<Map<String, dynamic>>();
@@ -74,9 +75,9 @@ class _HealthTrendsScreenState extends State<HealthTrendsScreen> {
               if (vitals.isEmpty && labs.isEmpty && adherence.isEmpty && mood.isEmpty) {
                 return EmptyView(
                   icon: Icons.show_chart,
-                  title: 'No readings yet',
-                  message: 'Add blood pressure, sugar or weight readings — or connect a smartwatch — to see your trends.',
-                  actionLabel: 'Add reading',
+                  title: tr('No readings yet'),
+                  message: tr('Add blood pressure, sugar or weight readings — or connect a smartwatch — to see your trends.'),
+                  actionLabel: tr('Add reading'),
                   onAction: _add,
                 );
               }
@@ -108,7 +109,7 @@ class _HealthTrendsScreenState extends State<HealthTrendsScreen> {
 
   static Widget _title(String t) => Padding(
         padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
-        child: Text(t, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.deep)),
+        child: Text(t, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.deep)),
       );
 }
 
@@ -116,7 +117,7 @@ Widget _card(Widget child) => Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-          color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: AppColors.border)),
+          color: AppColors.card, borderRadius: BorderRadius.circular(20), border: Border.all(color: AppColors.border)),
       child: child,
     );
 
@@ -124,8 +125,8 @@ String _n(num v) => v % 1 == 0 ? v.toInt().toString() : v.toStringAsFixed(1);
 
 Widget _stat(String label, String value) => Expanded(
       child: Column(children: [
-        Text(value, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.deep)),
-        Text(label, style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
+        Text(value, style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.deep)),
+        Text(label, style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
       ]),
     );
 
@@ -138,7 +139,7 @@ Widget _direction(String dir) {
   return Row(mainAxisSize: MainAxisSize.min, children: [
     Icon(icon, size: 18, color: AppColors.textMuted),
     const SizedBox(width: 4),
-    Text(label, style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+    Text(label, style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
   ]);
 }
 
@@ -162,7 +163,7 @@ class _VitalCard extends StatelessWidget {
       Row(children: [
         Expanded(
           child: Text('${data['label']}',
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.deep)),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.deep)),
         ),
         _direction(st['direction'] as String),
       ]),
@@ -203,14 +204,14 @@ class _LabCard extends StatelessWidget {
       Row(children: [
         Expanded(
           child: Text('${data['name']}',
-              style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: AppColors.deep)),
+              style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: AppColors.deep)),
         ),
         _direction(st['direction'] as String),
       ]),
       const SizedBox(height: 8),
       TrendChart(points: points, unit: '${data['unit']}', color: AppColors.records),
       Text('Change since first report: ${(st['change'] as num) > 0 ? '+' : ''}${_n(st['change'] as num)} ${data['unit']}',
-          style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+          style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
     ]));
   }
 }
@@ -303,7 +304,7 @@ class _AddReadingSheetState extends State<_AddReadingSheet> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const Text('Add a reading', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+            Text(tr('Add a reading'), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
             const SizedBox(height: 12),
             Wrap(spacing: 8, runSpacing: 8, children: [
               for (final e in vitalKinds.entries)
@@ -325,7 +326,7 @@ class _AddReadingSheetState extends State<_AddReadingSheet> {
                   child: TextField(
                     controller: _v2,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(labelText: 'Bottom (diastolic)', suffixText: 'mmHg'),
+                    decoration: InputDecoration(labelText: tr('Bottom (diastolic)'), suffixText: 'mmHg'),
                   ),
                 ),
               ],

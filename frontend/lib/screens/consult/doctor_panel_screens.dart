@@ -13,6 +13,7 @@ import '../../widgets/change_password_dialog.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/state_views.dart';
 import 'consultation_screen.dart';
+import '../../core/i18n/lang.dart';
 
 Color statusColor(String s) => switch (s) {
       'requested' => AppColors.records,
@@ -46,7 +47,7 @@ class ConsultTile extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
-          color: Colors.white, borderRadius: BorderRadius.circular(16), boxShadow: AppColors.softShadow),
+          color: AppColors.card, borderRadius: BorderRadius.circular(16), boxShadow: AppColors.softShadow),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: onTap,
@@ -67,13 +68,13 @@ class ConsultTile extends StatelessWidget {
                       child: Text(name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: AppColors.deep))),
-                  Text(_ago(c.updatedAt), style: const TextStyle(fontSize: 11.5, color: AppColors.textMuted)),
+                          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: AppColors.deep))),
+                  Text(_ago(c.updatedAt), style: TextStyle(fontSize: 11.5, color: AppColors.textMuted)),
                 ]),
                 const SizedBox(height: 2),
                 Text(c.lastMessage.isEmpty ? c.reason : c.lastMessage,
                     maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
+                    style: TextStyle(fontSize: 13, color: AppColors.textMuted)),
                 const SizedBox(height: 6),
                 Row(children: [
                   Flexible(
@@ -141,7 +142,7 @@ class _MyConsultationsScreenState extends State<MyConsultationsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Online consultations')),
+      appBar: AppBar(title: Text(tr('Online consultations'))),
       body: FutureBuilder<List<ConsultSummary>>(
         future: _future,
         builder: (context, snap) {
@@ -149,9 +150,9 @@ class _MyConsultationsScreenState extends State<MyConsultationsScreen> {
           if (!snap.hasData) return const LoadingView();
           final list = snap.data!;
           if (list.isEmpty) {
-            return const EmptyView(
+            return EmptyView(
               icon: Icons.forum_outlined,
-              title: 'No consultations yet',
+              title: tr('No consultations yet'),
               message: 'Ask the AI chatbot about your symptoms, then choose a doctor with the "Online" badge to chat, '
                   'pay and get a prescription.',
             );
@@ -178,6 +179,7 @@ Future<String?> showConsultRequestSheet(BuildContext context,
   final repo = ConsultationRepository(context.read<AuthProvider>().repository.api);
   final ctrl = TextEditingController(text: reason ?? '');
   var share = fromChat;
+  var shareHistory = false;
   var busy = false;
   final id = await showModalBottomSheet<String>(
     context: context,
@@ -189,11 +191,11 @@ Future<String?> showConsultRequestSheet(BuildContext context,
         padding: EdgeInsets.fromLTRB(18, 16, 18, MediaQuery.of(ctx).viewInsets.bottom + 20),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            const Icon(Icons.forum_outlined, color: AppColors.green),
+            Icon(Icons.forum_outlined, color: AppColors.green),
             const SizedBox(width: 8),
             Expanded(
               child: Text('Consult ${doctor.name} online',
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.deep)),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.deep)),
             ),
           ]),
           const SizedBox(height: 6),
@@ -201,21 +203,29 @@ Future<String?> showConsultRequestSheet(BuildContext context,
               'Chat live with the doctor. After the doctor accepts, pay '
               '${doctor.fee != null ? 'Rs ${doctor.fee!.toStringAsFixed(0)}' : 'the fee'} and upload the screenshot. '
               'The doctor then sends your prescription, or asks you to visit the clinic.',
-              style: const TextStyle(fontSize: 12.5, color: AppColors.textMuted, height: 1.4)),
+              style: TextStyle(fontSize: 12.5, color: AppColors.textMuted, height: 1.4)),
           const SizedBox(height: 14),
           TextField(
             controller: ctrl,
             maxLines: 4,
-            decoration: const InputDecoration(
-                labelText: 'Your problem', hintText: 'Fever for 3 days with body ache …', border: OutlineInputBorder()),
+            decoration: InputDecoration(
+                labelText: tr('Your problem'), hintText: tr('Fever for 3 days with body ache …'), border: OutlineInputBorder()),
           ),
           const SizedBox(height: 6),
           CheckboxListTile(
             contentPadding: EdgeInsets.zero,
             value: share,
             onChanged: (v) => setS(() => share = v ?? false),
-            title: const Text('Share my latest AI symptom check with the doctor', style: TextStyle(fontSize: 13.5)),
-            subtitle: const Text('Symptoms, urgency and possible causes', style: TextStyle(fontSize: 12)),
+            title: Text(tr('Share my latest AI symptom check with the doctor'), style: TextStyle(fontSize: 13.5)),
+            subtitle: Text(tr('Symptoms, urgency and possible causes'), style: TextStyle(fontSize: 12)),
+          ),
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            value: shareHistory,
+            onChanged: (v) => setS(() => shareHistory = v ?? false),
+            title: Text(tr('Share my health history with this doctor'), style: TextStyle(fontSize: 13.5)),
+            subtitle: const Text('Current medicines, past prescriptions, lab results and symptom checks. '
+                'You can stop sharing any time.', style: TextStyle(fontSize: 12)),
           ),
           const SizedBox(height: 8),
           SizedBox(
@@ -235,6 +245,7 @@ Future<String?> showConsultRequestSheet(BuildContext context,
                             doctorId: doctor.id,
                             reason: ctrl.text.trim(),
                             shareAssessment: share,
+                            shareHistory: shareHistory,
                             source: fromChat ? 'chat' : 'doctor_list');
                         if (ctx.mounted) Navigator.pop(ctx, c.id);
                       } catch (e) {
@@ -245,7 +256,7 @@ Future<String?> showConsultRequestSheet(BuildContext context,
               icon: busy
                   ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                   : const Icon(Icons.send_rounded),
-              label: const Text('Send request'),
+              label: Text(tr('Send request')),
             ),
           ),
         ]),
@@ -287,7 +298,7 @@ class _DoctorPanelScreenState extends State<DoctorPanelScreen> {
         if (mounted && m != null && m['sender'] == 'patient') {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text('New: ${m['text']}', maxLines: 2, overflow: TextOverflow.ellipsis),
-            action: SnackBarAction(label: 'Open', onPressed: () => openConsultation(context, '${e['consultation_id']}')),
+            action: SnackBarAction(label: tr('Open'), onPressed: () => openConsultation(context, '${e['consultation_id']}')),
           ));
         }
       }
@@ -354,10 +365,10 @@ class _DoctorPanelScreenState extends State<DoctorPanelScreen> {
   Widget build(BuildContext context) {
     if (_notDoctor) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Doctor panel')),
-        body: const EmptyView(
+        appBar: AppBar(title: Text(tr('Doctor panel'))),
+        body: EmptyView(
           icon: Icons.medical_services_outlined,
-          title: 'Not a doctor account',
+          title: tr('Not a doctor account'),
           message: 'Doctors sign up from the register screen ("I am a Doctor"). '
               'The administrator approves the account before the doctor can log in.',
         ),
@@ -366,7 +377,7 @@ class _DoctorPanelScreenState extends State<DoctorPanelScreen> {
     final d = _data;
     if (d == null) {
       return Scaffold(
-          appBar: AppBar(title: const Text('Doctor panel')),
+          appBar: AppBar(title: Text(tr('Doctor panel'))),
           body: _error != null ? ErrorView(message: '$_error', onRetry: _load) : const LoadingView());
     }
     final open = d.consultations.where((c) => c.open).toList();
@@ -378,12 +389,12 @@ class _DoctorPanelScreenState extends State<DoctorPanelScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.deep,
+        backgroundColor: AppColors.header,
         foregroundColor: Colors.white,
         elevation: 0,
         automaticallyImplyLeading: false,
         titleSpacing: 16,
-        title: const Text('Doctor panel',
+        title: Text(tr('Doctor panel'),
             style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700)),
         actions: [
           Padding(
@@ -403,11 +414,11 @@ class _DoctorPanelScreenState extends State<DoctorPanelScreen> {
               if (v == 'issues') context.push('/issues');
               if (v == 'logout') context.read<AuthProvider>().logout();
             },
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'profile', child: ListTile(leading: Icon(Icons.edit_outlined), title: Text('Edit profile'))),
-              PopupMenuItem(value: 'issues', child: ListTile(leading: Icon(Icons.support_agent_outlined), title: Text('Help & issues'))),
-              PopupMenuItem(value: 'password', child: ListTile(leading: Icon(Icons.lock_outline), title: Text('Change password'))),
-              PopupMenuItem(value: 'logout', child: ListTile(leading: Icon(Icons.logout), title: Text('Log out'))),
+            itemBuilder: (_) => [
+              PopupMenuItem(value: 'profile', child: ListTile(leading: Icon(Icons.edit_outlined), title: Text(tr('Edit profile')))),
+              PopupMenuItem(value: 'issues', child: ListTile(leading: Icon(Icons.support_agent_outlined), title: Text(tr('Help & issues')))),
+              PopupMenuItem(value: 'password', child: ListTile(leading: Icon(Icons.lock_outline), title: Text(tr('Change password')))),
+              PopupMenuItem(value: 'logout', child: ListTile(leading: Icon(Icons.logout), title: Text(tr('Log out')))),
             ],
           ),
         ],
@@ -490,9 +501,9 @@ class _DoctorPanelScreenState extends State<DoctorPanelScreen> {
         .join();
     final fee = (doc['fee_pkr'] as num?)?.toStringAsFixed(0) ?? '0';
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
-            begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [AppColors.deep, Color(0xFF1B4332)]),
+            begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [AppColors.header, Color(0xFF1B4332)]),
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(26)),
       ),
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
@@ -506,12 +517,12 @@ class _DoctorPanelScreenState extends State<DoctorPanelScreen> {
                 height: 58,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.card,
                   shape: BoxShape.circle,
                   border: Border.all(color: available ? const Color(0xFF4ADE80) : Colors.white38, width: 3),
                 ),
                 child: Text(initials.isEmpty ? 'Dr' : initials,
-                    style: const TextStyle(color: AppColors.deep, fontSize: 20, fontWeight: FontWeight.w800)),
+                    style: TextStyle(color: AppColors.deep, fontSize: 20, fontWeight: FontWeight.w800)),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -578,14 +589,14 @@ class _DoctorPanelScreenState extends State<DoctorPanelScreen> {
             child: Row(children: [
               const Icon(Icons.lock_reset, color: Color(0xFFB45309)),
               const SizedBox(width: 10),
-              const Expanded(
-                child: Text('You are using the default password. Set your own password now.',
+              Expanded(
+                child: Text(tr('You are using the default password. Set your own password now.'),
                     style: TextStyle(color: Color(0xFF7C4A03), fontWeight: FontWeight.w600, fontSize: 13)),
               ),
               FilledButton(
                 style: FilledButton.styleFrom(backgroundColor: const Color(0xFFB45309), visualDensity: VisualDensity.compact),
                 onPressed: () => showChangePasswordDialog(context, forced: true),
-                child: const Text('Change'),
+                child: Text(tr('Change')),
               ),
             ]),
           ),
@@ -628,7 +639,7 @@ class _DoctorPanelScreenState extends State<DoctorPanelScreen> {
 
   Widget _statTile(String value, String label, IconData icon, Color color) => Container(
         padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), boxShadow: AppColors.softShadow),
+        decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(18), boxShadow: AppColors.softShadow),
         child: Row(children: [
           Container(
             width: 42,
@@ -643,20 +654,20 @@ class _DoctorPanelScreenState extends State<DoctorPanelScreen> {
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
                 child: Text(value,
-                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.deep, height: 1.1)),
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.deep, height: 1.1)),
               ),
               const SizedBox(height: 2),
               Text(label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                  style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
             ]),
           ),
         ]),
       );
 
   Widget _sectionTitle(String text, int? count, Color color) => Row(children: [
-        Text(text, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.deep)),
+        Text(text, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.deep)),
         if (count != null && count > 0) ...[
           const SizedBox(width: 8),
           Container(
@@ -670,20 +681,20 @@ class _DoctorPanelScreenState extends State<DoctorPanelScreen> {
   Widget _emptyBox(IconData icon, String title, String text) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 22),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.card,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: AppColors.border),
         ),
         child: Column(children: [
           Container(
             padding: const EdgeInsets.all(12),
-            decoration: const BoxDecoration(color: AppColors.mint, shape: BoxShape.circle),
+            decoration: BoxDecoration(color: AppColors.mint, shape: BoxShape.circle),
             child: Icon(icon, color: AppColors.green, size: 26),
           ),
           const SizedBox(height: 10),
-          Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: AppColors.deep)),
+          Text(title, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: AppColors.deep)),
           const SizedBox(height: 4),
-          Text(text, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
+          Text(text, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
         ]),
       );
 
@@ -697,7 +708,7 @@ class _DoctorPanelScreenState extends State<DoctorPanelScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(18),
         boxShadow: AppColors.softShadow,
       ),
@@ -716,7 +727,7 @@ class _DoctorPanelScreenState extends State<DoctorPanelScreen> {
                     child: Text(c.patientName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: AppColors.deep)),
+                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: AppColors.deep)),
                   ),
                   if (c.unread > 0)
                     Container(
@@ -731,7 +742,7 @@ class _DoctorPanelScreenState extends State<DoctorPanelScreen> {
                 Text(c.lastMessage.isEmpty ? c.reason : c.lastMessage,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 13, color: AppColors.textMuted, height: 1.3)),
+                    style: TextStyle(fontSize: 13, color: AppColors.textMuted, height: 1.3)),
                 const SizedBox(height: 10),
                 // Button under the text, so nothing is squeezed on a narrow phone screen.
                 Align(
@@ -849,7 +860,7 @@ class _DoctorJoinScreenState extends State<DoctorJoinScreen> {
 
   Widget _heading(String t) => Padding(
         padding: const EdgeInsets.only(top: 8, bottom: 10),
-        child: Text(t, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: AppColors.deep)),
+        child: Text(t, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: AppColors.deep)),
       );
 
   @override
@@ -866,7 +877,7 @@ class _DoctorJoinScreenState extends State<DoctorJoinScreen> {
               child: TextFormField(
                 controller: _email,
                 keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(labelText: 'Doctor email (login)', border: OutlineInputBorder()),
+                decoration: InputDecoration(labelText: tr('Doctor email (login)'), border: OutlineInputBorder()),
                 validator: (v) => RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch((v ?? '').trim()) ? null : 'Enter a valid email',
               ),
             ),
@@ -874,9 +885,9 @@ class _DoctorJoinScreenState extends State<DoctorJoinScreen> {
               padding: const EdgeInsets.only(bottom: 4),
               child: TextFormField(
                 controller: _password,
-                decoration: const InputDecoration(
-                    labelText: 'Temporary password',
-                    helperText: 'Give this to the doctor. They must change it at first login.',
+                decoration: InputDecoration(
+                    labelText: tr('Temporary password'),
+                    helperText: tr('Give this to the doctor. They must change it at first login.'),
                     border: OutlineInputBorder()),
                 validator: (v) {
                   final p = v ?? '';
@@ -902,7 +913,7 @@ class _DoctorJoinScreenState extends State<DoctorJoinScreen> {
                 controller: ctrl,
                 focusNode: focus,
                 onChanged: (v) => _c['specialty']!.text = v,
-                decoration: const InputDecoration(labelText: 'Specialty', hintText: 'General Physician', border: OutlineInputBorder()),
+                decoration: InputDecoration(labelText: tr('Specialty'), hintText: tr('General Physician'), border: OutlineInputBorder()),
                 validator: (v) => (v ?? '').trim().length < 3 ? 'Required' : null,
               ),
             ),
@@ -916,11 +927,11 @@ class _DoctorJoinScreenState extends State<DoctorJoinScreen> {
                 padding: const EdgeInsets.only(bottom: 12),
                 child: DropdownButtonFormField<String>(
                   value: const ['male', 'female', ''].contains(_gender) ? _gender : '',
-                  decoration: const InputDecoration(labelText: 'Gender', border: OutlineInputBorder()),
-                  items: const [
+                  decoration: InputDecoration(labelText: tr('Gender'), border: OutlineInputBorder()),
+                  items: [
                     DropdownMenuItem(value: '', child: Text('—')),
-                    DropdownMenuItem(value: 'male', child: Text('Male')),
-                    DropdownMenuItem(value: 'female', child: Text('Female')),
+                    DropdownMenuItem(value: 'male', child: Text(tr('Male'))),
+                    DropdownMenuItem(value: 'female', child: Text(tr('Female'))),
                   ],
                   onChanged: (v) => _gender = v ?? '',
                 ),
@@ -941,10 +952,10 @@ class _DoctorJoinScreenState extends State<DoctorJoinScreen> {
             child: SegmentedButton<String>(
               showSelectedIcon: false,
               style: SegmentedButton.styleFrom(visualDensity: VisualDensity.compact),
-              segments: const [
-                ButtonSegment(value: 'JazzCash', label: Text('JazzCash')),
-                ButtonSegment(value: 'Easypaisa', label: Text('Easypaisa')),
-                ButtonSegment(value: 'Bank transfer', label: Text('Bank')),
+              segments: [
+                ButtonSegment(value: 'JazzCash', label: Text(tr('JazzCash'))),
+                ButtonSegment(value: 'Easypaisa', label: Text(tr('Easypaisa'))),
+                ButtonSegment(value: 'Bank transfer', label: Text(tr('Bank'))),
               ],
               selected: {_method},
               onSelectionChanged: (s) => setState(() => _method = s.first),
@@ -954,7 +965,7 @@ class _DoctorJoinScreenState extends State<DoctorJoinScreen> {
           _field('payment_account', _method == 'Bank transfer' ? 'IBAN / account number' : 'Mobile account number',
               hint: _method == 'Bank transfer' ? 'PK36SCBL0000001123456702' : '03XX XXXXXXX',
               isRequired: true, minLength: 5),
-          const Text(
+          Text(
               'Patients see this account only after you accept their request. They pay in their own app and upload '
               'the screenshot; you confirm it here. The app never handles money.',
               style: TextStyle(fontSize: 12, color: AppColors.textMuted)),

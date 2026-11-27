@@ -72,6 +72,12 @@ class AuthRepository {
     return Profile.fromJson(data);
   }
 
+  /// Switch to another profile of the family (or back to the main account).
+  Future<void> switchProfile(String memberId) async {
+    final data = await api.post('/family/$memberId/switch') as Map<String, dynamic>;
+    await _saveTokens(data);
+  }
+
   Future<void> _saveTokens(Map<String, dynamic> data) => api.tokens.save(
         accessToken: data['access_token'] as String,
         refreshToken: data['refresh_token'] as String,

@@ -6,6 +6,7 @@ import '../../widgets/medical_disclaimer.dart';
 import '../../widgets/section_card.dart';
 import '../../widgets/state_views.dart';
 import 'module_screen.dart';
+import '../../core/i18n/lang.dart';
 
 /// Detail page for one feature.
 ///
@@ -26,12 +27,12 @@ class FeatureScreen extends StatelessWidget {
     if (feature == null) {
       return Scaffold(
         appBar: AppBar(),
-        body: const EmptyView(title: 'Feature not found', message: 'This feature does not exist.'),
+        body: EmptyView(title: tr('Feature not found'), message: tr('This feature does not exist.')),
       );
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(feature.title)),
+      appBar: AppBar(title: Text(tr(feature.title))),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -46,17 +47,17 @@ class FeatureScreen extends StatelessWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text('Feature ${feature.number}',
-                          style: const TextStyle(color: AppColors.textMuted)),
+                          style: TextStyle(color: AppColors.textMuted)),
                     ),
                     StatusChip(status: feature.status),
                   ],
                 ),
                 const SizedBox(height: 16),
-                Text(feature.title,
+                Text(tr(feature.title),
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
                 const SizedBox(height: 8),
-                const Text(
-                  'This feature is being built. It will appear here as soon as it is ready and tested.',
+                Text(
+                  tr('This feature is being built. It will appear here as soon as it is ready and tested.'),
                   style: TextStyle(color: AppColors.textMuted, height: 1.4),
                 ),
                 if (feature.note != null) ...[
@@ -96,7 +97,7 @@ class EmergencyNumbersCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('If this is an emergency, call now',
+          Text(tr('If this is an emergency, call now'),
               style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.critical, fontSize: 16)),
           const SizedBox(height: 12),
           for (final (label, phone) in numbers)
@@ -104,7 +105,7 @@ class EmergencyNumbersCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: Row(
                 children: [
-                  const Icon(Icons.phone, color: AppColors.critical, size: 20),
+                  Icon(Icons.phone, color: AppColors.critical, size: 20),
                   const SizedBox(width: 10),
                   Expanded(child: Text(label)),
                   Text(phone, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18)),

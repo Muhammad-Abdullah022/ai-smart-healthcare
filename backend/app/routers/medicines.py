@@ -40,6 +40,8 @@ class MedicineIn(BaseModel):
     start_date: date | None = None
     end_date: date | None = None
     confirm_allergy_override: bool = False
+    # Optional: tablets/doses at home. Goes down by one for every dose marked taken -> refill alert.
+    stock: int | None = Field(default=None, ge=0, le=5000)
     # Set when the schedule comes from a prescription the user has verified (feature 34).
     prescription_id: str | None = None
 
@@ -64,6 +66,8 @@ class MedicineOut(BaseModel):
     end_date: date | None
     active: bool
     allergy_warning: str | None = None
+    stock: int | None = None
+    days_left: int | None = None
 
 
 class DoseOut(BaseModel):
@@ -113,7 +117,15 @@ def _out(doc: dict, warning: str | None = None) -> MedicineOut:
     return MedicineOut(id=str(doc["_id"]), name=doc["name"], salt=doc["salt"], strength=doc["strength"],
                        form=doc["form"], times=doc["times"], instructions=doc["instructions"],
                        start_date=doc.get("start_date"), end_date=doc.get("end_date"), active=doc["active"],
-                       allergy_warning=warning or doc.get("allergy_warning"))
+                       allergy_warning=warning or doc.get("allergy_warning"), stock=doc.get("stock"),
+                       days_left=stock_days(doc))
+
+
+def stock_days(doc: dict) -> int | None:
+    """How many days the tablets at home last at the current schedule."""
+    stock = doc.get("stock")
+    per_day = len(doc.get("times") or []) or 1
+    return None if stock is None else stock // per_day
 
 
 async def _owned(db, user, medicine_id: str) -> dict:
@@ -228,6 +240,13 @@ async def log_intake(medicine_id: str, body: IntakeIn, tz_offset_minutes: int = 
     if body.time not in med["times"]:
         raise ApiError(status.HTTP_422_UNPROCESSABLE_ENTITY, "invalid_time", "This medicine is not scheduled at that time.")
     day = (body.day or _local_now(tz_offset_minutes).date()).isoformat()
+    before = await db.medication_intake.find_one(
+        {"user_id": user["_id"], "medicine_id": med["_id"], "day": day, "time": body.time})
+    was_taken = bool(before and before.get("status") == "taken")
+    if med.get("stock") is not None and (body.status == "taken") != was_taken:
+        # Taken -> one tablet less; un-marking a taken dose puts it back.
+        new_stock = max(0, med["stock"] + (-1 if body.status == "taken" else 1))
+        await db.medicine_records.update_one({"_id": med["_id"]}, {"$set": {"stock": new_stock}})
     await db.medication_intake.update_one(
         {"user_id": user["_id"], "medicine_id": med["_id"], "day": day, "time": body.time},
         {"$set": {"status": body.status, "logged_at": datetime.now(timezone.utc)}},

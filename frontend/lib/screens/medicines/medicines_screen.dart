@@ -6,9 +6,11 @@ import '../../providers/auth_provider.dart';
 import '../../services/api_client.dart';
 import '../../services/medicine_repository.dart';
 import '../../widgets/confirm_dialog.dart';
+import '../../widgets/offline_banner.dart';
 import '../../widgets/state_views.dart';
 import '../prescriptions/prescription_reader_screen.dart';
 import 'add_medicine_screen.dart';
+import '../../core/i18n/lang.dart';
 
 /// Features 33, 35, 36: today's doses (mark taken/skipped, missed alerts) and the medicine list.
 class MedicinesScreen extends StatefulWidget {
@@ -45,7 +47,7 @@ class _MedicinesScreenState extends State<MedicinesScreen> {
         title: 'Stop ${m.name}?',
         message: 'It will be removed from your schedule. Your history is kept. '
             'Only stop a medicine if your doctor has told you to.',
-        confirmLabel: 'Stop',
+        confirmLabel: tr('Stop'),
         destructive: true);
     if (!ok) return;
     try {
@@ -66,19 +68,19 @@ class _MedicinesScreenState extends State<MedicinesScreen> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const Text('Add medicines', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+            Text(tr('Add medicines'), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
             const SizedBox(height: 12),
             _AddOption(
               icon: Icons.document_scanner_outlined,
-              title: 'Scan a prescription',
-              subtitle: 'Take or upload a photo — the AI reads every medicine, you check it, reminders are set',
+              title: tr('Scan a prescription'),
+              subtitle: tr('Take or upload a photo — the AI reads every medicine, you check it, reminders are set'),
               onTap: () => Navigator.pop(ctx, 'scan'),
             ),
             const SizedBox(height: 10),
             _AddOption(
               icon: Icons.edit_note_outlined,
-              title: 'Add one by one',
-              subtitle: 'Type the medicine name, strength, how often, before/after food and for how many days',
+              title: tr('Add one by one'),
+              subtitle: tr('Type the medicine name, strength, how often, before/after food and for how many days'),
               onTap: () => Navigator.pop(ctx, 'manual'),
             ),
           ]),
@@ -101,13 +103,13 @@ class _MedicinesScreenState extends State<MedicinesScreen> {
     return DefaultTabController(
       length: 2,
       child: Scaffold(
-        appBar: AppBar(title: const Text('My medicines')),
+        appBar: AppBar(title: Text(tr('My medicines'))),
         floatingActionButton: FloatingActionButton.extended(
           onPressed: _add,
           backgroundColor: AppColors.accent,
           foregroundColor: Colors.white,
           icon: const Icon(Icons.add_rounded),
-          label: const Text('Add medicine', style: TextStyle(fontWeight: FontWeight.w700)),
+          label: Text(tr('Add medicine'), style: TextStyle(fontWeight: FontWeight.w700)),
         ),
         body: Column(children: [
           // Pill-style tabs
@@ -126,7 +128,7 @@ class _MedicinesScreenState extends State<MedicinesScreen> {
               labelColor: AppColors.deep,
               unselectedLabelColor: AppColors.textMuted,
               labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
-              tabs: const [Tab(height: 40, text: 'Today'), Tab(height: 40, text: 'All medicines')],
+              tabs: [Tab(height: 40, text: tr('Today')), Tab(height: 40, text: tr('All medicines'))],
             ),
           ),
           Expanded(
@@ -149,9 +151,9 @@ class _MedicinesScreenState extends State<MedicinesScreen> {
           if (doses.isEmpty) {
             return EmptyView(
               icon: Icons.medication_outlined,
-              title: 'No doses today',
-              message: 'Add your medicines and their times to see your daily schedule.',
-              actionLabel: 'Add medicine',
+              title: tr('No doses today'),
+              message: tr('Add your medicines and their times to see your daily schedule.'),
+              actionLabel: tr('Add medicine'),
               onAction: _add,
             );
           }
@@ -164,6 +166,7 @@ class _MedicinesScreenState extends State<MedicinesScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
               children: [
+                const OfflineBanner(),
                 _ProgressCard(doses: doses),
                 const SizedBox(height: 18),
                 for (final part in const ['Morning', 'Afternoon', 'Evening', 'Night'])
@@ -190,7 +193,7 @@ class _MedicinesScreenState extends State<MedicinesScreen> {
       child: Row(children: [
         Icon(icon, size: 18, color: AppColors.medicine),
         const SizedBox(width: 6),
-        Text(part, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: AppColors.deep)),
+        Text(part, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: AppColors.deep)),
       ]),
     );
   }
@@ -199,14 +202,14 @@ class _MedicinesScreenState extends State<MedicinesScreen> {
         future: _list,
         builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done) return const LoadingView();
-          if (snap.hasError) return ErrorView(message: 'Could not load medicines.', onRetry: _reload);
+          if (snap.hasError) return ErrorView(message: tr('Could not load medicines.'), onRetry: _reload);
           final meds = snap.data!;
           if (meds.isEmpty) {
             return EmptyView(
                 icon: Icons.medication_outlined,
-                title: 'No medicines yet',
-                message: 'Scan a prescription or add a medicine.',
-                actionLabel: 'Add medicine',
+                title: tr('No medicines yet'),
+                message: tr('Scan a prescription or add a medicine.'),
+                actionLabel: tr('Add medicine'),
                 onAction: _add);
           }
           return RefreshIndicator(
@@ -263,8 +266,8 @@ class _ProgressCard extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
-        gradient: const LinearGradient(
-            colors: [AppColors.deep, AppColors.primaryDeep], begin: Alignment.topLeft, end: Alignment.bottomRight),
+        gradient: LinearGradient(
+            colors: [AppColors.header, AppColors.primaryDeep], begin: Alignment.topLeft, end: Alignment.bottomRight),
         boxShadow: AppColors.softShadow,
       ),
       child: Row(children: [
@@ -278,7 +281,7 @@ class _ProgressCard extends StatelessWidget {
                 strokeWidth: 8,
                 strokeCap: StrokeCap.round,
                 backgroundColor: Colors.white.withAlpha(40),
-                valueColor: const AlwaysStoppedAnimation(AppColors.softGreen),
+                valueColor: AlwaysStoppedAnimation(AppColors.softGreen),
               ),
             ),
             Text('$taken/${doses.length}',
@@ -354,7 +357,7 @@ class _DoseTile extends StatelessWidget {
               Text(time,
                   style: TextStyle(
                       fontSize: 16, fontWeight: FontWeight.w800, color: faded ? AppColors.textMuted : AppColors.deep)),
-              Text(ampm, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.textMuted)),
+              Text(ampm, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.textMuted)),
             ]),
           ),
           const SizedBox(width: 12),
@@ -370,7 +373,7 @@ class _DoseTile extends StatelessWidget {
                       decoration: dose.status == 'taken' ? TextDecoration.lineThrough : null,
                       decorationColor: AppColors.textMuted)),
               if (dose.strength.isNotEmpty)
-                Text(dose.strength, style: const TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
+                Text(dose.strength, style: TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
               const SizedBox(height: 6),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -391,13 +394,13 @@ class _DoseTile extends StatelessWidget {
               child: OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.textMuted,
-                  side: const BorderSide(color: AppColors.border),
+                  side: BorderSide(color: AppColors.border),
                   minimumSize: const Size.fromHeight(42),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
                 onPressed: () => onLog('skipped'),
                 icon: const Icon(Icons.close_rounded, size: 18),
-                label: const Text('Skip'),
+                label: Text(tr('Skip')),
               ),
             ),
             const SizedBox(width: 10),
@@ -411,7 +414,7 @@ class _DoseTile extends StatelessWidget {
                 ),
                 onPressed: () => onLog('taken'),
                 icon: const Icon(Icons.check_rounded, size: 18),
-                label: const Text('Mark as taken', style: TextStyle(fontWeight: FontWeight.w700)),
+                label: Text(tr('Mark as taken'), style: TextStyle(fontWeight: FontWeight.w700)),
               ),
             ),
           ]),
@@ -458,22 +461,22 @@ class _MedicineCard extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(m.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5, color: AppColors.deep)),
+              Text(m.name, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5, color: AppColors.deep)),
               if (m.strength.isNotEmpty || sub.isNotEmpty)
                 Text([m.strength, sub].where((s) => s.isNotEmpty).join(' · '),
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
+                    style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
             ]),
           ),
           PopupMenuButton<String>(
-            icon: const Icon(Icons.more_vert, color: AppColors.textMuted),
+            icon: Icon(Icons.more_vert, color: AppColors.textMuted),
             onSelected: (_) => onStop(),
-            itemBuilder: (_) => const [
+            itemBuilder: (_) => [
               PopupMenuItem(
                 value: 'stop',
                 child: Row(children: [
                   Icon(Icons.stop_circle_outlined, color: AppColors.critical),
                   SizedBox(width: 8),
-                  Text('Stop medicine'),
+                  Text(tr('Stop medicine')),
                 ]),
               ),
             ],
@@ -486,21 +489,21 @@ class _MedicineCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               decoration: BoxDecoration(color: AppColors.accentTint, borderRadius: BorderRadius.circular(10)),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Icons.alarm_rounded, size: 14, color: AppColors.accent),
+                Icon(Icons.alarm_rounded, size: 14, color: AppColors.accent),
                 const SizedBox(width: 4),
                 Text('${_clock(t).$1} ${_clock(t).$2}',
-                    style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.deep)),
+                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.deep)),
               ]),
             ),
         ]),
         if (m.instructions.isNotEmpty) ...[
           const SizedBox(height: 8),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Icon(Icons.info_outline_rounded, size: 15, color: AppColors.textMuted),
+            Icon(Icons.info_outline_rounded, size: 15, color: AppColors.textMuted),
             const SizedBox(width: 6),
             Expanded(
                 child: Text(m.instructions,
-                    style: const TextStyle(fontSize: 12.5, color: AppColors.text, height: 1.35))),
+                    style: TextStyle(fontSize: 12.5, color: AppColors.text, height: 1.35))),
           ]),
         ],
         if (total != null && done != null) ...[
@@ -510,10 +513,10 @@ class _MedicineCard extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 Text('Day $done of $total',
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.deep)),
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.deep)),
                 const Spacer(),
                 Text(total - done == 0 ? 'Last day' : '${total - done} days left',
-                    style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                    style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
               ]),
               const SizedBox(height: 5),
               ClipRRect(
@@ -522,21 +525,38 @@ class _MedicineCard extends StatelessWidget {
                   value: total == 0 ? 0 : done / total,
                   minHeight: 6,
                   backgroundColor: AppColors.primaryTint,
-                  valueColor: const AlwaysStoppedAnimation(AppColors.accent),
+                  valueColor: AlwaysStoppedAnimation(AppColors.accent),
                 ),
               ),
             ]),
           ),
         ] else ...[
           const SizedBox(height: 8),
-          const Text('Ongoing — no end date', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
+          Text(tr('Ongoing — no end date'), style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
+        ],
+        if (m.stock != null) ...[
+          const SizedBox(height: 8),
+          Row(children: [
+            Icon(Icons.inventory_2_outlined, size: 15,
+                color: (m.daysLeft ?? 99) <= 3 ? AppColors.critical : AppColors.textMuted),
+            const SizedBox(width: 6),
+            Text('${m.stock} left at home · about ${m.daysLeft} day${m.daysLeft == 1 ? '' : 's'}',
+                style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: (m.daysLeft ?? 99) <= 3 ? FontWeight.w700 : FontWeight.normal,
+                    color: (m.daysLeft ?? 99) <= 3 ? AppColors.critical : AppColors.text)),
+            if ((m.daysLeft ?? 99) <= 3) ...[
+              const SizedBox(width: 6),
+              Text(tr('Refill soon'), style: TextStyle(fontSize: 12, color: AppColors.critical)),
+            ],
+          ]),
         ],
         if (m.allergyWarning != null) ...[
           const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(color: AppColors.criticalTint, borderRadius: BorderRadius.circular(10)),
-            child: Text(m.allergyWarning!, style: const TextStyle(color: AppColors.critical, fontSize: 12)),
+            child: Text(m.allergyWarning!, style: TextStyle(color: AppColors.critical, fontSize: 12)),
           ),
         ],
       ]),
@@ -564,18 +584,18 @@ class _AddOption extends StatelessWidget {
               Container(
                 width: 46,
                 height: 46,
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
+                decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(14)),
                 child: Icon(icon, color: AppColors.green),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15.5, color: AppColors.deep)),
+                  Text(title, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15.5, color: AppColors.deep)),
                   const SizedBox(height: 2),
-                  Text(subtitle, style: const TextStyle(fontSize: 12.5, color: AppColors.textMuted, height: 1.3)),
+                  Text(subtitle, style: TextStyle(fontSize: 12.5, color: AppColors.textMuted, height: 1.3)),
                 ]),
               ),
-              const Icon(Icons.chevron_right, color: AppColors.textMuted),
+              Icon(Icons.chevron_right, color: AppColors.textMuted),
             ]),
           ),
         ),

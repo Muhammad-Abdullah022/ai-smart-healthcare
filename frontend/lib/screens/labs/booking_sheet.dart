@@ -6,6 +6,7 @@ import '../../providers/auth_provider.dart';
 import '../../services/api_client.dart';
 import '../../services/entries_repository.dart';
 import '../../services/lab_repository.dart';
+import '../../core/i18n/lang.dart';
 
 /// Book the doctor the symptom check suggested: everything is filled in from the result;
 /// the user picks a date and taps Confirm. Saved as an appointment request (feature 11).
@@ -36,15 +37,15 @@ Future<void> showBookingSheet(BuildContext context, {required String specialty, 
         padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(ctx).viewInsets.bottom + 20),
         child: SingleChildScrollView(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-            const Text('Book a doctor', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+            Text(tr('Book a doctor'), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
             const SizedBox(height: 12),
             Row(children: [
-              const Icon(Icons.medical_services_outlined, color: AppColors.accent),
+              Icon(Icons.medical_services_outlined, color: AppColors.accent),
               const SizedBox(width: 10),
               Expanded(child: Text(specialty, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16))),
             ]),
             const SizedBox(height: 14),
-            TextField(controller: cityCtrl, decoration: const InputDecoration(labelText: 'City')),
+            TextField(controller: cityCtrl, decoration: InputDecoration(labelText: tr('City'))),
             const SizedBox(height: 10),
             OutlinedButton.icon(
               icon: const Icon(Icons.event_outlined),
@@ -61,9 +62,9 @@ Future<void> showBookingSheet(BuildContext context, {required String specialty, 
             ),
             const SizedBox(height: 10),
             SegmentedButton<String>(
-              segments: const [
-                ButtonSegment(value: 'In person', label: Text('In person')),
-                ButtonSegment(value: 'Online', label: Text('Online')),
+              segments: [
+                ButtonSegment(value: 'In person', label: Text(tr('In person'))),
+                ButtonSegment(value: 'Online', label: Text(tr('Online'))),
               ],
               selected: {mode},
               onSelectionChanged: (v) => setSheet(() => mode = v.first),
@@ -73,10 +74,10 @@ Future<void> showBookingSheet(BuildContext context, {required String specialty, 
               controller: reasonCtrl,
               minLines: 2,
               maxLines: 4,
-              decoration: const InputDecoration(labelText: 'Reason (from your symptom check)'),
+              decoration: InputDecoration(labelText: tr('Reason (from your symptom check)')),
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Your request is saved and shown in Appointments. A verified doctor list is not connected yet, '
               'so the clinic and time will be confirmed later.',
               style: TextStyle(fontSize: 12, color: AppColors.textMuted),
@@ -86,7 +87,7 @@ Future<void> showBookingSheet(BuildContext context, {required String specialty, 
               icon: saving
                   ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                   : const Icon(Icons.check),
-              label: const Text('Confirm booking'),
+              label: Text(tr('Confirm booking')),
               onPressed: saving
                   ? null
                   : () async {

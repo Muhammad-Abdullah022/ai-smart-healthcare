@@ -13,6 +13,7 @@ import '../../services/report_repository.dart' show mimeTypeFor;
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/state_views.dart';
 import 'prescription_result_screen.dart';
+import '../../core/i18n/lang.dart';
 
 /// Feature 26 (and 34): photograph a prescription; the AI reads the doctor's handwriting and explains it.
 class PrescriptionReaderScreen extends StatefulWidget {
@@ -89,7 +90,7 @@ class _PrescriptionReaderScreenState extends State<PrescriptionReaderScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Prescription reader')),
+      appBar: AppBar(title: Text(tr('Prescription reader'))),
       body: Stack(children: [
         RefreshIndicator(
           onRefresh: () async => _reload(),
@@ -98,7 +99,7 @@ class _PrescriptionReaderScreenState extends State<PrescriptionReaderScreen> {
             const SizedBox(height: 14),
             _tips(),
             const SizedBox(height: 20),
-            const Text('Your prescriptions',
+            Text(tr('Your prescriptions'),
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.deep)),
             const SizedBox(height: 8),
             FutureBuilder<List<PrescriptionSummary>>(
@@ -107,12 +108,12 @@ class _PrescriptionReaderScreenState extends State<PrescriptionReaderScreen> {
                 if (snap.connectionState != ConnectionState.done) {
                   return const Padding(padding: EdgeInsets.all(24), child: Center(child: CapsuleLoader(size: 48)));
                 }
-                if (snap.hasError) return ErrorView(message: 'Could not load prescriptions.', onRetry: _reload);
+                if (snap.hasError) return ErrorView(message: tr('Could not load prescriptions.'), onRetry: _reload);
                 final list = snap.data!;
                 if (list.isEmpty) {
-                  return const Padding(
+                  return Padding(
                     padding: EdgeInsets.symmetric(vertical: 16),
-                    child: Text('No prescriptions yet. Take a photo of one to start.',
+                    child: Text(tr('No prescriptions yet. Take a photo of one to start.'),
                         style: TextStyle(color: AppColors.textMuted)),
                   );
                 }
@@ -131,18 +132,18 @@ class _PrescriptionReaderScreenState extends State<PrescriptionReaderScreen> {
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(26),
-        gradient: const LinearGradient(
-            begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [AppColors.deep, Color(0xFF2D6A4F)]),
+        gradient: LinearGradient(
+            begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [AppColors.header, Color(0xFF2D6A4F)]),
         boxShadow: AppColors.softShadow,
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Read your prescription',
+              Text(tr('Read your prescription'),
                   style: TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w800, height: 1.2)),
               const SizedBox(height: 6),
-              Text('AI reads the doctor\'s handwriting: each medicine, how to take it and for how long.',
+              Text(tr('AI reads the doctor\'s handwriting: each medicine, how to take it and for how long.'),
                   style: TextStyle(color: Colors.white.withAlpha(220), fontSize: 13.5, height: 1.4)),
             ]),
           ),
@@ -155,7 +156,7 @@ class _PrescriptionReaderScreenState extends State<PrescriptionReaderScreen> {
           ),
         ]),
         const SizedBox(height: 16),
-        Text('Explain in', style: TextStyle(color: Colors.white.withAlpha(200), fontSize: 12, fontWeight: FontWeight.w600)),
+        Text(tr('Explain in'), style: TextStyle(color: Colors.white.withAlpha(200), fontSize: 12, fontWeight: FontWeight.w600)),
         const SizedBox(height: 6),
         // Segmented language picker (custom, so the text is always readable on the dark card).
         Container(
@@ -196,7 +197,7 @@ class _PrescriptionReaderScreenState extends State<PrescriptionReaderScreen> {
             textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
           ),
           icon: const Icon(Icons.photo_camera_rounded),
-          label: const Text('Scan with camera'),
+          label: Text(tr('Scan with camera')),
           onPressed: _reading ? null : () => _pick('camera'),
         ),
         const SizedBox(height: 10),
@@ -239,7 +240,7 @@ class _PrescriptionReaderScreenState extends State<PrescriptionReaderScreen> {
                   width: 18,
                   height: 18,
                   alignment: Alignment.center,
-                  decoration: const BoxDecoration(color: AppColors.deep, shape: BoxShape.circle),
+                  decoration: BoxDecoration(color: AppColors.header, shape: BoxShape.circle),
                   child: Text('$n', style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w800)),
                 ),
               ),
@@ -247,14 +248,14 @@ class _PrescriptionReaderScreenState extends State<PrescriptionReaderScreen> {
             const SizedBox(height: 6),
             Text(title,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.deep)),
-            Text(text, textAlign: TextAlign.center, style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
+                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.deep)),
+            Text(text, textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
           ]),
         );
     return Container(
       padding: const EdgeInsets.fromLTRB(8, 14, 8, 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.border),
       ),
@@ -286,10 +287,10 @@ class _SummaryTile extends StatelessWidget {
     final d = s.createdAt;
     return Card(
       elevation: 0,
-      color: Colors.white,
+      color: AppColors.card,
       margin: const EdgeInsets.only(bottom: 10),
       shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18), side: const BorderSide(color: AppColors.border)),
+          borderRadius: BorderRadius.circular(18), side: BorderSide(color: AppColors.border)),
       child: ListTile(
         onTap: onTap,
         contentPadding: const EdgeInsets.fromLTRB(14, 6, 10, 6),
@@ -297,7 +298,7 @@ class _SummaryTile extends StatelessWidget {
           width: 44,
           height: 44,
           decoration: BoxDecoration(color: AppColors.mint, borderRadius: BorderRadius.circular(12)),
-          child: const Icon(Icons.receipt_long_outlined, color: AppColors.green),
+          child: Icon(Icons.receipt_long_outlined, color: AppColors.green),
         ),
         title: Text(
           s.medicines.isEmpty ? 'Prescription' : s.medicines.take(3).join(', ') + (s.medicines.length > 3 ? '…' : ''),
@@ -307,7 +308,7 @@ class _SummaryTile extends StatelessWidget {
         ),
         subtitle: Text(
             '${s.doctorName.isEmpty ? '' : '${s.doctorName} · '}${d.day}/${d.month}/${d.year}',
-            style: const TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
+            style: TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
         trailing: Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
           decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(10)),
@@ -329,13 +330,13 @@ class _ReadingOverlay extends StatelessWidget {
             child: Container(
               margin: const EdgeInsets.all(32),
               padding: const EdgeInsets.fromLTRB(24, 26, 24, 22),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24)),
-              child: const Column(mainAxisSize: MainAxisSize.min, children: [
+              decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(24)),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
                 SizedBox(width: 44, height: 44, child: CircularProgressIndicator(strokeWidth: 3)),
                 SizedBox(height: 16),
-                Text('Reading the handwriting…', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                Text(tr('Reading the handwriting…'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                 SizedBox(height: 6),
-                Text('This takes about 10–20 seconds.',
+                Text(tr('This takes about 10–20 seconds.'),
                     textAlign: TextAlign.center, style: TextStyle(color: AppColors.textMuted)),
               ]),
             ),

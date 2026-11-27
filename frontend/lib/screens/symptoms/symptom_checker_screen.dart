@@ -17,6 +17,7 @@ import '../labs/lab_options_screen.dart';
 import 'symptom_history_screen.dart';
 import 'symptom_result_screen.dart';
 import 'triage_style.dart';
+import '../../core/i18n/lang.dart';
 
 /// One chat message on screen.
 class _Msg {
@@ -159,12 +160,12 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Symptom checker'),
+        title: Text(tr('Symptom checker')),
         actions: [
           if (_messages.length > 1)
-            IconButton(tooltip: 'New check', icon: const Icon(Icons.refresh), onPressed: _busy ? null : _restart),
+            IconButton(tooltip: tr('New check'), icon: const Icon(Icons.refresh), onPressed: _busy ? null : _restart),
           IconButton(
-            tooltip: 'Past checks',
+            tooltip: tr('Past checks'),
             icon: const Icon(Icons.history),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => SymptomHistoryScreen(repository: _repo)),
@@ -185,9 +186,9 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
               ],
             ),
           ),
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(horizontal: 20),
-            child: Text('Health information only, not a diagnosis. Emergency: 1122',
+            child: Text(tr('Health information only, not a diagnosis. Emergency: 1122'),
                 style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
           ),
           SafeArea(
@@ -216,11 +217,11 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
                                 ? 'Describe your symptoms…'
                                 : 'Type your answer…',
                         filled: true,
-                        fillColor: Colors.white,
+                        fillColor: AppColors.card,
                         border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(24), borderSide: const BorderSide(color: AppColors.border)),
+                            borderRadius: BorderRadius.circular(24), borderSide: BorderSide(color: AppColors.border)),
                         enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(24), borderSide: const BorderSide(color: AppColors.border)),
+                            borderRadius: BorderRadius.circular(24), borderSide: BorderSide(color: AppColors.border)),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
                       ),
                     ),
@@ -228,8 +229,8 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
                   ),
                   const SizedBox(width: 8),
                   IconButton.filled(
-                    tooltip: 'Send',
-                    style: IconButton.styleFrom(backgroundColor: AppColors.primary, minimumSize: const Size(48, 48)),
+                    tooltip: tr('Send'),
+                    style: IconButton.styleFrom(backgroundColor: AppColors.header, minimumSize: const Size(48, 48)),
                     onPressed: _busy || _finished ? null : _send,
                     icon: const Icon(Icons.send_rounded, color: Colors.white),
                   ),
@@ -264,7 +265,7 @@ class _Bubble extends StatelessWidget {
             bottomLeft: Radius.circular(user ? 18 : 4),
             bottomRight: Radius.circular(user ? 4 : 18),
           ),
-          border: user ? null : Border.all(color: const Color(0xFFE2E8EC)),
+          border: user ? null : Border.all(color: AppColors.border),
         ),
         child: Text(msg.text,
             style: TextStyle(color: user ? Colors.white : AppColors.text, height: 1.4, fontSize: 15)),
@@ -278,7 +279,7 @@ class _Typing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Align(
+    return Align(
       alignment: Alignment.centerLeft,
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: 8),
@@ -287,7 +288,7 @@ class _Typing extends StatelessWidget {
           children: [
             SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.accent)),
             SizedBox(width: 10),
-            Text('Thinking…', style: TextStyle(color: AppColors.textMuted)),
+            Text(tr('Thinking…'), style: TextStyle(color: AppColors.textMuted)),
           ],
         ),
       ),
@@ -361,8 +362,8 @@ class _SymptomResultBubbleState extends State<SymptomResultBubble> {
       'tests_first' => (
           'Get these tests first',
           'The tests will show whether home care is enough or you need a doctor.',
-          const Color(0xFF2563EB),
-          const Color(0xFFE8F0FE),
+          AppColors.records,
+          AppColors.recordsTint,
           Icons.biotech_outlined
         ),
       _ => (style.label, style.advice, style.color, style.background, style.icon),
@@ -371,9 +372,9 @@ class _SymptomResultBubbleState extends State<SymptomResultBubble> {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE2E8EC)),
+        border: Border.all(color: AppColors.border),
         boxShadow: const [BoxShadow(color: Color(0x0F1B4332), blurRadius: 16, offset: Offset(0, 6))],
       ),
       clipBehavior: Clip.antiAlias,
@@ -389,7 +390,7 @@ class _SymptomResultBubbleState extends State<SymptomResultBubble> {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(title, style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: 17)),
-                  Text(advice, style: const TextStyle(fontSize: 13, color: AppColors.text)),
+                  Text(advice, style: TextStyle(fontSize: 13, color: AppColors.text)),
                 ]),
               ),
             ]),
@@ -401,11 +402,11 @@ class _SymptomResultBubbleState extends State<SymptomResultBubble> {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: Text('Call ${a.emergencyNumbers.map((n) => n.number).join(' or ')} now.',
-                      style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.critical, fontSize: 15)),
+                      style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.critical, fontSize: 15)),
                 ),
               if (review != null) _ReportReviewCard(review: review),
               if (review == null && a.possibleCauses.isNotEmpty) ...[
-                const Text('It may be', style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
+                Text(tr('It may be'), style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
                 const SizedBox(height: 4),
                 for (final c in a.possibleCauses.take(3))
                   Padding(
@@ -431,20 +432,20 @@ class _SymptomResultBubbleState extends State<SymptomResultBubble> {
               // Tests-first: only the tests.
               if (path == 'tests_first') ...[
                 const SizedBox(height: 12),
-                const Text('Tests to get', style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
+                Text(tr('Tests to get'), style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
                 const SizedBox(height: 6),
                 Wrap(spacing: 6, runSpacing: 6, children: [
                   for (final t in a.testsToDiscuss)
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE8F0FE),
+                        color: AppColors.recordsTint,
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        const Icon(Icons.science_outlined, size: 15, color: Color(0xFF2563EB)),
+                        Icon(Icons.science_outlined, size: 15, color: AppColors.records),
                         const SizedBox(width: 5),
-                        Text(t, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: AppColors.text)),
+                        Text(t, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: AppColors.text)),
                       ]),
                     ),
                 ]),
@@ -453,43 +454,43 @@ class _SymptomResultBubbleState extends State<SymptomResultBubble> {
                   Row(children: [
                     const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
                     const SizedBox(width: 10),
-                    Expanded(child: Text(_step ?? '', style: const TextStyle(color: AppColors.textMuted))),
+                    Expanded(child: Text(_step ?? '', style: TextStyle(color: AppColors.textMuted))),
                   ])
                 else
                   SizedBox(
                     width: double.infinity,
                     child: FilledButton.icon(
                       style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xFF2563EB), padding: const EdgeInsets.symmetric(vertical: 13)),
+                          backgroundColor: AppColors.records, padding: const EdgeInsets.symmetric(vertical: 13)),
                       onPressed: _uploadReport,
                       icon: const Icon(Icons.upload_file_outlined),
-                      label: const Text('Upload test report'),
+                      label: Text(tr('Upload test report')),
                     ),
                   ),
                 const SizedBox(height: 4),
-                const Text('After the test, upload the report here. The AI will read it and tell you the next step.',
+                Text(tr('After the test, upload the report here. The AI will read it and tell you the next step.'),
                     style: TextStyle(fontSize: 11.5, color: AppColors.textMuted)),
               ],
               // See a doctor: which doctor and (if any) the tests to take along.
               if (path == 'see_doctor') ...[
                 if (a.specialistType != null) ...[
                   const SizedBox(height: 12),
-                  _InfoLine(icon: Icons.medical_services_outlined, label: 'Doctor to see', value: a.specialistType!),
+                  _InfoLine(icon: Icons.medical_services_outlined, label: tr('Doctor to see'), value: a.specialistType!),
                 ],
                 if (a.testsToDiscuss.isNotEmpty && review == null) ...[
                   const SizedBox(height: 8),
-                  _InfoLine(icon: Icons.biotech_outlined, label: 'Tests (English)', value: a.testsToDiscuss.join(', ')),
+                  _InfoLine(icon: Icons.biotech_outlined, label: tr('Tests (English)'), value: a.testsToDiscuss.join(', ')),
                 ],
               ],
               if (path != 'emergency' && path != 'tests_first' && a.nextSteps.isNotEmpty) ...[
                 const SizedBox(height: 12),
-                const Text('What you can do now', style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
+                Text(tr('What you can do now'), style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
                 const SizedBox(height: 4),
                 for (final step in a.nextSteps.take(3))
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 2),
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      const Icon(Icons.check_circle_outline, size: 16, color: AppColors.success),
+                      Icon(Icons.check_circle_outline, size: 16, color: AppColors.success),
                       const SizedBox(width: 8),
                       Expanded(child: Text(step, style: const TextStyle(fontSize: 14))),
                     ]),
@@ -513,21 +514,21 @@ class _SymptomResultBubbleState extends State<SymptomResultBubble> {
             child: Wrap(spacing: 8, runSpacing: 8, children: [
               _ActionPill(
                 icon: Icons.description_outlined,
-                label: 'Full result',
+                label: tr('Full result'),
                 onTap: () =>
                     Navigator.of(context).push(MaterialPageRoute(builder: (_) => SymptomResultScreen(assessment: a))),
               ),
               if (path == 'tests_first')
                 _ActionPill(
                   icon: Icons.biotech_outlined,
-                  label: 'Labs & prices',
+                  label: tr('Labs & prices'),
                   onTap: () => Navigator.of(context)
                       .push(MaterialPageRoute(builder: (_) => LabOptionsScreen(tests: a.testsToDiscuss))),
                 ),
               if (path == 'self_care' && a.otcOptions.isNotEmpty)
                 _ActionPill(
                   icon: Icons.local_pharmacy_outlined,
-                  label: 'Nearby pharmacy',
+                  label: tr('Nearby pharmacy'),
                   onTap: () => GoRouter.of(context).push('/feature/28'),
                 ),
             ]),
@@ -568,11 +569,11 @@ class _ReportReviewCard extends StatelessWidget {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          const Icon(Icons.fact_check_outlined, size: 18, color: AppColors.primary),
+          Icon(Icons.fact_check_outlined, size: 18, color: AppColors.primary),
           const SizedBox(width: 6),
           Expanded(
             child: Text('Your report: ${review['report_type'] ?? ''}',
-                style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary)),
+                style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary)),
           ),
         ]),
         if ('${review['summary'] ?? ''}'.isNotEmpty) ...[
@@ -595,12 +596,12 @@ class _ReportReviewCard extends StatelessWidget {
           ]),
         ] else if (findings.isEmpty) ...[
           const SizedBox(height: 6),
-          const Text('All values in range.', style: TextStyle(fontSize: 12.5, color: AppColors.success)),
+          Text(tr('All values in range.'), style: TextStyle(fontSize: 12.5, color: AppColors.success)),
         ],
         for (final f in findings.take(3))
           Padding(
             padding: const EdgeInsets.only(top: 4),
-            child: Text('• $f', style: const TextStyle(fontSize: 12.5, color: AppColors.text)),
+            child: Text('• $f', style: TextStyle(fontSize: 12.5, color: AppColors.text)),
           ),
       ]),
     );
@@ -626,7 +627,7 @@ class _ActionPill extends StatelessWidget {
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(icon, size: 17, color: AppColors.accent),
               const SizedBox(width: 6),
-              Text(label, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.accent, fontSize: 13.5)),
+              Text(label, style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.accent, fontSize: 13.5)),
             ]),
           ),
         ),
@@ -654,12 +655,12 @@ class _OtcCard extends StatelessWidget {
           Container(
             width: 30,
             height: 30,
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10)),
+            decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(10)),
             child: const Icon(Icons.local_pharmacy_outlined, size: 18, color: _otcInk),
           ),
           const SizedBox(width: 10),
-          const Expanded(
-            child: Text('Ask a pharmacist about',
+          Expanded(
+            child: Text(tr('Ask a pharmacist about'),
                 style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: _otcInk)),
           ),
         ]),
@@ -673,11 +674,11 @@ class _OtcCard extends StatelessWidget {
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           ),
           icon: const Icon(Icons.alarm_add_rounded, size: 20),
-          label: const Text('Add to my medicine reminders'),
+          label: Text(tr('Add to my medicine reminders')),
           onPressed: () => showOtcReminderSheet(context, options),
         ),
         const SizedBox(height: 8),
-        const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Icon(Icons.info_outline, size: 14, color: AppColors.textMuted),
           SizedBox(width: 6),
           Expanded(
@@ -722,7 +723,7 @@ class _OtcItem extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
+      decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(14)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           const Icon(Icons.medication_rounded, size: 18, color: _otcInk),
@@ -757,7 +758,7 @@ class _InfoLine extends StatelessWidget {
         const SizedBox(width: 8),
         Expanded(
           child: Text.rich(TextSpan(children: [
-            TextSpan(text: '$label: ', style: const TextStyle(color: AppColors.textMuted)),
+            TextSpan(text: '$label: ', style: TextStyle(color: AppColors.textMuted)),
             TextSpan(text: value, style: const TextStyle(fontWeight: FontWeight.w600)),
           ])),
         ),
@@ -797,10 +798,10 @@ Future<void> showOtcReminderSheet(
         padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.of(ctx).viewInsets.bottom),
         child: SingleChildScrollView(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const Text('Add medicine reminders',
+            Text(tr('Add medicine reminders'),
                 style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: AppColors.deep)),
             const SizedBox(height: 4),
-            const Text('Reminders stop by themselves after the days shown. Set the times written on the pack '
+            Text('Reminders stop by themselves after the days shown. Set the times written on the pack '
                 'or told by your pharmacist.',
                 style: TextStyle(color: AppColors.textMuted, fontSize: 13, height: 1.35)),
             const SizedBox(height: 12),
@@ -828,7 +829,7 @@ Future<void> showOtcReminderSheet(
                       padding: const EdgeInsets.only(left: 12),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Row(children: [
-                          const Text('Days', style: TextStyle(fontSize: 13, color: AppColors.textMuted)),
+                          Text(tr('Days'), style: TextStyle(fontSize: 13, color: AppColors.textMuted)),
                           IconButton(
                             visualDensity: VisualDensity.compact,
                             icon: const Icon(Icons.remove_circle_outline),
@@ -860,7 +861,7 @@ Future<void> showOtcReminderSheet(
                             ),
                           ActionChip(
                             avatar: const Icon(Icons.add, size: 16),
-                            label: const Text('Time'),
+                            label: Text(tr('Time')),
                             onPressed: times[i].length >= 4 ? null : () => setSheet(() => times[i].add('14:00')),
                           ),
                         ]),
@@ -874,7 +875,7 @@ Future<void> showOtcReminderSheet(
                   ? const SizedBox(
                       width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                   : const Icon(Icons.alarm_add_outlined),
-              label: const Text('Save reminders'),
+              label: Text(tr('Save reminders')),
               onPressed: saving || !selected.contains(true)
                   ? null
                   : () async {
@@ -900,7 +901,7 @@ Future<void> showOtcReminderSheet(
                         } on ApiException catch (e) {
                           if (e.code == 'allergy_warning' && ctx.mounted) {
                             final ok = await showConfirmDialog(ctx,
-                                title: 'Allergy warning', message: e.message, confirmLabel: 'Add anyway');
+                                title: tr('Allergy warning'), message: e.message, confirmLabel: tr('Add anyway'));
                             if (ok) {
                               try {
                                 await repo.add(body, confirmAllergy: true);

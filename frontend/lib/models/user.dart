@@ -7,6 +7,7 @@ class AppUser {
     required this.roles,
     required this.emailVerified,
     this.mustChangePassword = false,
+    this.familyMember = false,
   });
 
   final String id;
@@ -17,6 +18,9 @@ class AppUser {
 
   /// Doctor accounts made by the admin start with a temporary password.
   final bool mustChangePassword;
+
+  /// A family profile (Ammi, Abbu, a child) looked after by the main account.
+  final bool familyMember;
 
   bool get isAdmin => roles.contains('admin');
   bool get isDoctor => roles.contains('doctor');
@@ -31,6 +35,7 @@ class AppUser {
       roles: (json['roles'] as List<dynamic>? ?? const []).cast<String>(),
       emailVerified: json['email_verified'] as bool? ?? false,
       mustChangePassword: json['must_change_password'] as bool? ?? false,
+      familyMember: json['family_member'] as bool? ?? false,
     );
   }
 }

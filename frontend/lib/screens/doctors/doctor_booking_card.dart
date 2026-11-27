@@ -7,6 +7,7 @@ import '../../services/doctor_repository.dart';
 import '../consult/doctor_panel_screens.dart' show showConsultRequestSheet;
 import 'doctor_detail_screen.dart';
 import 'doctors_screens.dart';
+import '../../core/i18n/lang.dart';
 
 /// When a doctor visit is advised: "Book an appointment?" Yes -> choose a doctor -> request is emailed.
 /// Right after the AI names a specialist: only doctors of that specialty (user's city first),
@@ -44,7 +45,7 @@ class _DoctorBookingCardState extends State<DoctorBookingCard> {
     return Container(
       margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.border),
         boxShadow: const [BoxShadow(color: Color(0x12000000), blurRadius: 10, offset: Offset(0, 3))],
@@ -57,8 +58,8 @@ class _DoctorBookingCardState extends State<DoctorBookingCard> {
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Container(
               padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
-              decoration: const BoxDecoration(
-                  gradient: LinearGradient(colors: [AppColors.primary, AppColors.primaryDeep])),
+              decoration: BoxDecoration(
+                  gradient: LinearGradient(colors: [AppColors.header, AppColors.primaryDeep])),
               child: Row(children: [
                 const Icon(Icons.medical_services_outlined, color: Colors.white, size: 22),
                 const SizedBox(width: 10),
@@ -77,7 +78,7 @@ class _DoctorBookingCardState extends State<DoctorBookingCard> {
                   ]),
                 ),
                 IconButton(
-                  tooltip: 'Not now',
+                  tooltip: tr('Not now'),
                   onPressed: () => setState(() => _dismissed = true),
                   icon: const Icon(Icons.close, color: Colors.white70, size: 20),
                 ),
@@ -87,10 +88,10 @@ class _DoctorBookingCardState extends State<DoctorBookingCard> {
               Padding(
                 padding: const EdgeInsets.all(14),
                 child: Row(children: [
-                  const Expanded(child: Text('Could not load doctors.', style: TextStyle(color: AppColors.textMuted))),
+                  Expanded(child: Text(tr('Could not load doctors.'), style: TextStyle(color: AppColors.textMuted))),
                   TextButton(
                       onPressed: () => setState(() => _future = _repo.recommended(widget.specialty)),
-                      child: const Text('Retry')),
+                      child: Text(tr('Retry'))),
                 ]),
               )
             else if (r == null)
@@ -99,9 +100,9 @@ class _DoctorBookingCardState extends State<DoctorBookingCard> {
                 child: Center(child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5))),
               )
             else if (r.doctors.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.all(14),
-                child: Text('No doctor of this specialty is listed yet. Use "See all doctors" to search other cities.',
+                child: Text(tr('No doctor of this specialty is listed yet. Use "See all doctors" to search other cities.'),
                     style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
               )
             else
@@ -118,9 +119,9 @@ class _DoctorBookingCardState extends State<DoctorBookingCard> {
                       r != null && r.totalInCity > r.doctors.length
                           ? 'See all ${r.totalInCity} ${r.specialty}s'
                           : 'See all doctors',
-                      style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700)),
+                      style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700)),
                   const SizedBox(width: 4),
-                  const Icon(Icons.chevron_right, color: AppColors.primary, size: 20),
+                  Icon(Icons.chevron_right, color: AppColors.primary, size: 20),
                 ]),
               ),
             ),
@@ -133,7 +134,7 @@ class _DoctorBookingCardState extends State<DoctorBookingCard> {
   Widget _doctorRow(Doctor d, bool otherCity) {
     final booked = _bookedId == d.id;
     return Container(
-      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border))),
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border))),
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       child: Row(children: [
         InkWell(
@@ -148,7 +149,7 @@ class _DoctorBookingCardState extends State<DoctorBookingCard> {
             Text(d.name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5, color: AppColors.text)),
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5, color: AppColors.text)),
             Text(
                 [
                   d.city + (otherCity ? ' (other city)' : ''),
@@ -156,7 +157,7 @@ class _DoctorBookingCardState extends State<DoctorBookingCard> {
                 ].join(' · '),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
             const SizedBox(height: 3),
             Wrap(spacing: 4, children: [
               if (d.online) _tag('Online now', AppColors.green),
@@ -166,9 +167,9 @@ class _DoctorBookingCardState extends State<DoctorBookingCard> {
         ),
         const SizedBox(width: 8),
         booked
-            ? const Chip(
+            ? Chip(
                 avatar: Icon(Icons.check_circle, color: AppColors.green, size: 18),
-                label: Text('Booked'),
+                label: Text(tr('Booked')),
                 visualDensity: VisualDensity.compact,
               )
             : FilledButton(

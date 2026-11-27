@@ -11,6 +11,7 @@ import '../../widgets/app_text_field.dart';
 import '../../widgets/error_banner.dart';
 import '../consult/doctor_panel_screens.dart' show DoctorJoinScreen;
 import 'auth_header.dart';
+import '../../core/i18n/lang.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -84,11 +85,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        icon: const Icon(Icons.hourglass_top_rounded, color: AppColors.accent, size: 40),
-        title: const Text('Sent for approval'),
+        icon: Icon(Icons.hourglass_top_rounded, color: AppColors.accent, size: 40),
+        title: Text(tr('Sent for approval')),
         content: const Text('Thank you! The administrator will check your details (PMDC number). '
             'You can log in after your account is approved.'),
-        actions: [FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK'))],
+        actions: [FilledButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('OK')))],
       ),
     );
     if (mounted) context.go('/login');
@@ -105,20 +106,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const AuthHeader(title: 'Create your account', subtitle: 'It takes less than a minute.'),
+                AuthHeader(title: tr('Create your account'), subtitle: tr('It takes less than a minute.')),
                 Padding(
                   padding: const EdgeInsets.only(bottom: 16),
                   child: SegmentedButton<bool>(
-                    segments: const [
-                      ButtonSegment(value: false, icon: Icon(Icons.person_outline), label: Text('I am a patient')),
-                      ButtonSegment(value: true, icon: Icon(Icons.medical_services_outlined), label: Text('I am a doctor')),
+                    segments: [
+                      ButtonSegment(value: false, icon: Icon(Icons.person_outline), label: Text(tr('I am a patient'))),
+                      ButtonSegment(value: true, icon: Icon(Icons.medical_services_outlined), label: Text(tr('I am a doctor'))),
                     ],
                     selected: {_doctor},
                     onSelectionChanged: (v) => setState(() => _doctor = v.first),
                   ),
                 ),
                 if (_doctor)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(bottom: 12),
                     child: Text(
                       'Doctors: next you add your PMDC number, clinic and fee. '
@@ -127,14 +128,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                   ),
                 AppTextField(
-                  label: 'Full name',
+                  label: tr('Full name'),
                   controller: _name,
                   icon: Icons.person_outline,
                   validator: Validators.fullName,
                   autofillHints: const [AutofillHints.name],
                 ),
                 AppTextField(
-                  label: 'Email',
+                  label: tr('Email'),
                   controller: _email,
                   icon: Icons.email_outlined,
                   keyboardType: TextInputType.emailAddress,
@@ -142,7 +143,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   autofillHints: const [AutofillHints.email],
                 ),
                 AppTextField(
-                  label: 'Password',
+                  label: tr('Password'),
                   controller: _password,
                   hint: 'At least 8 characters, with a number',
                   icon: Icons.lock_outline,
@@ -151,7 +152,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   autofillHints: const [AutofillHints.newPassword],
                 ),
                 AppTextField(
-                  label: 'Confirm password',
+                  label: tr('Confirm password'),
                   controller: _confirm,
                   icon: Icons.lock_outline,
                   isPassword: true,
@@ -177,8 +178,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text('Already have an account?'),
-                    TextButton(onPressed: () => context.go('/login'), child: const Text('Log in')),
+                    Text(tr('Already have an account?')),
+                    TextButton(onPressed: () => context.go('/login'), child: Text(tr('Log in'))),
                   ],
                 ),
               ],

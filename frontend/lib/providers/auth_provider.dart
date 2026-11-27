@@ -73,12 +73,24 @@ class AuthProvider extends ChangeNotifier {
     await _loadUser();
   }
 
+  /// Family profiles: become Ammi / Abbu / a child (or the main account again).
+  Future<void> switchProfile(String memberId) async {
+    await LiveNotifications.instance.clearMedicineAlarms();
+    await ApiClient.clearCache();
+    LiveNotifications.instance.stop();
+    LiveEvents.instance.disconnect();
+    await _repo.switchProfile(memberId);
+    await _loadUser();
+  }
+
   Future<void> refreshUser() async {
     user = await _repo.me();
     notifyListeners();
   }
 
   Future<void> logout() async {
+    await LiveNotifications.instance.clearMedicineAlarms();
+    await ApiClient.clearCache();
     LiveNotifications.instance.stop();
     LiveEvents.instance.disconnect();
     await _repo.logout();

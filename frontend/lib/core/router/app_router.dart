@@ -10,6 +10,10 @@ import '../../screens/admin/admin_panel_screen.dart';
 import '../../screens/consult/consultation_screen.dart';
 import '../../screens/consult/issues_screen.dart';
 import '../../screens/consult/doctor_panel_screens.dart';
+import '../../screens/family/blood_donor_screen.dart';
+import '../../screens/family/family_screen.dart';
+import '../../screens/family/vaccines_screen.dart';
+import '../../screens/family/weekly_summary_screen.dart';
 import '../../screens/home/home_screen.dart';
 import '../../screens/home/main_shell.dart';
 import '../../screens/modules/module_screen.dart';
@@ -23,6 +27,7 @@ import '../../screens/settings/consent_screen.dart';
 import '../../screens/settings/settings_screen.dart';
 import '../../screens/splash/splash_screen.dart';
 import 'feature_screens.dart';
+import '../../core/i18n/lang.dart';
 
 /// Screens anyone can open without logging in.
 const _publicRoutes = {'/onboarding', '/login', '/register', '/forgot-password'};
@@ -95,6 +100,11 @@ GoRouter createRouter(AuthProvider auth) {
       GoRoute(path: '/doctor-panel', builder: (_, __) => const DoctorPanelScreen()),
       GoRoute(path: '/admin', builder: (_, __) => const AdminPanelScreen()),
       GoRoute(path: '/issues', builder: (_, __) => const MyIssuesScreen()),
+      GoRoute(path: '/family', builder: (_, __) => const FamilyScreen()),
+      GoRoute(path: '/vaccines', builder: (_, __) => const VaccinesScreen()),
+      GoRoute(path: '/blood', builder: (_, __) => const BloodDonorScreen()),
+      GoRoute(path: '/blood/request/:id', builder: (_, __) => const BloodDonorScreen(initialTab: 1)),
+      GoRoute(path: '/summary', builder: (_, __) => const WeeklySummaryScreen()),
       GoRoute(
         path: '/consultation/:id',
         builder: (_, state) => ConsultationScreen(id: state.pathParameters['id']!),
@@ -110,7 +120,7 @@ GoRouter createRouter(AuthProvider auth) {
     ],
     errorBuilder: (context, state) => Scaffold(
       appBar: AppBar(),
-      body: const Center(child: Text('Page not found')),
+      body: Center(child: Text(tr('Page not found'))),
     ),
   );
 }

@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http_parser/http_parser.dart';
 
 import '../core/config/app_config.dart';
@@ -66,6 +68,56 @@ class ApiClient {
     } catch (_) {
       return false;
     }
+  }
+
+  // ---------------- offline mode
+  /// True while the app shows saved data because the server cannot be reached.
+  static final ValueNotifier<bool> offline = ValueNotifier(false);
+
+  /// Screens that keep working without internet (last saved copy is shown).
+  static const _cacheable = ['/auth/me', '/profile', '/medicines', '/health-record', '/children', '/family',
+      '/summary/weekly', '/notifications'];
+  static const _cachePrefix = 'api_cache:';
+
+  static bool _canCache(String path) => _cacheable.any((p) => path == p || path.startsWith('$p?') || path.startsWith('$p/'));
+
+  static Future<void> _saveCache(String path, String body) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('$_cachePrefix$path', body);
+    } catch (_) {}
+  }
+
+  static Future<String?> readCache(String path) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getString('$_cachePrefix$path');
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<void> writeCache(String path, Object data) => _saveCache(path, jsonEncode(data));
+
+  /// Forget saved data (log out / switch family profile), so nobody sees another person's data.
+  static Future<void> clearCache() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      for (final k in prefs.getKeys().where((k) => k.startsWith(_cachePrefix)).toList()) {
+        await prefs.remove(k);
+      }
+    } catch (_) {}
+  }
+
+  Future<dynamic> _fromCacheOr(String method, String path, ApiException error) async {
+    if (method == 'GET' && _canCache(path)) {
+      final saved = await readCache(path);
+      if (saved != null) {
+        offline.value = true;
+        return jsonDecode(saved);
+      }
+    }
+    throw error;
   }
 
   /// Called when the session can no longer be refreshed (user must log in again).
@@ -133,14 +185,16 @@ class ApiClient {
       final streamed = await _http.send(request).timeout(AppConfig.requestTimeout);
       response = await http.Response.fromStream(streamed);
     } on TimeoutException {
-      throw ApiException('The server is taking too long. Please try again.', code: 'timeout');
+      return _fromCacheOr(method, path,
+          ApiException('The server is taking too long. Please try again.', code: 'timeout'));
     } on http.ClientException {
       // Also covers "server not running" on Android, Windows and Chrome. Try the other addresses once.
       if (!retried && await _switchServer()) {
         return _send(method, path, body: body, auth: auth, retried: true);
       }
-      throw ApiException(_offlineMessage, code: 'offline');
+      return _fromCacheOr(method, path, ApiException(_offlineMessage, code: 'offline'));
     }
+    offline.value = false;
 
     // Access token expired: try to refresh once, then repeat the request.
     if (response.statusCode == 401 && auth && !retried) {
@@ -150,7 +204,9 @@ class ApiClient {
       onSessionExpired?.call();
     }
 
-    return _decode(response);
+    final decoded = _decode(response);
+    if (method == 'GET' && response.statusCode < 300 && _canCache(path)) await _saveCache(path, response.body);
+    return decoded;
   }
 
   /// GET raw bytes (e.g. a saved prescription photo). Throws ApiException on errors.

@@ -8,6 +8,7 @@ import '../../services/account_repository.dart';
 import '../../services/api_client.dart';
 import '../../widgets/section_card.dart';
 import '../../widgets/state_views.dart';
+import '../../core/i18n/lang.dart';
 
 /// Notification center (B-15): reminders, alerts and updates from the backend.
 class NotificationsScreen extends StatefulWidget {
@@ -40,14 +41,14 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Notifications'),
+        title: Text(tr('Notifications')),
         actions: [
           TextButton(
             onPressed: () async {
               await _repo.markAllRead();
               _reload();
             },
-            child: const Text('Mark all read'),
+            child: Text(tr('Mark all read')),
           ),
         ],
       ),
@@ -61,10 +62,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           }
           final items = snap.data!;
           if (items.isEmpty) {
-            return const EmptyView(
+            return EmptyView(
               icon: Icons.notifications_none,
               title: "You're all caught up",
-              message: 'Medicine reminders, appointment updates and health alerts will appear here.',
+              message: tr('Medicine reminders, appointment updates and health alerts will appear here.'),
             );
           }
           return RefreshIndicator(
@@ -90,7 +91,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                             Text(n.title,
                                 style: TextStyle(fontWeight: n.read ? FontWeight.w500 : FontWeight.w700)),
                             const SizedBox(height: 2),
-                            Text(n.body, style: const TextStyle(color: AppColors.textMuted)),
+                            Text(n.body, style: TextStyle(color: AppColors.textMuted)),
                           ],
                         ),
                       ),

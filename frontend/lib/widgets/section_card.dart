@@ -5,13 +5,13 @@ import '../core/theme/app_colors.dart';
 /// A quiet white surface: hairline border and a barely-there shadow.
 /// Use one per section; put several items inside with [GroupedList] instead of many cards.
 class SectionCard extends StatelessWidget {
-  const SectionCard({
+  SectionCard({
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(18),
     this.onTap,
-    this.color = AppColors.card,
-  });
+    Color? color,
+  }) : color = color ?? AppColors.card;
 
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -24,7 +24,7 @@ class SectionCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: color,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE2E8EC)),
+        border: Border.all(color: AppColors.border),
         boxShadow: const [BoxShadow(color: Color(0x0816324F), blurRadius: 12, offset: Offset(0, 4))],
       ),
       clipBehavior: Clip.antiAlias,
@@ -49,7 +49,7 @@ class GroupedList extends StatelessWidget {
       child: Column(
         children: [
           for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) const Divider(height: 1, indent: 68, color: Color(0xFFEDF1F4)),
+            if (i > 0) Divider(height: 1, indent: 68, color: AppColors.border),
             children[i],
           ],
         ],
@@ -60,16 +60,16 @@ class GroupedList extends StatelessWidget {
 
 /// One row in a [GroupedList]: icon, title, optional subtitle, optional trailing.
 class ListRow extends StatelessWidget {
-  const ListRow({
+  ListRow({
     super.key,
     required this.icon,
     required this.title,
     this.subtitle,
     this.trailing,
     this.onTap,
-    this.color = AppColors.accent,
-    this.tint = AppColors.accentTint,
-  });
+    Color? color,
+    Color? tint,
+  }) : color = color ?? AppColors.accent, tint = tint ?? AppColors.accentTint;
 
   final IconData icon;
   final String title;
@@ -96,7 +96,7 @@ class ListRow extends StatelessWidget {
                   Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
                   if (subtitle != null && subtitle!.isNotEmpty) ...[
                     const SizedBox(height: 2),
-                    Text(subtitle!, style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
+                    Text(subtitle!, style: TextStyle(fontSize: 13, color: AppColors.textMuted)),
                   ],
                 ],
               ),
@@ -112,13 +112,13 @@ class ListRow extends StatelessWidget {
 
 /// Small rounded icon with a tinted background.
 class IconBadge extends StatelessWidget {
-  const IconBadge({
+  IconBadge({
     super.key,
     required this.icon,
-    this.color = AppColors.accent,
-    this.background = AppColors.accentTint,
+    Color? color,
+    Color? background,
     this.size = 44,
-  });
+  }) : color = color ?? AppColors.accent, background = background ?? AppColors.accentTint;
 
   final IconData icon;
   final Color color;
@@ -151,7 +151,7 @@ class SectionTitle extends StatelessWidget {
         children: [
           Expanded(
             child: Text(text,
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.primary)),
           ),
           if (trailing != null) trailing!,
         ],

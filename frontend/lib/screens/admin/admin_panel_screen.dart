@@ -9,6 +9,7 @@ import '../../widgets/confirm_dialog.dart';
 import '../../widgets/state_views.dart';
 import '../consult/doctor_panel_screens.dart' show DoctorJoinScreen;
 import '../consult/issues_screen.dart';
+import '../../core/i18n/lang.dart';
 
 /// Admin API (backend /admin/*). Admins see names, emails and counts only — never health data.
 class AdminRepository {
@@ -96,7 +97,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
   }
 
   Future<void> _reject(Map<String, dynamic> d) async {
-    final ctrl = TextEditingController(text: 'PMDC registration could not be verified.');
+    final ctrl = TextEditingController(text: tr('PMDC registration could not be verified.'));
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -104,13 +105,13 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
         content: TextField(
             controller: ctrl,
             maxLines: 3,
-            decoration: const InputDecoration(labelText: 'Reason (shown to the doctor)', border: OutlineInputBorder())),
+            decoration: InputDecoration(labelText: tr('Reason (shown to the doctor)'), border: OutlineInputBorder())),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancel'))),
           FilledButton(
               style: FilledButton.styleFrom(backgroundColor: AppColors.critical),
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Reject')),
+              child: Text(tr('Reject'))),
         ],
       ),
     );
@@ -136,8 +137,8 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
     if (active &&
         !await showConfirmDialog(context,
             title: 'Disable ${d['name']}?',
-            message: 'The doctor will be logged out, cannot log in, and is hidden from online consultations.',
-            confirmLabel: 'Disable',
+            message: tr('The doctor will be logged out, cannot log in, and is hidden from online consultations.'),
+            confirmLabel: tr('Disable'),
             destructive: true)) {
       return;
     }
@@ -157,11 +158,11 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
         title: Text('New temporary password for ${d['name']}'),
         content: TextField(
             controller: ctrl,
-            decoration: const InputDecoration(
-                labelText: 'Temporary password', helperText: '8+ characters, letters and numbers')),
+            decoration: InputDecoration(
+                labelText: tr('Temporary password'), helperText: tr('8+ characters, letters and numbers'))),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Reset')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancel'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Reset'))),
         ],
       ),
     );
@@ -182,7 +183,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
     final admin = context.watch<AuthProvider>().user;
     if (_stats == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Admin panel')),
+        appBar: AppBar(title: Text(tr('Admin panel'))),
         body: _error != null ? ErrorView(message: '$_error', onRetry: _load) : const LoadingView(),
       );
     }
@@ -193,22 +194,22 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
       child: Scaffold(
         backgroundColor: AppColors.background,
         appBar: AppBar(
-          backgroundColor: AppColors.deep,
+          backgroundColor: AppColors.header,
           foregroundColor: Colors.white,
           title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('Admin panel', style: TextStyle(fontWeight: FontWeight.w700)),
+            Text(tr('Admin panel'), style: TextStyle(fontWeight: FontWeight.w700)),
             Text(admin?.email ?? '', style: const TextStyle(fontSize: 12, color: Colors.white70)),
           ]),
           actions: [
-            IconButton(onPressed: _load, icon: const Icon(Icons.refresh), tooltip: 'Refresh'),
+            IconButton(onPressed: _load, icon: const Icon(Icons.refresh), tooltip: tr('Refresh')),
             PopupMenuButton<String>(
               onSelected: (v) {
                 if (v == 'password') showChangePasswordDialog(context);
                 if (v == 'logout') context.read<AuthProvider>().logout();
               },
-              itemBuilder: (_) => const [
-                PopupMenuItem(value: 'password', child: Text('Change password')),
-                PopupMenuItem(value: 'logout', child: Text('Log out')),
+              itemBuilder: (_) => [
+                PopupMenuItem(value: 'password', child: Text(tr('Change password'))),
+                PopupMenuItem(value: 'logout', child: Text(tr('Log out'))),
               ],
             ),
           ],
@@ -219,9 +220,9 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
             unselectedLabelColor: Colors.white60,
             indicatorColor: AppColors.green,
             tabs: [
-              const Tab(text: 'Overview'),
+              Tab(text: tr('Overview')),
               Tab(text: pending > 0 ? 'Doctors ($pending new)' : 'Doctors'),
-              const Tab(text: 'Users'),
+              Tab(text: tr('Users')),
               Tab(text: openIssues > 0 ? 'Issues ($openIssues)' : 'Issues'),
             ],
           ),
@@ -273,21 +274,21 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
           ],
         ),
         const SizedBox(height: 18),
-        const Text('Consultations by status',
+        Text(tr('Consultations by status'),
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.deep)),
         const SizedBox(height: 8),
         Container(
           padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), boxShadow: AppColors.softShadow),
+          decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(16), boxShadow: AppColors.softShadow),
           child: byStatus.isEmpty
-              ? const Text('No consultations yet.', style: TextStyle(color: AppColors.textMuted))
+              ? Text(tr('No consultations yet.'), style: TextStyle(color: AppColors.textMuted))
               : Column(children: [
                   for (final e in names.entries)
                     if ((byStatus[e.key] ?? 0) > 0) _bar(e.value, byStatus[e.key] as int, s['consultations'] as int),
                 ]),
         ),
         const SizedBox(height: 12),
-        const Text('Admins see totals only — never patients\' health data or chats.',
+        Text(tr('Admins see totals only — never patients\' health data or chats.'),
             style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
       ]),
     );
@@ -295,7 +296,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
 
   Widget _statTile(String label, String value, IconData icon, Color color) => Container(
         padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), boxShadow: AppColors.softShadow),
+        decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(16), boxShadow: AppColors.softShadow),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
           Container(
             padding: const EdgeInsets.all(7),
@@ -303,16 +304,16 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
             child: Icon(icon, size: 19, color: color),
           ),
           FittedBox(
-            child: Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.deep)),
+            child: Text(value, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.deep)),
           ),
-          Text(label, style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+          Text(label, style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
         ]),
       );
 
   Widget _bar(String label, int n, int total) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 5),
         child: Row(children: [
-          SizedBox(width: 140, child: Text(label, style: const TextStyle(fontSize: 13, color: AppColors.text))),
+          SizedBox(width: 140, child: Text(label, style: TextStyle(fontSize: 13, color: AppColors.text))),
           Expanded(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(6),
@@ -339,7 +340,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
             hintText: hint,
             prefixIcon: const Icon(Icons.search),
             filled: true,
-            fillColor: Colors.white,
+            fillColor: AppColors.card,
             isDense: true,
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
           ),
@@ -355,10 +356,10 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
       }),
       Expanded(
         child: list.isEmpty
-            ? const EmptyView(
+            ? EmptyView(
                 icon: Icons.medical_services_outlined,
-                title: 'No doctors yet',
-                message: 'Doctors sign up from the register screen ("I am a doctor"). They appear here for approval.')
+                title: tr('No doctors yet'),
+                message: tr('Doctors sign up from the register screen ("I am a doctor"). They appear here for approval.'))
             : RefreshIndicator(
                 onRefresh: _load,
                 child: ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 30), children: [
@@ -390,9 +391,9 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${d['name']}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: AppColors.deep)),
-              Text('${d['specialty']} · ${d['city']}', style: const TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
-              Text('${d['email']}', style: const TextStyle(fontSize: 12.5, color: AppColors.records)),
+              Text('${d['name']}', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: AppColors.deep)),
+              Text('${d['specialty']} · ${d['city']}', style: TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
+              Text('${d['email']}', style: TextStyle(fontSize: 12.5, color: AppColors.records)),
             ]),
           ),
           PopupMenuButton<String>(
@@ -402,9 +403,9 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
               if (v == 'toggle') _toggleDoctor(d);
             },
             itemBuilder: (_) => [
-              const PopupMenuItem(value: 'edit', child: Text('Edit profile')),
+              PopupMenuItem(value: 'edit', child: Text(tr('Edit profile'))),
               if (approval == 'approved') ...[
-                const PopupMenuItem(value: 'reset', child: Text('Reset password')),
+                PopupMenuItem(value: 'reset', child: Text(tr('Reset password'))),
                 PopupMenuItem(value: 'toggle', child: Text(active ? 'Disable account' : 'Enable account')),
               ],
             ],
@@ -427,12 +428,12 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
         if (approval == 'rejected' && '${d['rejection_reason'] ?? ''}'.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 6),
-            child: Text('Reason: ${d['rejection_reason']}', style: const TextStyle(fontSize: 12, color: AppColors.critical)),
+            child: Text('Reason: ${d['rejection_reason']}', style: TextStyle(fontSize: 12, color: AppColors.critical)),
           ),
         if (approval != 'approved') ...[
           const SizedBox(height: 10),
           Text('Check the PMDC number ${d['pmdc_number']} before approving.',
-              style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+              style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
           const SizedBox(height: 6),
           Row(children: [
             Expanded(
@@ -440,7 +441,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                 style: FilledButton.styleFrom(backgroundColor: AppColors.green),
                 onPressed: () => _approve(d),
                 icon: const Icon(Icons.check, size: 18),
-                label: const Text('Approve'),
+                label: Text(tr('Approve')),
               ),
             ),
             if (approval == 'pending') ...[
@@ -450,7 +451,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                   style: OutlinedButton.styleFrom(foregroundColor: AppColors.critical),
                   onPressed: () => _reject(d),
                   icon: const Icon(Icons.close, size: 18),
-                  label: const Text('Reject'),
+                  label: Text(tr('Reject')),
                 ),
               ),
             ],
@@ -483,7 +484,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
             for (final u in list)
               Container(
                 margin: const EdgeInsets.only(bottom: 8),
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
+                decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(14)),
                 child: ListTile(
                   leading: CircleAvatar(
                     backgroundColor: AppColors.mint,
@@ -499,7 +500,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                   subtitle: Text('${u['email']} · ${(u['roles'] as List).join(', ')}'
                       '${u['approval'] == 'pending' ? ' · waiting for approval' : u['approval'] == 'rejected' ? ' · rejected' : ''}'),
                   trailing: u['id'] == me
-                      ? const Text('You', style: TextStyle(color: AppColors.textMuted))
+                      ? Text(tr('You'), style: TextStyle(color: AppColors.textMuted))
                       : Switch(
                           value: u['active'] == true,
                           activeColor: AppColors.green,
@@ -525,10 +526,10 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
   Widget _issuesTab() {
     final list = _issues ?? const [];
     if (list.isEmpty) {
-      return const EmptyView(
+      return EmptyView(
           icon: Icons.support_agent_outlined,
-          title: 'No issues',
-          message: 'Problems reported by patients and doctors (payments, consultations, app) appear here.');
+          title: tr('No issues'),
+          message: tr('Problems reported by patients and doctors (payments, consultations, app) appear here.'));
     }
     return RefreshIndicator(
       onRefresh: _load,

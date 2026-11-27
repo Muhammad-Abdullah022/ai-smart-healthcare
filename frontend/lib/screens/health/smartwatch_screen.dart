@@ -10,6 +10,7 @@ import '../../providers/auth_provider.dart';
 import '../../services/health_repository.dart';
 import '../../services/medicine_repository.dart';
 import '../../widgets/confirm_dialog.dart';
+import '../../core/i18n/lang.dart';
 
 /// Feature 42: connect a smartwatch / fitness band over Bluetooth (BLE).
 /// * Reads live heart rate (standard Heart Rate service 0x180D) and battery (0x180F) and saves
@@ -181,7 +182,7 @@ class _SmartwatchScreenState extends State<SmartwatchScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Smartwatch')),
+      appBar: AppBar(title: Text(tr('Smartwatch'))),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 28), children: [
         if (_supported == false) _unsupported() else if (_device != null) _connected() else _scanner(),
         const SizedBox(height: 16),
@@ -193,10 +194,10 @@ class _SmartwatchScreenState extends State<SmartwatchScreen> {
   Widget _unsupported() => Container(
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(color: AppColors.primaryTint, borderRadius: BorderRadius.circular(20)),
-        child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Icon(Icons.bluetooth_disabled, size: 36, color: AppColors.deep),
           SizedBox(height: 8),
-          Text('Bluetooth is not available here',
+          Text(tr('Bluetooth is not available here'),
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.deep)),
           SizedBox(height: 4),
           Text('Open the app on your Android or iPhone to connect a smartwatch. You can still add readings by hand in '
@@ -209,19 +210,19 @@ class _SmartwatchScreenState extends State<SmartwatchScreen> {
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(24),
-            gradient: const LinearGradient(colors: [AppColors.deep, AppColors.green]),
+            gradient: LinearGradient(colors: [AppColors.header, AppColors.green]),
           ),
           child: Column(children: [
             const Icon(Icons.watch_outlined, color: Colors.white, size: 54),
             const SizedBox(height: 8),
-            const Text('Connect your smartwatch',
+            Text(tr('Connect your smartwatch'),
                 style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700)),
             const SizedBox(height: 4),
-            Text('Turn on Bluetooth and keep the watch close to the phone.',
+            Text(tr('Turn on Bluetooth and keep the watch close to the phone.'),
                 textAlign: TextAlign.center, style: TextStyle(color: Colors.white.withAlpha(220))),
             const SizedBox(height: 14),
             FilledButton.icon(
-              style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: AppColors.deep),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.card, foregroundColor: AppColors.deep),
               onPressed: _scanning || _supported != true ? null : _scan,
               icon: _scanning
                   ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
@@ -234,20 +235,20 @@ class _SmartwatchScreenState extends State<SmartwatchScreen> {
         for (final r in _results)
           Card(
             elevation: 0,
-            color: Colors.white,
+            color: AppColors.card,
             shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16), side: const BorderSide(color: AppColors.border)),
+                borderRadius: BorderRadius.circular(16), side: BorderSide(color: AppColors.border)),
             child: ListTile(
-              leading: const Icon(Icons.watch, color: AppColors.green),
+              leading: Icon(Icons.watch, color: AppColors.green),
               title: Text(r.device.platformName.isNotEmpty ? r.device.platformName : r.advertisementData.advName),
               subtitle: Text('Signal ${r.rssi} dBm'),
-              trailing: FilledButton(onPressed: () => _connect(r.device), child: const Text('Connect')),
+              trailing: FilledButton(onPressed: () => _connect(r.device), child: Text(tr('Connect'))),
             ),
           ),
         if (!_scanning && _results.isEmpty && _supported == true)
-          const Padding(
+          Padding(
             padding: EdgeInsets.all(8),
-            child: Text('No watch found yet. Tap search. Some watches must be in "pairing" mode.',
+            child: Text(tr('No watch found yet. Tap search. Some watches must be in "pairing" mode.'),
                 style: TextStyle(color: AppColors.textMuted)),
           ),
       ]);
@@ -255,10 +256,10 @@ class _SmartwatchScreenState extends State<SmartwatchScreen> {
   Widget _connected() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Container(
           padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24), boxShadow: AppColors.softShadow),
+          decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(24), boxShadow: AppColors.softShadow),
           child: Column(children: [
             Row(children: [
-              const Icon(Icons.bluetooth_connected, color: AppColors.green),
+              Icon(Icons.bluetooth_connected, color: AppColors.green),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(_device!.platformName.isEmpty ? 'Smartwatch' : _device!.platformName,
@@ -267,26 +268,26 @@ class _SmartwatchScreenState extends State<SmartwatchScreen> {
               if (_battery != null) Text('🔋 $_battery%'),
             ]),
             const SizedBox(height: 18),
-            const Icon(Icons.favorite, color: AppColors.critical, size: 40),
+            Icon(Icons.favorite, color: AppColors.critical, size: 40),
             Text(_bpm == null ? '--' : '$_bpm',
-                style: const TextStyle(fontSize: 54, fontWeight: FontWeight.w800, color: AppColors.deep)),
-            const Text('heart rate (bpm)', style: TextStyle(color: AppColors.textMuted)),
+                style: TextStyle(fontSize: 54, fontWeight: FontWeight.w800, color: AppColors.deep)),
+            Text(tr('heart rate (bpm)'), style: TextStyle(color: AppColors.textMuted)),
             const SizedBox(height: 8),
             Text('$_saved reading${_saved == 1 ? '' : 's'} saved to Health Trends',
-                style: const TextStyle(fontSize: 12, color: AppColors.green)),
+                style: TextStyle(fontSize: 12, color: AppColors.green)),
           ]),
         ),
         const SizedBox(height: 12),
         SwitchListTile(
           value: _remindersOn,
           onChanged: (v) => setState(() => _remindersOn = v),
-          title: const Text('Medicine reminders on the watch'),
+          title: Text(tr('Medicine reminders on the watch')),
           subtitle: Text(_alert == null
               ? 'This watch has no alert service; reminders show in the app only'
               : (_lastReminder == null ? 'The watch vibrates when a dose is due' : 'Last: $_lastReminder')),
         ),
         if (_alert != null)
-          OutlinedButton.icon(onPressed: _vibrate, icon: const Icon(Icons.vibration), label: const Text('Test vibration')),
+          OutlinedButton.icon(onPressed: _vibrate, icon: const Icon(Icons.vibration), label: Text(tr('Test vibration'))),
         const SizedBox(height: 8),
         TextButton.icon(
           onPressed: () async {
@@ -294,15 +295,15 @@ class _SmartwatchScreenState extends State<SmartwatchScreen> {
             _reminderTimer?.cancel();
             if (mounted) setState(() => _device = null);
           },
-          icon: const Icon(Icons.link_off, color: AppColors.critical),
-          label: const Text('Disconnect', style: TextStyle(color: AppColors.critical)),
+          icon: Icon(Icons.link_off, color: AppColors.critical),
+          label: Text(tr('Disconnect'), style: TextStyle(color: AppColors.critical)),
         ),
       ]);
 
   Widget _howItWorks() => Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(color: AppColors.mint, borderRadius: BorderRadius.circular(16)),
-        child: const Text(
+        child: Text(
           'Works with watches and bands that use standard Bluetooth heart-rate and alert services (many fitness '
           'bands, Polar/Garmin heart-rate broadcast, Wear OS apps). Some brands (e.g. Apple Watch, some Mi/Huawei '
           'models) only share data through their own app. Reminders and saving work while the app is open.',

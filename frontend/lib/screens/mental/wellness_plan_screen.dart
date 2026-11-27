@@ -7,6 +7,7 @@ import '../../core/theme/app_colors.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/mental_repository.dart';
 import '../../widgets/state_views.dart';
+import '../../core/i18n/lang.dart';
 
 /// One guided step: what to do and for how long.
 class GuideStep {
@@ -215,7 +216,7 @@ class _WellnessPlanScreenState extends State<WellnessPlanScreen> {
     final st = _state;
     if (st == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Wellness plan')),
+        appBar: AppBar(title: Text(tr('Wellness plan'))),
         body: _error != null ? ErrorView(message: '$_error', onRetry: _load) : const LoadingView(),
       );
     }
@@ -226,7 +227,7 @@ class _WellnessPlanScreenState extends State<WellnessPlanScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Meditation & wellness plan'),
+        title: Text(tr('Meditation & wellness plan')),
         actions: [
           PopupMenuButton<String>(
             onSelected: (_) async {
@@ -236,7 +237,7 @@ class _WellnessPlanScreenState extends State<WellnessPlanScreen> {
                 _openDay = null;
               });
             },
-            itemBuilder: (_) => const [PopupMenuItem(value: 'restart', child: Text('Start the plan again'))],
+            itemBuilder: (_) => [PopupMenuItem(value: 'restart', child: Text(tr('Start the plan again')))],
           ),
         ],
       ),
@@ -244,7 +245,7 @@ class _WellnessPlanScreenState extends State<WellnessPlanScreen> {
         Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(colors: [AppColors.mind, Color(0xFF5B4BC4)]),
+            gradient: LinearGradient(colors: [AppColors.mind, Color(0xFF5B4BC4)]),
             borderRadius: BorderRadius.circular(22),
           ),
           child: Row(children: [
@@ -284,7 +285,7 @@ class _WellnessPlanScreenState extends State<WellnessPlanScreen> {
         const SizedBox(height: 16),
         for (var d = 1; d <= wellnessPlan.length; d++) _dayCard(d, current, openDay),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           'These are relaxation exercises, not treatment. If you feel low most days or have thoughts of hurting '
           'yourself, please talk to a doctor or call 1122.',
           style: TextStyle(fontSize: 12, color: AppColors.textMuted),
@@ -301,7 +302,7 @@ class _WellnessPlanScreenState extends State<WellnessPlanScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: day == current ? AppColors.mind : AppColors.border, width: day == current ? 1.5 : 1),
       ),
@@ -335,12 +336,12 @@ class _WellnessPlanScreenState extends State<WellnessPlanScreen> {
                     title: Text(sessions[i - 1].title, style: const TextStyle(fontWeight: FontWeight.w600)),
                     subtitle: Text('${sessions[i - 1].kind} · ${sessions[i - 1].minutes} min'),
                     trailing: _done(day, i)
-                        ? const Icon(Icons.check_circle, color: AppColors.success)
+                        ? Icon(Icons.check_circle, color: AppColors.success)
                         : FilledButton(
                             style: FilledButton.styleFrom(
                                 backgroundColor: AppColors.mind, visualDensity: VisualDensity.compact),
                             onPressed: () => _start(day, i),
-                            child: const Text('Start'),
+                            child: Text(tr('Start')),
                           ),
                     onTap: () => _start(day, i),
                   ),
@@ -461,12 +462,12 @@ class _SessionPlayerState extends State<_SessionPlayer> with SingleTickerProvide
                 width: double.infinity,
                 child: FilledButton.icon(
                   style: FilledButton.styleFrom(
-                      backgroundColor: Colors.white,
+                      backgroundColor: AppColors.card,
                       foregroundColor: const Color(0xFF2E2A5C),
                       padding: const EdgeInsets.symmetric(vertical: 15)),
                   onPressed: () => Navigator.pop(context, true),
                   icon: const Icon(Icons.check),
-                  label: const Text('Mark as done'),
+                  label: Text(tr('Mark as done')),
                 ),
               )
             else
@@ -487,7 +488,7 @@ class _SessionPlayerState extends State<_SessionPlayer> with SingleTickerProvide
                       _left = 0;
                     }
                   }),
-                  child: const Text('Next step', style: TextStyle(color: Colors.white70)),
+                  child: Text(tr('Next step'), style: TextStyle(color: Colors.white70)),
                 ),
               ]),
           ]),

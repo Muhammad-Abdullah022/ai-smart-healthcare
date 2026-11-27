@@ -13,6 +13,7 @@ import '../../../services/assistant_repository.dart';
 import '../../../services/companion_repository.dart';
 import '../../../services/voice_service.dart';
 import 'companion_insights_screen.dart';
+import '../../../core/i18n/lang.dart';
 
 class _Msg {
   _Msg.user(this.text)
@@ -194,7 +195,7 @@ class _CompanionChatScreenState extends State<CompanionChatScreen> {
       setState(() => _listening = true);
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Voice input is not available here. Please allow the microphone or type.')));
+          SnackBar(content: Text(tr('Voice input is not available here. Please allow the microphone or type.'))));
     }
   }
 
@@ -209,7 +210,7 @@ class _CompanionChatScreenState extends State<CompanionChatScreen> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const Text('What MindEase remembers', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+            Text(tr('What MindEase remembers'), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
             const SizedBox(height: 10),
             Text(mem.summary.isEmpty
                 ? 'Nothing summarised yet. After about 10 messages, older ones are summarised here so MindEase can '
@@ -217,21 +218,21 @@ class _CompanionChatScreenState extends State<CompanionChatScreen> {
                 : mem.summary),
             const SizedBox(height: 8),
             Text('${mem.turns} messages saved privately to your account.',
-                style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
+                style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
             const SizedBox(height: 16),
             OutlinedButton.icon(
               style: OutlinedButton.styleFrom(foregroundColor: AppColors.critical),
               icon: const Icon(Icons.delete_outline),
-              label: const Text('Forget everything'),
+              label: Text(tr('Forget everything')),
               onPressed: () async {
                 final sure = await showDialog<bool>(
                   context: ctx,
                   builder: (d) => AlertDialog(
-                    title: const Text('Forget everything?'),
-                    content: const Text('All MindEase chats and memory will be deleted. This cannot be undone.'),
+                    title: Text(tr('Forget everything?')),
+                    content: Text(tr('All MindEase chats and memory will be deleted. This cannot be undone.')),
                     actions: [
-                      TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Cancel')),
-                      FilledButton(onPressed: () => Navigator.pop(d, true), child: const Text('Delete')),
+                      TextButton(onPressed: () => Navigator.pop(d, false), child: Text(tr('Cancel'))),
+                      FilledButton(onPressed: () => Navigator.pop(d, true), child: Text(tr('Delete'))),
                     ],
                   ),
                 );
@@ -243,7 +244,7 @@ class _CompanionChatScreenState extends State<CompanionChatScreen> {
                     _msgs.clear();
                     _chatId = null;
                   });
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('MindEase memory deleted.')));
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('MindEase memory deleted.'))));
                 }
               },
             ),
@@ -261,11 +262,11 @@ class _CompanionChatScreenState extends State<CompanionChatScreen> {
       showDragHandle: true,
       builder: (ctx) => SafeArea(
         child: chats.isEmpty
-            ? const Padding(padding: EdgeInsets.all(24), child: Text('No past chats yet.'))
+            ? Padding(padding: EdgeInsets.all(24), child: Text(tr('No past chats yet.')))
             : ListView(shrinkWrap: true, children: [
                 for (final c in chats)
                   ListTile(
-                    leading: const Icon(Icons.chat_bubble_outline, color: AppColors.mind),
+                    leading: Icon(Icons.chat_bubble_outline, color: AppColors.mind),
                     title: Text(c.title, maxLines: 1, overflow: TextOverflow.ellipsis),
                     subtitle: Text([if (c.mood != null) c.mood!, ChatLanguage.byCode(c.language).label].join(' · ')),
                     onTap: () => Navigator.pop(ctx, c.id),
@@ -304,11 +305,11 @@ class _CompanionChatScreenState extends State<CompanionChatScreen> {
               }
               if (v == 'crisis') context.push('/feature/25');
             },
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'history', child: Text('Past chats')),
-              PopupMenuItem(value: 'insights', child: Text('My wellbeing insights')),
-              PopupMenuItem(value: 'memory', child: Text('What MindEase remembers')),
-              PopupMenuItem(value: 'crisis', child: Text('Get help now')),
+            itemBuilder: (_) => [
+              PopupMenuItem(value: 'history', child: Text(tr('Past chats'))),
+              PopupMenuItem(value: 'insights', child: Text(tr('My wellbeing insights'))),
+              PopupMenuItem(value: 'memory', child: Text(tr('What MindEase remembers'))),
+              PopupMenuItem(value: 'crisis', child: Text(tr('Get help now'))),
             ],
           ),
         ],
@@ -324,19 +325,19 @@ class _CompanionChatScreenState extends State<CompanionChatScreen> {
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 10),
                   child: Row(children: [
-                    const SizedBox(
+                    SizedBox(
                         width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.mind)),
                     const SizedBox(width: 10),
                     Text((_stages[_lang.code] ?? _stages['en']!)[_stage],
-                        style: const TextStyle(color: AppColors.textMuted)),
+                        style: TextStyle(color: AppColors.textMuted)),
                   ]),
                 ),
             ],
           ),
         ),
-        const Padding(
+        Padding(
           padding: EdgeInsets.symmetric(horizontal: 20),
-          child: Text('MindEase is a support companion, not a therapist. In danger? Call 1122.',
+          child: Text(tr('MindEase is a support companion, not a therapist. In danger? Call 1122.'),
               style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
         ),
         SafeArea(
@@ -392,7 +393,7 @@ class _CompanionChatScreenState extends State<CompanionChatScreen> {
             decoration: BoxDecoration(
               color: bg,
               borderRadius: BorderRadius.circular(18),
-              border: m.fromUser ? null : Border.all(color: m.crisis ? AppColors.critical : const Color(0xFFE2E8EC)),
+              border: m.fromUser ? null : Border.all(color: m.crisis ? AppColors.critical : AppColors.border),
             ),
             child: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
               Flexible(
@@ -404,7 +405,7 @@ class _CompanionChatScreenState extends State<CompanionChatScreen> {
               if (!m.fromUser && !m.error)
                 InkWell(
                   onTap: () => _voice.speakNow(m.text, _lang.code),
-                  child: const Padding(
+                  child: Padding(
                       padding: EdgeInsets.only(left: 6),
                       child: Icon(Icons.volume_up_outlined, size: 18, color: AppColors.textMuted)),
                 ),
@@ -416,7 +417,7 @@ class _CompanionChatScreenState extends State<CompanionChatScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(color: AppColors.mindTint, borderRadius: BorderRadius.circular(14)),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Icons.lightbulb_outline, size: 16, color: AppColors.mind),
+                Icon(Icons.lightbulb_outline, size: 16, color: AppColors.mind),
                 const SizedBox(width: 6),
                 Flexible(child: Text(m.tip, textDirection: _urdu.hasMatch(m.tip) ? TextDirection.rtl : null)),
               ]),
@@ -426,21 +427,21 @@ class _CompanionChatScreenState extends State<CompanionChatScreen> {
               margin: const EdgeInsets.only(bottom: 6),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.card,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: AppColors.critical)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('You can talk to someone now',
+                Text(tr('You can talk to someone now'),
                     style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.critical)),
                 for (final l in m.lines)
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
                     child: Row(children: [
-                      const Icon(Icons.call, size: 16, color: AppColors.critical),
+                      Icon(Icons.call, size: 16, color: AppColors.critical),
                       const SizedBox(width: 8),
                       SelectableText(l.number, style: const TextStyle(fontWeight: FontWeight.w800)),
                       const SizedBox(width: 8),
-                      Flexible(child: Text(l.name, style: const TextStyle(fontSize: 12, color: AppColors.textMuted))),
+                      Flexible(child: Text(l.name, style: TextStyle(fontSize: 12, color: AppColors.textMuted))),
                     ]),
                   ),
               ]),

@@ -13,6 +13,7 @@ import '../../widgets/error_banner.dart';
 import '../../widgets/feature_page.dart';
 import '../../widgets/section_card.dart';
 import '../../widgets/trend_chart.dart';
+import '../../core/i18n/lang.dart';
 
 /// One screen for every feature that has a form in [featureForms].
 /// It shows the form, saves to the backend, and lists what was saved before.
@@ -112,7 +113,7 @@ class _FeatureFormScreenState extends State<FeatureFormScreen> {
 
   Future<void> _remove(Entry e) async {
     final ok = await showConfirmDialog(context,
-        title: 'Remove this entry?', message: 'It will no longer show here.', confirmLabel: 'Remove', destructive: true);
+        title: tr('Remove this entry?'), message: tr('It will no longer show here.'), confirmLabel: tr('Remove'), destructive: true);
     if (!ok) return;
     try {
       await _repo.archive(widget.number, e.id);
@@ -217,7 +218,7 @@ class _FeatureFormScreenState extends State<FeatureFormScreen> {
         : _date(t);
 
     return FeaturePage(
-      title: feature.title,
+      title: tr(feature.title),
       purpose: _spec.purpose,
       icon: feature.icon,
       color: module.color,
@@ -247,7 +248,7 @@ class _FeatureFormScreenState extends State<FeatureFormScreen> {
           future: _entries,
           builder: (context, snap) {
             if (snap.connectionState != ConnectionState.done) {
-              return const Padding(
+              return Padding(
                 padding: EdgeInsets.all(24),
                 child: Center(child: CircularProgressIndicator(color: AppColors.accent)),
               );
@@ -255,13 +256,13 @@ class _FeatureFormScreenState extends State<FeatureFormScreen> {
             if (snap.hasError) {
               final e = snap.error;
               return Text(e is ApiException ? e.message : 'Could not load your entries.',
-                  style: const TextStyle(color: AppColors.textMuted));
+                  style: TextStyle(color: AppColors.textMuted));
             }
             final items = snap.data!;
             if (items.isEmpty) {
-              return const Padding(
+              return Padding(
                 padding: EdgeInsets.symmetric(horizontal: 4),
-                child: Text('Nothing here yet. What you save above will appear here.',
+                child: Text(tr('Nothing here yet. What you save above will appear here.'),
                     style: TextStyle(color: AppColors.textMuted, height: 1.5)),
               );
             }
@@ -274,7 +275,7 @@ class _FeatureFormScreenState extends State<FeatureFormScreen> {
                   title: _entryTitle(e),
                   subtitle: [_entrySubtitle(e), when(e.createdAt)].where((s) => s.isNotEmpty).join('\n'),
                   trailing: IconButton(
-                    tooltip: 'Remove',
+                    tooltip: tr('Remove'),
                     icon: const Icon(Icons.close, size: 18, color: Color(0xFFB3BDC9)),
                     onPressed: () => _remove(e),
                   ),

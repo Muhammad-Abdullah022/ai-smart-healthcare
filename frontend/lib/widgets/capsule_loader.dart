@@ -127,8 +127,8 @@ class _Half extends StatelessWidget {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: left
-              ? const [Color(0xFF34D399), AppColors.green]
-              : const [Color(0xFF1E4A5F), AppColors.deep],
+              ? [Color(0xFF34D399), AppColors.green]
+              : [Color(0xFF1E4A5F), AppColors.deep],
         ),
         boxShadow: [BoxShadow(color: Colors.black.withAlpha(30), blurRadius: 6, offset: const Offset(0, 3))],
       ),

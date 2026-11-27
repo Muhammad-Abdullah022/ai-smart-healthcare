@@ -13,13 +13,13 @@ class TriageStyle {
   final IconData icon;
 
   static TriageStyle of(String level) => switch (level) {
-        'critical' => const TriageStyle('Critical', 'Call 1122 or go to an emergency department now.',
+        'critical' => TriageStyle('Critical', 'Call 1122 or go to an emergency department now.',
             AppColors.critical, AppColors.criticalTint, Icons.emergency),
         'urgent' => const TriageStyle('Urgent', 'See a doctor today.', Color(0xFFEA580C),
             Color(0xFFFFEDD5), Icons.priority_high),
-        'moderate' => const TriageStyle('Moderate', 'See a doctor within 1–3 days.', Color(0xFFB45309),
+        'moderate' => TriageStyle('Moderate', 'See a doctor within 1–3 days.', Color(0xFFB45309),
             AppColors.warningTint, Icons.schedule),
-        _ => const TriageStyle('Routine', 'Self-care or a routine appointment is usually enough.',
+        _ => TriageStyle('Routine', 'Self-care or a routine appointment is usually enough.',
             AppColors.success, Color(0xFFDCFCE7), Icons.check_circle_outline),
       };
 }

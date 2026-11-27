@@ -6,6 +6,7 @@ import '../../providers/auth_provider.dart';
 import '../../services/api_client.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/state_views.dart';
+import '../../core/i18n/lang.dart';
 
 const issueCategories = {
   'payment': 'Payment',
@@ -44,13 +45,13 @@ Future<bool> showReportIssueSheet(BuildContext context, {String? consultationId,
       builder: (ctx, setS) => Padding(
         padding: EdgeInsets.fromLTRB(18, 16, 18, MediaQuery.of(ctx).viewInsets.bottom + 20),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('Report a problem', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: AppColors.deep)),
+          Text(tr('Report a problem'), style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: AppColors.deep)),
           const SizedBox(height: 4),
           Text(
               consultationId != null
                   ? 'The admin will see this consultation\'s status and fee (not your chat).'
                   : 'The admin team will reply here and in your notifications.',
-              style: const TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
+              style: TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
           const SizedBox(height: 12),
           Wrap(spacing: 6, runSpacing: 6, children: [
             for (final e in issueCategories.entries)
@@ -59,12 +60,12 @@ Future<bool> showReportIssueSheet(BuildContext context, {String? consultationId,
           const SizedBox(height: 12),
           TextField(
               controller: subject,
-              decoration: const InputDecoration(labelText: 'Subject', hintText: 'Paid but not confirmed', border: OutlineInputBorder())),
+              decoration: InputDecoration(labelText: tr('Subject'), hintText: tr('Paid but not confirmed'), border: OutlineInputBorder())),
           const SizedBox(height: 10),
           TextField(
               controller: message,
               maxLines: 4,
-              decoration: const InputDecoration(labelText: 'What happened?', border: OutlineInputBorder())),
+              decoration: InputDecoration(labelText: tr('What happened?'), border: OutlineInputBorder())),
           const SizedBox(height: 14),
           SizedBox(
             width: double.infinity,
@@ -92,7 +93,7 @@ Future<bool> showReportIssueSheet(BuildContext context, {String? consultationId,
                       }
                     },
               icon: const Icon(Icons.send_rounded),
-              label: const Text('Send to admin'),
+              label: Text(tr('Send to admin')),
             ),
           ),
         ]),
@@ -120,7 +121,7 @@ class IssueTile extends StatelessWidget {
     final last = msgs.isEmpty ? '' : '${(msgs.last as Map)['text']}';
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), boxShadow: AppColors.softShadow),
+      decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(16), boxShadow: AppColors.softShadow),
       child: ListTile(
         onTap: onTap,
         contentPadding: const EdgeInsets.fromLTRB(14, 6, 10, 6),
@@ -137,11 +138,11 @@ class IssueTile extends StatelessWidget {
               },
               color: color),
         ),
-        title: Text('${issue['subject']}', style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.deep)),
+        title: Text('${issue['subject']}', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.deep)),
         subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           if (adminView)
             Text('${issue['user_name']} (${issue['user_role']}) · ${issue['user_email']}',
-                style: const TextStyle(fontSize: 12, color: AppColors.records)),
+                style: TextStyle(fontSize: 12, color: AppColors.records)),
           Text(last, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5)),
         ]),
         trailing: Container(
@@ -173,7 +174,7 @@ class _MyIssuesScreenState extends State<MyIssuesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Help & issues')),
+      appBar: AppBar(title: Text(tr('Help & issues'))),
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: AppColors.green,
         foregroundColor: Colors.white,
@@ -181,7 +182,7 @@ class _MyIssuesScreenState extends State<MyIssuesScreen> {
           if (await showReportIssueSheet(context)) _reload();
         },
         icon: const Icon(Icons.add_comment_outlined),
-        label: const Text('Report a problem'),
+        label: Text(tr('Report a problem')),
       ),
       body: FutureBuilder<List>(
         future: _future,
@@ -190,10 +191,10 @@ class _MyIssuesScreenState extends State<MyIssuesScreen> {
           if (!snap.hasData) return const LoadingView();
           final list = snap.data!;
           if (list.isEmpty) {
-            return const EmptyView(
+            return EmptyView(
                 icon: Icons.support_agent_outlined,
-                title: 'No issues',
-                message: 'If something goes wrong (payment, doctor, app), report it and the admin will help.');
+                title: tr('No issues'),
+                message: tr('If something goes wrong (payment, doctor, app), report it and the admin will help.'));
           }
           return RefreshIndicator(
             onRefresh: _reload,
@@ -268,17 +269,17 @@ class _IssueThreadScreenState extends State<IssueThreadScreen> {
     final c = (_i['consultation'] as Map?)?.cast<String, dynamic>();
     final status = '${_i['status']}';
     return Scaffold(
-      backgroundColor: const Color(0xFFEEF5F0),
+      backgroundColor: AppColors.primaryTint,
       appBar: AppBar(
         title: Text('${_i['subject']}', maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [
           if (widget.adminView)
             PopupMenuButton<String>(
               onSelected: _setStatus,
-              itemBuilder: (_) => const [
-                PopupMenuItem(value: 'in_progress', child: Text('Mark in progress')),
-                PopupMenuItem(value: 'resolved', child: Text('Mark resolved')),
-                PopupMenuItem(value: 'open', child: Text('Re-open')),
+              itemBuilder: (_) => [
+                PopupMenuItem(value: 'in_progress', child: Text(tr('Mark in progress'))),
+                PopupMenuItem(value: 'resolved', child: Text(tr('Mark resolved'))),
+                PopupMenuItem(value: 'open', child: Text(tr('Re-open'))),
               ],
             ),
         ],
@@ -286,7 +287,7 @@ class _IssueThreadScreenState extends State<IssueThreadScreen> {
       body: Column(children: [
         Container(
           width: double.infinity,
-          color: Colors.white,
+          color: AppColors.card,
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
@@ -297,19 +298,19 @@ class _IssueThreadScreenState extends State<IssueThreadScreen> {
                     style: TextStyle(fontSize: 11.5, color: issueStatusColor(status), fontWeight: FontWeight.w700)),
               ),
               const SizedBox(width: 8),
-              Text(issueCategories['${_i['category']}'] ?? '', style: const TextStyle(color: AppColors.textMuted)),
+              Text(issueCategories['${_i['category']}'] ?? '', style: TextStyle(color: AppColors.textMuted)),
             ]),
             if (widget.adminView) ...[
               const SizedBox(height: 6),
               Text('From: ${_i['user_name']} (${_i['user_role']}) · ${_i['user_email']}',
-                  style: const TextStyle(fontSize: 12.5, color: AppColors.records)),
+                  style: TextStyle(fontSize: 12.5, color: AppColors.records)),
             ],
             if (c != null) ...[
               const SizedBox(height: 6),
               Text(
                   'Consultation: ${c['patient_name']} → ${c['doctor_name']} · ${c['status']} · '
                   'Rs ${(c['fee_pkr'] as num?)?.toStringAsFixed(0) ?? '0'} · ${c['paid'] == true ? 'payment confirmed' : 'not confirmed'}',
-                  style: const TextStyle(fontSize: 12.5, color: AppColors.text)),
+                  style: TextStyle(fontSize: 12.5, color: AppColors.text)),
             ],
           ]),
         ),
@@ -329,7 +330,7 @@ class _IssueThreadScreenState extends State<IssueThreadScreen> {
                   ),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text('${m['name']}',
-                        style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.green)),
+                        style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.green)),
                     const SizedBox(height: 2),
                     Text('${m['text']}', style: const TextStyle(fontSize: 14, height: 1.35)),
                   ]),
@@ -340,7 +341,7 @@ class _IssueThreadScreenState extends State<IssueThreadScreen> {
         SafeArea(
           top: false,
           child: Container(
-            color: Colors.white,
+            color: AppColors.card,
             padding: const EdgeInsets.fromLTRB(10, 6, 8, 8),
             child: Row(children: [
               Expanded(
@@ -351,7 +352,7 @@ class _IssueThreadScreenState extends State<IssueThreadScreen> {
                   decoration: InputDecoration(
                     hintText: widget.adminView ? 'Reply to the user' : 'Add more details',
                     filled: true,
-                    fillColor: const Color(0xFFEEF5F0),
+                    fillColor: AppColors.primaryTint,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
                   ),

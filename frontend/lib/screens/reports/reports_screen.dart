@@ -8,6 +8,7 @@ import '../../services/report_repository.dart';
 import '../../widgets/state_views.dart';
 import 'report_compare_screen.dart';
 import 'report_widgets.dart';
+import '../../core/i18n/lang.dart';
 
 String shortDate(DateTime d) =>
     '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
@@ -63,10 +64,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My reports'),
+        title: Text(tr('My reports')),
         actions: [
           IconButton(
-            tooltip: 'Compare old vs new',
+            tooltip: tr('Compare old vs new'),
             icon: const Icon(Icons.compare_arrows),
             onPressed: () => Navigator.of(context)
                 .push(MaterialPageRoute(builder: (_) => ReportCompareScreen(repository: _repo))),
@@ -75,7 +76,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _uploading ? null : _upload,
-        backgroundColor: AppColors.primary,
+        backgroundColor: AppColors.header,
         foregroundColor: Colors.white,
         icon: _uploading
             ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
@@ -92,10 +93,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
           }
           final items = snap.data!;
           if (items.isEmpty) {
-            return const EmptyView(
+            return EmptyView(
               icon: Icons.document_scanner_outlined,
-              title: 'No reports yet',
-              message: 'Upload a photo or PDF of a lab report. The AI explains it in simple words.',
+              title: tr('No reports yet'),
+              message: tr('Upload a photo or PDF of a lab report. The AI explains it in simple words.'),
             );
           }
           return ListView.separated(
@@ -134,14 +135,14 @@ class ReportTile extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: selected ? AppColors.accent : const Color(0xFFE2E8EC)),
+            border: Border.all(color: selected ? AppColors.accent : AppColors.border),
           ),
           child: Row(children: [
             Container(
               width: 42,
               height: 42,
               decoration: BoxDecoration(color: AppColors.diagnosisTint, borderRadius: BorderRadius.circular(12)),
-              child: const Icon(Icons.description_outlined, color: AppColors.diagnosis),
+              child: Icon(Icons.description_outlined, color: AppColors.diagnosis),
             ),
             const SizedBox(width: 12),
             Expanded(

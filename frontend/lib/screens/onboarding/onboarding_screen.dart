@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_colors.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/app_button.dart';
+import '../../core/i18n/lang.dart';
 
 class _Page {
   const _Page(this.icon, this.title, this.body);
@@ -63,7 +64,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 alignment: Alignment.centerRight,
                 child: TextButton(
                   onPressed: () => context.read<AuthProvider>().completeOnboarding(),
-                  child: const Text('Skip'),
+                  child: Text(tr('Skip')),
                 ),
               ),
               Expanded(

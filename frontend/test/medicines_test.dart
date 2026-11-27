@@ -36,7 +36,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Due now'), findsOneWidget);
 
-    await tester.tap(find.text('Taken'));
+    await tester.tap(find.text('Mark as taken'));
     await tester.pumpAndSettle();
     expect(loggedPath, '/medicines/m1/intake');
     expect(find.text('Due now'), findsNothing);

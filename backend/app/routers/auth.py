@@ -13,7 +13,7 @@ from app.core.security import (
     verify_password,
 )
 from app.deps import get_current_user, get_repo
-from app.models.user import ChangePasswordRequest, DoctorRegisterRequest, LoginRequest, RefreshRequest, RegisterRequest, TokenResponse, UserOut
+from app.models.user import ChangePasswordRequest, DoctorRegisterRequest, ForgotPasswordRequest, ResetPasswordRequest, LoginRequest, RefreshRequest, RegisterRequest, TokenResponse, UserOut
 from app.repositories.user_repository import UserRepository
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -30,6 +30,7 @@ def user_out(user: dict) -> UserOut:
         roles=user["roles"],
         email_verified=user["email_verified"],
         must_change_password=bool(user.get("must_change_password")),
+        family_member=bool(user.get("managed_by")),
     )
 
 
@@ -142,3 +143,79 @@ async def register_doctor(body: DoctorRegisterRequest, repo: UserRepository = De
     return {"pending": True,
             "message": "Thank you! Your doctor account was sent to the administrator. "
                        "You can log in after it is approved."}
+
+
+# ---------------------------------------------------------------- password reset with an email code
+
+RESET_MINUTES = 10
+RESET_TRIES = 5
+_RESET_SENT = ("If this email has an account, a 6-digit code has been sent to it. "
+               "The code works for 10 minutes.")
+
+
+def _code_hash(user_id, code: str) -> str:
+    import hashlib
+
+    return hashlib.sha256(f"{user_id}:{code}".encode()).hexdigest()
+
+
+@router.post("/forgot-password", dependencies=[limit_by_ip("forgot_password", 5, 600)])
+async def forgot_password(body: ForgotPasswordRequest, repo: UserRepository = Depends(get_repo)):
+    """Send a 6-digit code to the email. The answer is the same whether or not the account exists."""
+    import secrets
+    from datetime import datetime, timedelta, timezone
+
+    from app.core.config import get_settings
+    from app.core.mailer import MailNotConfigured, send_mail
+
+    settings = get_settings()
+    email_ready = bool(settings.smtp_host and settings.smtp_user and settings.smtp_password)
+    user = await repo.find_by_email(body.email)
+    if user and not user.get("disabled") and not user.get("managed_by") and user.get("approval") != "pending":
+        code = f"{secrets.randbelow(1_000_000):06d}"
+        now = datetime.now(timezone.utc)
+        await repo.db.password_resets.delete_many({"user_id": user["_id"]})
+        await repo.db.password_resets.insert_one({"user_id": user["_id"], "code_hash": _code_hash(user["_id"], code),
+                                                  "expires_at": now + timedelta(minutes=RESET_MINUTES),
+                                                  "tries": 0, "created_at": now})
+        text = (f"Your AI Smart Healthcare password reset code is: {code}\n\n"
+                f"It works for {RESET_MINUTES} minutes. If you did not ask for this, ignore this email — "
+                "your password stays the same.")
+        try:
+            await send_mail(settings, user["email"], "Your password reset code", text)
+        except MailNotConfigured:
+            # Development only: no email account set up in backend/.env -> show the code in the server window.
+            print(f"[password reset] email is not set up. Code for {user['email']}: {code}")
+        except Exception as exc:  # SMTP down: the user can ask again
+            print(f"[password reset] could not send email: {exc!r}")
+        await repo.audit(user["_id"], "user.password_reset_requested")
+    return {"message": _RESET_SENT, "email_configured": email_ready}
+
+
+@router.post("/reset-password", dependencies=[limit_by_ip("reset_password", 10, 600)])
+async def reset_password(body: ResetPasswordRequest, repo: UserRepository = Depends(get_repo)):
+    from datetime import datetime, timezone
+
+    invalid = ApiError(status.HTTP_400_BAD_REQUEST, "invalid_code", "The code is wrong or has expired. Ask for a new code.")
+    user = await repo.find_by_email(body.email)
+    if user is None:
+        raise invalid
+    reset = await repo.db.password_resets.find_one({"user_id": user["_id"]})
+    if reset is None:
+        raise invalid
+    expires = reset["expires_at"]
+    if expires.tzinfo is None:
+        expires = expires.replace(tzinfo=timezone.utc)
+    if expires < datetime.now(timezone.utc) or reset.get("tries", 0) >= RESET_TRIES:
+        await repo.db.password_resets.delete_one({"_id": reset["_id"]})
+        raise invalid
+    if reset["code_hash"] != _code_hash(user["_id"], body.code):
+        await repo.db.password_resets.update_one({"_id": reset["_id"]}, {"$inc": {"tries": 1}})
+        raise invalid
+    await repo.db.users.update_one({"_id": user["_id"]}, {"$set": {
+        "password_hash": hash_password(body.new_password), "must_change_password": False}})
+    await repo.db.password_resets.delete_many({"user_id": user["_id"]})
+    # Log out every device that used the old password.
+    await repo.db.refresh_tokens.delete_many({"user_id": user["_id"]})
+    await repo.audit(user["_id"], "user.password_reset")
+    return {"message": "Password changed. Please log in with your new password."}

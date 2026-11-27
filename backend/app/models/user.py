@@ -58,6 +58,7 @@ class UserOut(BaseModel):
     roles: list[str]
     email_verified: bool
     must_change_password: bool = False
+    family_member: bool = False  # a family profile managed by another account
 
 
 class EmergencyContact(BaseModel):
@@ -118,3 +119,20 @@ class ChangePasswordRequest(BaseModel):
 class DoctorRegisterRequest(RegisterRequest):
     """Doctor sign-up: login details + doctor profile. Needs admin approval before login."""
     doctor: DoctorJoin
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+
+class ResetPasswordRequest(BaseModel):
+    email: EmailStr
+    code: str = Field(pattern=r"^\d{6}$")
+    new_password: str = Field(min_length=8, max_length=128)
+
+    @field_validator("new_password")
+    @classmethod
+    def strong_password(cls, value: str) -> str:
+        if not re.search(r"[A-Za-z]", value) or not re.search(r"\d", value):
+            raise ValueError("Password must contain at least one letter and one number")
+        return value

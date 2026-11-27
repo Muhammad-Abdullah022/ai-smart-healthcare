@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../widgets/confirm_dialog.dart';
+import '../../core/i18n/lang.dart';
 
 class _MedRow {
   final name = TextEditingController();
@@ -106,7 +107,7 @@ class _PrescribeSheetState extends State<_PrescribeSheet> {
               child: Container(
                   width: 40, height: 4, decoration: BoxDecoration(color: Colors.black12, borderRadius: BorderRadius.circular(4)))),
           const SizedBox(height: 14),
-          const Text('Write prescription',
+          Text(tr('Write prescription'),
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.deep)),
           const SizedBox(height: 14),
           TextField(controller: _diagnosis, decoration: _dec('Diagnosis / impression', hint: 'e.g. Viral fever')),
@@ -115,7 +116,7 @@ class _PrescribeSheetState extends State<_PrescribeSheet> {
           TextButton.icon(
             onPressed: () => setState(() => _rows.add(_MedRow())),
             icon: const Icon(Icons.add),
-            label: const Text('Add another medicine'),
+            label: Text(tr('Add another medicine')),
           ),
           const SizedBox(height: 8),
           TextField(controller: _advice, maxLines: 3, decoration: _dec('Advice', hint: 'Rest, fluids, diet …')),
@@ -130,7 +131,7 @@ class _PrescribeSheetState extends State<_PrescribeSheet> {
               style: FilledButton.styleFrom(backgroundColor: AppColors.green, padding: const EdgeInsets.symmetric(vertical: 14)),
               onPressed: _submit,
               icon: const Icon(Icons.send_rounded),
-              label: const Text('Send to patient'),
+              label: Text(tr('Send to patient')),
             ),
           ),
         ]),
@@ -149,13 +150,13 @@ class _PrescribeSheetState extends State<_PrescribeSheet> {
           border: Border.all(color: AppColors.softGreen)),
       child: Column(children: [
         Row(children: [
-          Text('Medicine ${i + 1}', style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.deep)),
+          Text('Medicine ${i + 1}', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.deep)),
           const Spacer(),
           if (_rows.length > 1)
             IconButton(
               visualDensity: VisualDensity.compact,
               onPressed: () => setState(() => _rows.removeAt(i).dispose()),
-              icon: const Icon(Icons.delete_outline, color: AppColors.critical, size: 20),
+              icon: Icon(Icons.delete_outline, color: AppColors.critical, size: 20),
             ),
         ]),
         const SizedBox(height: 6),
@@ -188,11 +189,11 @@ class _PrescribeSheetState extends State<_PrescribeSheet> {
               value: r.timing,
               isDense: true,
               decoration: _dec('Food'),
-              items: const [
-                DropdownMenuItem(value: 'After food', child: Text('After food')),
-                DropdownMenuItem(value: 'Before food', child: Text('Before food')),
-                DropdownMenuItem(value: 'At bedtime', child: Text('At bedtime')),
-                DropdownMenuItem(value: '', child: Text('Any time')),
+              items: [
+                DropdownMenuItem(value: 'After food', child: Text(tr('After food'))),
+                DropdownMenuItem(value: 'Before food', child: Text(tr('Before food'))),
+                DropdownMenuItem(value: 'At bedtime', child: Text(tr('At bedtime'))),
+                DropdownMenuItem(value: '', child: Text(tr('Any time'))),
               ],
               onChanged: (v) => setState(() => r.timing = v ?? ''),
             ),
@@ -221,10 +222,10 @@ Future<({String urgency, String reason, String date})?> showClinicVisitSheet(Bui
       builder: (ctx, setS) => Padding(
         padding: EdgeInsets.fromLTRB(18, 16, 18, MediaQuery.of(ctx).viewInsets.bottom + 20),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('Ask patient to visit the clinic',
+          Text(tr('Ask patient to visit the clinic'),
               style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: AppColors.deep)),
           const SizedBox(height: 4),
-          const Text('Your clinic address, phone and timings are sent with this message.',
+          Text(tr('Your clinic address, phone and timings are sent with this message.'),
               style: TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
           const SizedBox(height: 14),
           Wrap(spacing: 6, runSpacing: 6, children: [
@@ -245,14 +246,14 @@ Future<({String urgency, String reason, String date})?> showClinicVisitSheet(Bui
           TextField(
             controller: reason,
             maxLines: 3,
-            decoration: const InputDecoration(
-                labelText: 'Reason', hintText: 'Needs examination / ECG / BP check', border: OutlineInputBorder()),
+            decoration: InputDecoration(
+                labelText: tr('Reason'), hintText: tr('Needs examination / ECG / BP check'), border: OutlineInputBorder()),
           ),
           const SizedBox(height: 10),
           TextField(
             controller: date,
-            decoration: const InputDecoration(
-                labelText: 'Suggested day / time (optional)', hintText: 'Tomorrow 6 pm', border: OutlineInputBorder()),
+            decoration: InputDecoration(
+                labelText: tr('Suggested day / time (optional)'), hintText: tr('Tomorrow 6 pm'), border: OutlineInputBorder()),
           ),
           const SizedBox(height: 16),
           SizedBox(
@@ -269,7 +270,7 @@ Future<({String urgency, String reason, String date})?> showClinicVisitSheet(Bui
                 Navigator.pop(ctx, true);
               },
               icon: const Icon(Icons.local_hospital_outlined),
-              label: const Text('Send to patient'),
+              label: Text(tr('Send to patient')),
             ),
           ),
         ]),

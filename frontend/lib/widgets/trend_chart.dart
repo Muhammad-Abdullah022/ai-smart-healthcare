@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_colors.dart';
+import '../core/i18n/lang.dart';
 
 class TrendPoint {
   const TrendPoint(this.date, this.values);
@@ -12,7 +13,7 @@ class TrendPoint {
 
 /// Simple line chart drawn with CustomPaint (no extra package).
 class TrendChart extends StatelessWidget {
-  const TrendChart({super.key, required this.points, this.unit = '', this.color = AppColors.records});
+  TrendChart({super.key, required this.points, this.unit = '', Color? color}) : color = color ?? AppColors.records;
 
   final List<TrendPoint> points;
   final String unit;
@@ -21,10 +22,10 @@ class TrendChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (points.length < 2) {
-      return const SizedBox(
+      return SizedBox(
         height: 120,
         child: Center(
-          child: Text('Add at least two readings to see your trend.',
+          child: Text(tr('Add at least two readings to see your trend.'),
               style: TextStyle(color: AppColors.textMuted)),
         ),
       );
@@ -40,7 +41,7 @@ class TrendChart extends StatelessWidget {
             const SizedBox(width: 6),
             Padding(
               padding: const EdgeInsets.only(bottom: 5),
-              child: Text('$unit  latest', style: const TextStyle(color: AppColors.textMuted)),
+              child: Text('$unit  latest', style: TextStyle(color: AppColors.textMuted)),
             ),
           ],
         ),
@@ -54,8 +55,8 @@ class TrendChart extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(_d(points.first.date), style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
-            Text(_d(points.last.date), style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
+            Text(_d(points.first.date), style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
+            Text(_d(points.last.date), style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
           ],
         ),
       ],
@@ -85,7 +86,7 @@ class _TrendPainter extends CustomPainter {
     hi += pad;
 
     final grid = Paint()
-      ..color = const Color(0xFFEDF1F4)
+      ..color = AppColors.border
       ..strokeWidth = 1;
     for (var i = 0; i <= 3; i++) {
       final y = size.height * i / 3;

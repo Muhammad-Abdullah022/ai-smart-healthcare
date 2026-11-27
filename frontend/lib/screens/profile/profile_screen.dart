@@ -8,6 +8,7 @@ import '../../providers/auth_provider.dart';
 import '../../services/api_client.dart';
 import '../../widgets/section_card.dart';
 import '../../widgets/state_views.dart';
+import '../../core/i18n/lang.dart';
 
 /// Shows the user's profile loaded from the backend.
 class ProfileScreen extends StatefulWidget {
@@ -34,10 +35,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My profile', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+        title: Text(tr('My profile'), style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
         actions: [
           IconButton(
-            tooltip: 'Settings',
+            tooltip: tr('Family profiles'),
+            icon: const Icon(Icons.diversity_3_outlined),
+            onPressed: () => context.push('/family'),
+          ),
+          IconButton(
+            tooltip: tr('Settings'),
             icon: const Icon(Icons.settings_outlined),
             onPressed: () => context.push('/settings'),
           ),
@@ -47,7 +53,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
-            return const LoadingView(message: 'Loading your profile...');
+            return LoadingView(message: tr('Loading your profile...'));
           }
           if (snapshot.hasError) {
             final error = snapshot.error;
@@ -64,20 +70,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
               children: [
                 _Header(profile: profile),
                 const SizedBox(height: 20),
-                _InfoCard(title: 'Personal details', rows: [
+                _InfoCard(title: tr('Personal details'), rows: [
                   ('Date of birth', profile.dateOfBirth ?? 'Not set'),
                   ('Gender', _gender(profile.gender)),
                   ('Phone', profile.phone ?? 'Not set'),
                 ]),
                 const SizedBox(height: 16),
-                _InfoCard(title: 'Medical basics', rows: [
+                _InfoCard(title: tr('Medical basics'), rows: [
                   ('Blood group', profile.bloodGroup),
                   ('Allergies', profile.allergies.isEmpty ? 'None recorded' : profile.allergies.join(', ')),
                   ('Conditions', profile.conditions.isEmpty ? 'None recorded' : profile.conditions.join(', ')),
                 ]),
                 const SizedBox(height: 16),
                 _InfoCard(
-                  title: 'Emergency contacts',
+                  title: tr('Emergency contacts'),
                   rows: profile.emergencyContacts.isEmpty
                       ? [('Contacts', 'None added')]
                       : [
@@ -88,7 +94,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const SizedBox(height: 20),
                 ElevatedButton.icon(
                   icon: const Icon(Icons.edit_outlined),
-                  label: const Text('Edit profile'),
+                  label: Text(tr('Edit profile')),
                   onPressed: () async {
                     final changed = await context.push<bool>('/profile/edit', extra: profile);
                     if (changed == true) _reload();
@@ -130,10 +136,10 @@ class _Header extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppColors.primary, AppColors.primaryDeep],
+          colors: [AppColors.header, AppColors.primaryDeep],
         ),
         borderRadius: BorderRadius.circular(24),
       ),
@@ -189,16 +195,16 @@ class _InfoCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: AppColors.primary)),
+          Text(title, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: AppColors.primary)),
           const SizedBox(height: 4),
           for (var i = 0; i < rows.length; i++) ...[
-            if (i > 0) const Divider(height: 1, color: Color(0xFFEDF1F4)),
+            if (i > 0) Divider(height: 1, color: AppColors.border),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(rows[i].$1, style: const TextStyle(color: AppColors.textMuted)),
+                  Text(rows[i].$1, style: TextStyle(color: AppColors.textMuted)),
                   const SizedBox(width: 16),
                   Expanded(
                     child: Text(rows[i].$2,

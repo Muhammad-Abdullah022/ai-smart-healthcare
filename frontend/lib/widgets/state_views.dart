@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/theme/app_colors.dart';
 import 'app_button.dart';
 import 'capsule_loader.dart';
+import '../core/i18n/lang.dart';
 
 /// Shown while data is loading.
 class LoadingView extends StatelessWidget {
@@ -18,7 +19,7 @@ class LoadingView extends StatelessWidget {
         children: [
           const CapsuleLoader(),
           const SizedBox(height: 10),
-          Text(message, style: const TextStyle(color: AppColors.textMuted)),
+          Text(message, style: TextStyle(color: AppColors.textMuted)),
         ],
       ),
     );
@@ -69,7 +70,7 @@ class ErrorView extends StatelessWidget {
       icon: Icons.error_outline,
       iconColor: AppColors.critical,
       iconBackground: AppColors.criticalTint,
-      title: 'Something went wrong',
+      title: tr('Something went wrong'),
       message: message,
       actionLabel: onRetry == null ? null : 'Try again',
       onAction: onRetry,
@@ -113,7 +114,7 @@ class _MessageView extends StatelessWidget {
             const SizedBox(height: 16),
             Text(title, style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
-            Text(message, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textMuted)),
+            Text(message, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textMuted)),
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: 24),
               SizedBox(width: 200, child: AppButton(label: actionLabel!, onPressed: onAction)),

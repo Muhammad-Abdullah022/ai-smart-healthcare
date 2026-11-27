@@ -25,6 +25,15 @@ class NotificationOut(BaseModel):
 
 
 async def notify(db, user_id, type_: str, title: str, body: str, link: str | None = None) -> None:
+    # A family member's reminders also go to the main account that looks after them ("Ammi: ...").
+    member = await db.users.find_one({"_id": user_id}, {"managed_by": 1, "full_name": 1}) if user_id else None
+    if member and member.get("managed_by"):
+        first = (member.get("full_name") or "Family").split()[0]
+        await _deliver(db, member["managed_by"], type_, f"{first}: {title}", body, link)
+    await _deliver(db, user_id, type_, title, body, link)
+
+
+async def _deliver(db, user_id, type_: str, title: str, body: str, link: str | None) -> None:
     await db.notifications.insert_one({
         "user_id": user_id, "type": type_, "title": title, "body": body, "link": link,
         "read": False, "created_at": datetime.now(timezone.utc),

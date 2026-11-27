@@ -49,14 +49,14 @@ class FeaturePage extends StatelessWidget {
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontSize: 24, fontWeight: FontWeight.w800, color: AppColors.primary, height: 1.2, letterSpacing: -0.3),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 10),
-          Text(purpose, style: const TextStyle(fontSize: 15, height: 1.5, color: AppColors.textMuted)),
+          Text(purpose, style: TextStyle(fontSize: 15, height: 1.5, color: AppColors.textMuted)),
           if (notice != null) ...[
             const SizedBox(height: 12),
             Row(
@@ -67,7 +67,7 @@ class FeaturePage extends StatelessWidget {
                   child: Container(width: 6, height: 6, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
                 ),
                 Expanded(
-                  child: Text(notice!, style: const TextStyle(fontSize: 13, height: 1.45, color: AppColors.textMuted)),
+                  child: Text(notice!, style: TextStyle(fontSize: 13, height: 1.45, color: AppColors.textMuted)),
                 ),
               ],
             ),

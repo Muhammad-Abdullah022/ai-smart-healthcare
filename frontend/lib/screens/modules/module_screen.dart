@@ -6,6 +6,7 @@ import '../../models/feature_catalog.dart';
 import '../../widgets/feature_page.dart';
 import '../../widgets/section_card.dart';
 import '../../widgets/state_views.dart';
+import '../../core/i18n/lang.dart';
 
 /// One health area: all its features in a single calm list.
 class ModuleScreen extends StatelessWidget {
@@ -19,12 +20,12 @@ class ModuleScreen extends StatelessWidget {
     if (module == null) {
       return Scaffold(
         appBar: AppBar(),
-        body: const EmptyView(title: 'Area not found', message: 'Go back and choose a health area.'),
+        body: EmptyView(title: tr('Area not found'), message: tr('Go back and choose a health area.')),
       );
     }
     return FeaturePage(
-      title: module.title,
-      purpose: '${module.subtitle}.',
+      title: tr(module.title),
+      purpose: '${tr(module.subtitle)}.',
       icon: module.icon,
       color: module.color,
       tint: module.tint,
@@ -82,24 +83,24 @@ class _MindEaseHero extends StatelessWidget {
                   child: const Icon(Icons.spa_outlined, color: Colors.white),
                 ),
                 const SizedBox(width: 12),
-                const Expanded(
+                Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text('MindEase', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)),
-                    Text('Your mental wellbeing companion', style: TextStyle(color: Color(0xFFE4DFFB), fontSize: 13)),
+                    Text(tr('Your mental wellbeing companion'), style: TextStyle(color: Color(0xFFE4DFFB), fontSize: 13)),
                   ]),
                 ),
                 const Icon(Icons.arrow_forward, color: Colors.white),
               ]),
               const SizedBox(height: 14),
-              const Text('How are you feeling today? Check in, get a few gentle steps, and talk it through.',
+              Text(tr('How are you feeling today? Check in, get a few gentle steps, and talk it through.'),
                   style: TextStyle(color: Colors.white, height: 1.4)),
               const SizedBox(height: 12),
-              const Wrap(spacing: 8, runSpacing: 8, children: [
-                _HeroChip(icon: Icons.mood_outlined, label: 'Mood check-in'),
-                _HeroChip(icon: Icons.lightbulb_outline, label: 'Tips'),
-                _HeroChip(icon: Icons.forum_outlined, label: 'Chat'),
-                _HeroChip(icon: Icons.psychology_alt_outlined, label: 'Remembers you'),
-                _HeroChip(icon: Icons.insights_outlined, label: 'Insights'),
+              Wrap(spacing: 8, runSpacing: 8, children: [
+                _HeroChip(icon: Icons.mood_outlined, label: tr('Mood check-in')),
+                _HeroChip(icon: Icons.lightbulb_outline, label: tr('Tips')),
+                _HeroChip(icon: Icons.forum_outlined, label: tr('Chat')),
+                _HeroChip(icon: Icons.psychology_alt_outlined, label: tr('Remembers you')),
+                _HeroChip(icon: Icons.insights_outlined, label: tr('Insights')),
               ]),
             ]),
           ),
@@ -111,7 +112,7 @@ class _MindEaseHero extends StatelessWidget {
           child: OutlinedButton.icon(
             style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46)),
             icon: const Icon(Icons.air),
-            label: const Text('Guided breathing'),
+            label: Text(tr('Guided breathing')),
             onPressed: () => context.push('/feature/22'),
           ),
         ),
@@ -121,7 +122,7 @@ class _MindEaseHero extends StatelessWidget {
             style: OutlinedButton.styleFrom(
                 minimumSize: const Size.fromHeight(46), foregroundColor: AppColors.critical),
             icon: const Icon(Icons.support_agent),
-            label: const Text('Get help now'),
+            label: Text(tr('Get help now')),
             onPressed: () => context.push('/feature/25'),
           ),
         ),
@@ -142,9 +143,9 @@ class _AssistantHero extends StatelessWidget {
       child: InkWell(
         onTap: () => context.push('/feature/13'),
         child: Ink(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: [AppColors.primary, AppColors.primaryDeep],
+              colors: [AppColors.header, AppColors.primaryDeep],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
@@ -159,24 +160,24 @@ class _AssistantHero extends StatelessWidget {
                 child: const Icon(Icons.forum_outlined, color: Colors.white),
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('AI Health Assistant',
+                  Text(tr('AI Health Assistant'),
                       style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800)),
-                  Text('Symptoms, questions, reports · English · اردو · Roman Urdu', style: TextStyle(color: Color(0xFFB8C6CF), fontSize: 13)),
+                  Text(tr('Symptoms, questions, reports · English · اردو · Roman Urdu'), style: TextStyle(color: Color(0xFFB8C6CF), fontSize: 13)),
                 ]),
               ),
               const Icon(Icons.arrow_forward, color: Colors.white),
             ]),
             const SizedBox(height: 14),
-            const Wrap(spacing: 8, runSpacing: 8, children: [
-              _HeroChip(icon: Icons.chat_bubble_outline, label: 'Ask anything'),
-              _HeroChip(icon: Icons.sick_outlined, label: 'Symptom check'),
-              _HeroChip(icon: Icons.mic_none, label: 'Voice message'),
-              _HeroChip(icon: Icons.volume_up_outlined, label: 'Reads aloud'),
-              _HeroChip(icon: Icons.upload_file_outlined, label: 'Upload report'),
-              _HeroChip(icon: Icons.compare_arrows, label: 'Old vs new'),
-              _HeroChip(icon: Icons.history, label: 'History'),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              _HeroChip(icon: Icons.chat_bubble_outline, label: tr('Ask anything')),
+              _HeroChip(icon: Icons.sick_outlined, label: tr('Symptom check')),
+              _HeroChip(icon: Icons.mic_none, label: tr('Voice message')),
+              _HeroChip(icon: Icons.volume_up_outlined, label: tr('Reads aloud')),
+              _HeroChip(icon: Icons.upload_file_outlined, label: tr('Upload report')),
+              _HeroChip(icon: Icons.compare_arrows, label: tr('Old vs new')),
+              _HeroChip(icon: Icons.history, label: tr('History')),
             ]),
           ]),
         ),
@@ -204,13 +205,13 @@ class _HeroChip extends StatelessWidget {
 
 /// One feature row. Inside a module it is a plain row; on its own (search) it gets a card.
 class FeatureTile extends StatelessWidget {
-  const FeatureTile({
+  FeatureTile({
     super.key,
     required this.feature,
-    this.color = AppColors.accent,
-    this.tint = AppColors.accentTint,
+    Color? color,
+    Color? tint,
     this.inGroup = false,
-  });
+  }) : color = color ?? AppColors.accent, tint = tint ?? AppColors.accentTint;
 
   final HealthFeature feature;
   final Color color;
@@ -221,7 +222,7 @@ class FeatureTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final row = ListRow(
       icon: feature.icon,
-      title: feature.title,
+      title: tr(feature.title),
       subtitle: feature.number == 1
           ? 'Chat: follow-up questions, risk, triage and test suggestions'
           : feature.status == FeatureStatus.prototype
@@ -244,6 +245,6 @@ class StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (status != FeatureStatus.prototype) return const SizedBox.shrink();
-    return const Text('Prototype', style: TextStyle(color: Color(0xFFB45309), fontSize: 12));
+    return Text(tr('Prototype'), style: TextStyle(color: Color(0xFFB45309), fontSize: 12));
   }
 }

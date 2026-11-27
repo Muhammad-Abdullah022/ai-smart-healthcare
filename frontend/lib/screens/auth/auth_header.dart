@@ -15,9 +15,9 @@ class AuthHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const CircleAvatar(
+        CircleAvatar(
           radius: 28,
-          backgroundColor: AppColors.primary,
+          backgroundColor: AppColors.header,
           child: Icon(Icons.health_and_safety_outlined, color: AppColors.accent, size: 30),
         ),
         const SizedBox(height: 24),

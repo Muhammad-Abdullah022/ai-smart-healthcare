@@ -11,6 +11,7 @@ import '../../services/drug_repository.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/state_views.dart';
 import 'pharmacy_finder_screen.dart';
+import '../../core/i18n/lang.dart';
 
 /// Feature 30 (+37): search any medicine by brand or salt; open it to see what it is for,
 /// side effects, warnings and every other brand with the SAME salt (e.g. Naprox -> Naprosyn, Neoprox).
@@ -91,18 +92,18 @@ class _MedicineSearchScreenState extends State<MedicineSearchScreen> {
       showDragHandle: true,
       builder: (ctx) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Padding(
+          Padding(
             padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
-            child: Text('Take a clear photo of the medicine name on the box, strip or bottle.',
+            child: Text(tr('Take a clear photo of the medicine name on the box, strip or bottle.'),
                 style: TextStyle(color: AppColors.textMuted)),
           ),
           ListTile(
               leading: const Icon(Icons.photo_camera_outlined),
-              title: const Text('Take photo'),
+              title: Text(tr('Take photo')),
               onTap: () => Navigator.pop(ctx, ImageSource.camera)),
           ListTile(
               leading: const Icon(Icons.photo_library_outlined),
-              title: const Text('Choose from gallery'),
+              title: Text(tr('Choose from gallery')),
               onTap: () => Navigator.pop(ctx, ImageSource.gallery)),
           const SizedBox(height: 8),
         ]),
@@ -146,7 +147,7 @@ class _MedicineSearchScreenState extends State<MedicineSearchScreen> {
   Widget build(BuildContext context) {
     final q = _ctrl.text.trim();
     return Scaffold(
-      appBar: AppBar(title: const Text('Medicine search')),
+      appBar: AppBar(title: Text(tr('Medicine search'))),
       body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
@@ -157,12 +158,12 @@ class _MedicineSearchScreenState extends State<MedicineSearchScreen> {
             onChanged: _onChanged,
             onSubmitted: (v) => v.trim().length >= 2 ? _open(v.trim()) : null,
             decoration: InputDecoration(
-              hintText: 'Medicine name or salt — or tap the camera',
+              hintText: tr('Medicine name or salt — or tap the camera'),
               prefixIcon: const Icon(Icons.search),
               suffixIcon: Row(mainAxisSize: MainAxisSize.min, children: [
                 if (q.isNotEmpty)
                   IconButton(
-                      tooltip: 'Clear',
+                      tooltip: tr('Clear'),
                       icon: const Icon(Icons.close),
                       onPressed: () {
                         _ctrl.clear();
@@ -175,8 +176,8 @@ class _MedicineSearchScreenState extends State<MedicineSearchScreen> {
                           padding: EdgeInsets.all(12),
                           child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)))
                       : IconButton(
-                          tooltip: 'Search by photo',
-                          icon: const Icon(Icons.photo_camera_outlined, color: AppColors.primary),
+                          tooltip: tr('Search by photo'),
+                          icon: Icon(Icons.photo_camera_outlined, color: AppColors.primary),
                           onPressed: _photo),
                 ),
               ]),
@@ -194,19 +195,19 @@ class _MedicineSearchScreenState extends State<MedicineSearchScreen> {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(color: AppColors.mint, borderRadius: BorderRadius.circular(20)),
           child: Row(children: [
-            const Icon(Icons.swap_horiz_rounded, color: AppColors.green, size: 30),
+            Icon(Icons.swap_horiz_rounded, color: AppColors.green, size: 30),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
                 'Find what a medicine is for and other brands with the same salt.'
                 '${_stats == null ? '' : '\n${_stats!.brands} brands · ${_stats!.generics} salts in the app'}',
-                style: const TextStyle(height: 1.4, color: AppColors.deep),
+                style: TextStyle(height: 1.4, color: AppColors.deep),
               ),
             ),
           ]),
         ),
         const SizedBox(height: 18),
-        const Text('Popular', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.deep)),
+        Text(tr('Popular'), style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.deep)),
         const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 8, children: [
           for (final p in _popular) ActionChip(label: Text(p), onPressed: () => _open(p)),
@@ -223,9 +224,9 @@ class _MedicineSearchScreenState extends State<MedicineSearchScreen> {
           color: AppColors.primaryTint,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           child: ListTile(
-            leading: const Icon(Icons.auto_awesome_outlined, color: AppColors.deep),
+            leading: Icon(Icons.auto_awesome_outlined, color: AppColors.deep),
             title: Text(_results.isEmpty ? 'Not in the list? Look up "$q"' : 'Look up "$q" anyway'),
-            subtitle: const Text('The AI will try to find its salt'),
+            subtitle: Text(tr('The AI will try to find its salt')),
             onTap: q.length >= 2 ? () => _open(q) : null,
           ),
         ),
@@ -241,17 +242,17 @@ class _BrandTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Card(
         elevation: 0,
-        color: Colors.white,
+        color: AppColors.card,
         margin: const EdgeInsets.only(bottom: 8),
         shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16), side: const BorderSide(color: AppColors.border)),
+            borderRadius: BorderRadius.circular(16), side: BorderSide(color: AppColors.border)),
         child: ListTile(
           onTap: onTap,
           leading: Container(
             width: 42,
             height: 42,
             decoration: BoxDecoration(color: AppColors.medicineTint, borderRadius: BorderRadius.circular(12)),
-            child: const Icon(Icons.medication_outlined, color: AppColors.medicine),
+            child: Icon(Icons.medication_outlined, color: AppColors.medicine),
           ),
           title: Text(brand.brand, style: const TextStyle(fontWeight: FontWeight.w700)),
           subtitle: Text(
@@ -299,7 +300,7 @@ class _MedicineDetailScreenState extends State<MedicineDetailScreen> {
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(22),
-                gradient: const LinearGradient(colors: [AppColors.deep, AppColors.green]),
+                gradient: LinearGradient(colors: [AppColors.header, AppColors.green]),
               ),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(m?.brand ?? widget.name,
@@ -342,18 +343,18 @@ class _MedicineDetailScreenState extends State<MedicineDetailScreen> {
             ],
             const SizedBox(height: 16),
             Row(children: [
-              const Icon(Icons.swap_horiz_rounded, color: AppColors.green),
+              Icon(Icons.swap_horiz_rounded, color: AppColors.green),
               const SizedBox(width: 8),
               Expanded(
                 child: Text('Same salt, other brands (${d.alternatives.length})',
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.deep)),
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.deep)),
               ),
             ]),
             const SizedBox(height: 4),
-            Text(d.note, style: const TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
+            Text(d.note, style: TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
             const SizedBox(height: 8),
             if (d.alternatives.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(vertical: 8),
                 child: Text('No other brand with exactly the same salt in the app\'s list.',
                     style: TextStyle(color: AppColors.textMuted)),
@@ -362,11 +363,11 @@ class _MedicineDetailScreenState extends State<MedicineDetailScreen> {
               Card(
                 elevation: 0,
                 margin: const EdgeInsets.only(bottom: 8),
-                color: Colors.white,
+                color: AppColors.card,
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16), side: const BorderSide(color: AppColors.border)),
+                    borderRadius: BorderRadius.circular(16), side: BorderSide(color: AppColors.border)),
                 child: ListTile(
-                  leading: const CircleAvatar(
+                  leading: CircleAvatar(
                       backgroundColor: AppColors.mint, child: Icon(Icons.medication, color: AppColors.green)),
                   title: Text(a.brand, style: const TextStyle(fontWeight: FontWeight.w700)),
                   subtitle: Text([
@@ -382,7 +383,7 @@ class _MedicineDetailScreenState extends State<MedicineDetailScreen> {
             OutlinedButton.icon(
               style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50)),
               icon: const Icon(Icons.local_pharmacy_outlined),
-              label: const Text('Find a pharmacy near me'),
+              label: Text(tr('Find a pharmacy near me')),
               onPressed: () => Navigator.of(context)
                   .push(MaterialPageRoute(builder: (_) => const PharmacyFinderScreen())),
             ),
@@ -407,7 +408,7 @@ class _MedicineDetailScreenState extends State<MedicineDetailScreen> {
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(label, style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+            Text(label, style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
             const SizedBox(height: 2),
             Text(text, style: const TextStyle(height: 1.4)),
           ]),

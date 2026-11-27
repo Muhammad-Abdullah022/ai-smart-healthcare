@@ -12,6 +12,7 @@ import '../../widgets/confirm_dialog.dart';
 import '../../widgets/state_views.dart';
 import '../labs/lab_options_screen.dart' show CityPickerScreen;
 import 'pharmacy_finder_screen.dart';
+import '../../core/i18n/lang.dart';
 
 /// Feature 29: type a medicine, its strength (mg) and your city -> every brand of the same medicine with
 /// DRAP's official price (cheapest first) and the pharmacies in that city.
@@ -68,7 +69,7 @@ class _PriceComparisonScreenState extends State<PriceComparisonScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Medicine prices')),
+      appBar: AppBar(title: Text(tr('Medicine prices'))),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 28), children: [
         _form(),
         const SizedBox(height: 16),
@@ -89,8 +90,8 @@ class _PriceComparisonScreenState extends State<PriceComparisonScreen> {
           // Header strip
           Container(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(colors: [AppColors.deep, AppColors.primaryDeep]),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(colors: [AppColors.header, AppColors.primaryDeep]),
             ),
             child: Row(children: [
               Container(
@@ -102,9 +103,9 @@ class _PriceComparisonScreenState extends State<PriceComparisonScreen> {
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Text('Compare prices',
+                  Text(tr('Compare prices'),
                       style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800)),
-                  Text('Same medicine, every brand, cheapest first',
+                  Text(tr('Same medicine, every brand, cheapest first'),
                       style: TextStyle(color: Colors.white.withAlpha(200), fontSize: 12.5)),
                 ]),
               ),
@@ -142,7 +143,7 @@ class _PriceComparisonScreenState extends State<PriceComparisonScreen> {
                           border: Border.all(color: AppColors.border),
                         ),
                         child: Row(children: [
-                          const Icon(Icons.location_on_outlined, color: AppColors.accent, size: 20),
+                          Icon(Icons.location_on_outlined, color: AppColors.accent, size: 20),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(_city ?? 'Choose',
@@ -152,7 +153,7 @@ class _PriceComparisonScreenState extends State<PriceComparisonScreen> {
                                     fontWeight: FontWeight.w600,
                                     color: _city == null ? AppColors.textMuted : AppColors.deep)),
                           ),
-                          const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.textMuted),
+                          Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.textMuted),
                         ]),
                       ),
                     ),
@@ -170,7 +171,7 @@ class _PriceComparisonScreenState extends State<PriceComparisonScreen> {
                 ),
                 onPressed: _search,
                 icon: const Icon(Icons.search_rounded),
-                label: const Text('Show prices'),
+                label: Text(tr('Show prices')),
               ),
             ]),
           ),
@@ -179,7 +180,7 @@ class _PriceComparisonScreenState extends State<PriceComparisonScreen> {
 
   Widget _label(String t) => Padding(
         padding: const EdgeInsets.only(left: 2, bottom: 6),
-        child: Text(t, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.textMuted)),
+        child: Text(t, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.textMuted)),
       );
 
   Widget _field(TextEditingController c, String hint, IconData icon, {TextInputType? keyboard}) => TextField(
@@ -187,7 +188,7 @@ class _PriceComparisonScreenState extends State<PriceComparisonScreen> {
         keyboardType: keyboard,
         textInputAction: TextInputAction.search,
         onSubmitted: (_) => _search(),
-        style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.deep),
+        style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.deep),
         decoration: InputDecoration(
           isDense: true,
           filled: true,
@@ -196,16 +197,16 @@ class _PriceComparisonScreenState extends State<PriceComparisonScreen> {
           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 15),
           prefixIcon: Icon(icon, color: AppColors.accent, size: 20),
           border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: AppColors.border)),
+              borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: AppColors.border)),
           enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: AppColors.border)),
+              borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: AppColors.border)),
           focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: AppColors.accent, width: 1.6)),
+              borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: AppColors.accent, width: 1.6)),
         ),
       );
 
   Widget _hint() => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('Try', style: TextStyle(color: AppColors.textMuted, fontWeight: FontWeight.w600)),
+        Text(tr('Try'), style: TextStyle(color: AppColors.textMuted, fontWeight: FontWeight.w600)),
         const SizedBox(height: 6),
         Wrap(spacing: 8, runSpacing: 8, children: [
           for (final (n, mg) in const [
@@ -217,7 +218,7 @@ class _PriceComparisonScreenState extends State<PriceComparisonScreen> {
             ('Brufen', '400'),
           ])
             ActionChip(
-              avatar: const Icon(Icons.medication_rounded, size: 16, color: AppColors.primary),
+              avatar: Icon(Icons.medication_rounded, size: 16, color: AppColors.primary),
               label: Text('$n $mg mg'),
               onPressed: () {
                 _name.text = n;
@@ -227,7 +228,7 @@ class _PriceComparisonScreenState extends State<PriceComparisonScreen> {
             ),
         ]),
         const SizedBox(height: 16),
-        const Text(
+        Text(
             'Prices come from DRAP, the government medicine authority. The official price is the same in every '
             'city; the city shows you where to buy.',
             style: TextStyle(color: AppColors.textMuted, fontSize: 12.5, height: 1.4)),
@@ -253,8 +254,8 @@ class _PriceComparisonScreenState extends State<PriceComparisonScreen> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Text.rich(TextSpan(children: [
-                  const TextSpan(text: 'Medicine (salt): ', style: TextStyle(color: AppColors.textMuted)),
-                  TextSpan(text: r.generic, style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.deep)),
+                  TextSpan(text: 'Medicine (salt): ', style: TextStyle(color: AppColors.textMuted)),
+                  TextSpan(text: r.generic, style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.deep)),
                 ])),
               ),
             if (r.cheapest != null) _cheapestCard(r.cheapest!),
@@ -271,17 +272,17 @@ class _PriceComparisonScreenState extends State<PriceComparisonScreen> {
                 for (final b in r.otherBrands)
                   Chip(
                     label: Text('${b.brand}${b.strengths.isEmpty ? '' : ' · ${b.strengths.take(2).join(', ')}'}'),
-                    backgroundColor: Colors.white,
+                    backgroundColor: AppColors.card,
                   ),
               ]),
               const SizedBox(height: 4),
-              const Text('Ask the pharmacy for these prices.',
+              Text(tr('Ask the pharmacy for these prices.'),
                   style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
             ],
             if (_city != null) ...[
               _section('Where to buy in $_city', Icons.local_pharmacy_outlined),
               if (r.pharmacies.isEmpty)
-                const Text('No pharmacy listed for this city yet.', style: TextStyle(color: AppColors.textMuted))
+                Text(tr('No pharmacy listed for this city yet.'), style: TextStyle(color: AppColors.textMuted))
               else
                 for (final p in r.pharmacies.take(6)) _pharmacyTile(p),
               Align(
@@ -290,14 +291,14 @@ class _PriceComparisonScreenState extends State<PriceComparisonScreen> {
                   onPressed: () => Navigator.of(context)
                       .push(MaterialPageRoute(builder: (_) => const PharmacyFinderScreen())),
                   icon: const Icon(Icons.map_outlined, size: 18),
-                  label: const Text('All pharmacies'),
+                  label: Text(tr('All pharmacies')),
                 ),
               ),
             ] else
               _notice('Choose your city above to see pharmacies near you.'),
             const SizedBox(height: 10),
             if (priced.isNotEmpty || r.items.isNotEmpty)
-              Text(r.note, style: const TextStyle(fontSize: 12, color: AppColors.textMuted, height: 1.4)),
+              Text(r.note, style: TextStyle(fontSize: 12, color: AppColors.textMuted, height: 1.4)),
             if (r.sourceUrl.isNotEmpty)
               Align(
                 alignment: Alignment.centerLeft,
@@ -324,18 +325,18 @@ class _PriceComparisonScreenState extends State<PriceComparisonScreen> {
           Container(
             width: 44,
             height: 44,
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
-            child: const Icon(Icons.savings_outlined, color: AppColors.green),
+            decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(14)),
+            child: Icon(Icons.savings_outlined, color: AppColors.green),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Cheapest option', style: TextStyle(fontSize: 12, color: AppColors.green, fontWeight: FontWeight.w700)),
-              Text(c.brand, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: AppColors.deep)),
+              Text(tr('Cheapest option'), style: TextStyle(fontSize: 12, color: AppColors.green, fontWeight: FontWeight.w700)),
+              Text(c.brand, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: AppColors.deep)),
               Text(
                   '${_rs(c.mrp)} for ${c.pack}'
                   '${c.perUnit != null ? '  ·  ${_rs(c.perUnit)} per ${_unitWord(c.form)}' : ''}',
-                  style: const TextStyle(fontSize: 13, color: AppColors.text)),
+                  style: TextStyle(fontSize: 13, color: AppColors.text)),
             ]),
           ),
         ]),
@@ -346,7 +347,7 @@ class _PriceComparisonScreenState extends State<PriceComparisonScreen> {
         child: Row(children: [
           Icon(icon, size: 18, color: AppColors.primary),
           const SizedBox(width: 8),
-          Expanded(child: Text(t, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5, color: AppColors.deep))),
+          Expanded(child: Text(t, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5, color: AppColors.deep))),
         ]),
       );
 
@@ -361,7 +362,7 @@ class _PriceComparisonScreenState extends State<PriceComparisonScreen> {
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
         decoration: BoxDecoration(
-            color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border)),
+            color: AppColors.card, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border)),
         child: Row(children: [
           Icon(p.kind == 'government' ? Icons.local_hospital_outlined : Icons.local_pharmacy_outlined,
               color: p.kind == 'government' ? AppColors.records : AppColors.green, size: 22),
@@ -369,20 +370,20 @@ class _PriceComparisonScreenState extends State<PriceComparisonScreen> {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(p.name,
-                  style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.deep)),
+                  style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.deep)),
               Text(
                   [p.address, if (p.open24h) 'Open 24 hours', if (p.kind == 'government') 'Free for registered patients']
                       .where((s) => s.isNotEmpty)
                       .join(' · '),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                  style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
             ]),
           ),
           if (p.phone.isNotEmpty)
             IconButton(
-              tooltip: 'Copy number',
-              icon: const Icon(Icons.call_outlined, color: AppColors.primary),
+              tooltip: tr('Copy number'),
+              icon: Icon(Icons.call_outlined, color: AppColors.primary),
               onPressed: () {
                 Clipboard.setData(ClipboardData(text: p.phone));
                 showMessage(context, 'Number copied: ${p.phone}');
@@ -421,7 +422,7 @@ class _PriceCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: cheapest ? AppColors.green : AppColors.border, width: cheapest ? 1.5 : 1),
         boxShadow: AppColors.softShadow,
@@ -429,14 +430,14 @@ class _PriceCard extends StatelessWidget {
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(i.brand, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: AppColors.deep)),
+            Text(i.brand, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: AppColors.deep)),
             if (i.formulation.isNotEmpty)
               Text(i.formulation,
                   maxLines: 2, overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12.5, color: AppColors.text)),
+                  style: TextStyle(fontSize: 12.5, color: AppColors.text)),
             Text('${i.company}${i.pack.isEmpty ? '' : ' · Pack: ${i.pack}'}',
                 maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
             const SizedBox(height: 6),
             Wrap(spacing: 6, runSpacing: 4, children: [
               if (cheapest) _tag('Cheapest', AppColors.green, AppColors.mint),
@@ -453,7 +454,7 @@ class _PriceCard extends StatelessWidget {
                   fontSize: i.mrp == null ? 12 : 16,
                   color: i.mrp == null ? AppColors.textMuted : AppColors.deep)),
           if (i.perUnit != null)
-            Text('${_rs(i.perUnit)} each', style: const TextStyle(fontSize: 11.5, color: AppColors.textMuted)),
+            Text('${_rs(i.perUnit)} each', style: TextStyle(fontSize: 11.5, color: AppColors.textMuted)),
         ]),
       ]),
     );

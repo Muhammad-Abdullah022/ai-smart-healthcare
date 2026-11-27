@@ -21,7 +21,9 @@ import '../../widgets/file_opener.dart';
 import '../../widgets/state_views.dart';
 import '../prescriptions/prescription_result_screen.dart';
 import 'issues_screen.dart';
+import 'patient_history_sheet.dart';
 import 'prescribe_sheet.dart';
+import '../../core/i18n/lang.dart';
 
 /// Live chat between a patient and a doctor, with the consultation steps
 /// (accept → pay with screenshot → doctor confirms → prescription or "visit the clinic").
@@ -139,11 +141,11 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           ListTile(
               leading: const Icon(Icons.photo_library_outlined),
-              title: const Text('Choose screenshot from gallery'),
+              title: Text(tr('Choose screenshot from gallery')),
               onTap: () => Navigator.pop(ctx, ImageSource.gallery)),
           ListTile(
               leading: const Icon(Icons.photo_camera_outlined),
-              title: const Text('Take a photo'),
+              title: Text(tr('Take a photo')),
               onTap: () => Navigator.pop(ctx, ImageSource.camera)),
         ]),
       ),
@@ -166,7 +168,7 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Send payment screenshot'),
+        title: Text(tr('Send payment screenshot')),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           ClipRRect(
               borderRadius: BorderRadius.circular(12),
@@ -174,13 +176,13 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
           const SizedBox(height: 12),
           TextField(
             controller: tidCtrl,
-            decoration: const InputDecoration(
-                labelText: 'Transaction ID (optional)', hintText: 'e.g. 012345678901', border: OutlineInputBorder()),
+            decoration: InputDecoration(
+                labelText: tr('Transaction ID (optional)'), hintText: 'e.g. 012345678901', border: OutlineInputBorder()),
           ),
         ]),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Send')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancel'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Send'))),
         ],
       ),
     );
@@ -218,19 +220,19 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
       builder: (ctx) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           ListTile(
-            leading: const Icon(Icons.photo_camera_outlined, color: AppColors.green),
-            title: const Text('Camera'),
+            leading: Icon(Icons.photo_camera_outlined, color: AppColors.green),
+            title: Text(tr('Camera')),
             onTap: () => Navigator.pop(ctx, 'camera'),
           ),
           ListTile(
-            leading: const Icon(Icons.photo_library_outlined, color: AppColors.green),
-            title: const Text('Photo from gallery'),
+            leading: Icon(Icons.photo_library_outlined, color: AppColors.green),
+            title: Text(tr('Photo from gallery')),
             onTap: () => Navigator.pop(ctx, 'gallery'),
           ),
           ListTile(
-            leading: const Icon(Icons.picture_as_pdf_outlined, color: AppColors.green),
-            title: const Text('PDF, Word or other file'),
-            subtitle: const Text('Old reports, prescriptions, X-ray reports…'),
+            leading: Icon(Icons.picture_as_pdf_outlined, color: AppColors.green),
+            title: Text(tr('PDF, Word or other file')),
+            subtitle: Text(tr('Old reports, prescriptions, X-ray reports…')),
             onTap: () => Navigator.pop(ctx, 'file'),
           ),
           const SizedBox(height: 8),
@@ -292,16 +294,16 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
             const SizedBox(height: 10),
             TextField(
               controller: caption,
-              decoration: const InputDecoration(labelText: 'Message (optional)', border: OutlineInputBorder()),
+              decoration: InputDecoration(labelText: tr('Message (optional)'), border: OutlineInputBorder()),
             ),
           ]),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancel'))),
           FilledButton.icon(
             onPressed: () => Navigator.pop(ctx, true),
             icon: const Icon(Icons.send_rounded, size: 18),
-            label: const Text('Send'),
+            label: Text(tr('Send')),
           ),
         ],
       ),
@@ -370,7 +372,7 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
                 ),
                 child: Row(children: [
                   Icon(_fileIcon('${m.meta['mime_type']}'),
-                      size: 34, color: kind == 'pdf' ? const Color(0xFFE5484D) : const Color(0xFF2563EB)),
+                      size: 34, color: kind == 'pdf' ? const Color(0xFFE5484D) : AppColors.records),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -411,17 +413,17 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Decline request'),
+        title: Text(tr('Decline request')),
         content: TextField(
             controller: ctrl,
             maxLines: 2,
-            decoration: const InputDecoration(labelText: 'Reason (shown to patient)', border: OutlineInputBorder())),
+            decoration: InputDecoration(labelText: tr('Reason (shown to patient)'), border: OutlineInputBorder())),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Back')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Back'))),
           FilledButton(
               style: FilledButton.styleFrom(backgroundColor: AppColors.critical),
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Decline')),
+              child: Text(tr('Decline'))),
         ],
       ),
     );
@@ -431,15 +433,15 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
   }
 
   Future<void> _rejectPayment() async {
-    final ctrl = TextEditingController(text: 'Payment not received in my account. Please check and upload again.');
+    final ctrl = TextEditingController(text: tr('Payment not received in my account. Please check and upload again.'));
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Payment not received'),
+        title: Text(tr('Payment not received')),
         content: TextField(controller: ctrl, maxLines: 3, decoration: const InputDecoration(border: OutlineInputBorder())),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Back')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Send')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Back'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('Send'))),
         ],
       ),
     );
@@ -468,7 +470,7 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
     final c = _c;
     if (c == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Consultation')),
+        appBar: AppBar(title: Text(tr('Consultation'))),
         body: _error != null ? ErrorView(message: '$_error', onRetry: _load) : const LoadingView(),
       );
     }
@@ -476,7 +478,7 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
     final otherOnline = c.isDoctor ? (c.patient?['online_now'] == true) : (c.doctor['online_now'] == true);
     final closed = !c.summary.open;
     return Scaffold(
-      backgroundColor: const Color(0xFFEEF5F0),
+      backgroundColor: AppColors.primaryTint,
       appBar: AppBar(
         titleSpacing: 0,
         title: Row(children: [
@@ -499,7 +501,7 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
                         shape: BoxShape.circle, color: otherOnline ? AppColors.green : Colors.grey.shade400)),
                 const SizedBox(width: 5),
                 Text(otherOnline ? 'Online' : (c.isDoctor ? 'Patient' : c.summary.specialty),
-                    style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                    style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
               ]),
             ]),
           ),
@@ -519,23 +521,34 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
                 await showReportIssueSheet(context,
                     consultationId: widget.id, category: c.status.contains('pay') ? 'payment' : 'consultation');
               }
+              if (v == 'share') {
+                await _run(() => _repo.shareHistory(widget.id, !c.shareHistory),
+                    done: c.shareHistory ? 'Stopped sharing your history.' : 'Your health history is shared with the doctor.');
+              }
+              if (v == 'history' && mounted) showPatientHistory(context, _repo, widget.id);
               if (v == 'close' &&
                   await showConfirmDialog(context,
-                      title: 'Close consultation?', message: 'The chat will become read-only.', confirmLabel: 'Close')) {
+                      title: tr('Close consultation?'), message: tr('The chat will become read-only.'), confirmLabel: tr('Close'))) {
                 await _run(() => _repo.complete(widget.id));
               }
             },
             itemBuilder: (_) => [
-              const PopupMenuItem(value: 'issue', child: Text('Report a problem to admin')),
+              if (c.isDoctor)
+                PopupMenuItem(value: 'history', child: Text(tr('Patient history'))),
+              if (!c.isDoctor)
+                PopupMenuItem(
+                    value: 'share',
+                    child: Text(c.shareHistory ? 'Stop sharing my health history' : 'Share my health history')),
+              PopupMenuItem(value: 'issue', child: Text(tr('Report a problem to admin'))),
               if (c.summary.open && c.isDoctor && const {'paid', 'advised', 'visit_clinic'}.contains(c.status))
-                const PopupMenuItem(value: 'close', child: Text('Close consultation')),
+                PopupMenuItem(value: 'close', child: Text(tr('Close consultation'))),
             ],
           ),
         ],
       ),
       body: Column(children: [
         _Steps(status: c.status),
-        if (c.isDoctor && c.patient != null) _patientCard(c.patient!),
+        if (c.isDoctor && c.patient != null) _patientCard(c.patient!, c.shareHistory),
         Expanded(
           child: RefreshIndicator(
             onRefresh: _load,
@@ -553,18 +566,18 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
     );
   }
 
-  Widget _patientCard(Map<String, dynamic> p) {
+  Widget _patientCard(Map<String, dynamic> p, bool shared) {
     final allergies = (p['allergies'] as List? ?? const []).join(', ');
     final conditions = (p['conditions'] as List? ?? const []).join(', ');
     return Material(
-      color: Colors.white,
+      color: AppColors.card,
       child: InkWell(
         onTap: () => setState(() => _showPatient = !_showPatient),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              const Icon(Icons.badge_outlined, size: 17, color: AppColors.records),
+              Icon(Icons.badge_outlined, size: 17, color: AppColors.records),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
@@ -574,7 +587,13 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
                       if ('${p['blood_group'] ?? ''}'.isNotEmpty && p['blood_group'] != 'Unknown') '${p['blood_group']}',
                       if ('${p['city'] ?? ''}'.isNotEmpty) '${p['city']}',
                     ].join(' · ').ifEmpty('Patient details'),
-                    style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.deep, fontSize: 13)),
+                    style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.deep, fontSize: 13)),
+              ),
+              TextButton.icon(
+                style: TextButton.styleFrom(visualDensity: VisualDensity.compact, padding: const EdgeInsets.symmetric(horizontal: 8)),
+                onPressed: () => showPatientHistory(context, _repo, widget.id),
+                icon: Icon(shared ? Icons.history_edu_rounded : Icons.lock_outline, size: 17),
+                label: Text(shared ? 'History' : 'History (not shared)', style: const TextStyle(fontSize: 12.5)),
               ),
               Icon(_showPatient ? Icons.expand_less : Icons.expand_more, size: 20, color: AppColors.textMuted),
             ]),
@@ -586,7 +605,7 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
                       color: allergies.isEmpty ? AppColors.textMuted : AppColors.critical,
                       fontWeight: allergies.isEmpty ? FontWeight.normal : FontWeight.w600)),
               Text('Conditions: ${conditions.ifEmpty('none recorded')}',
-                  style: const TextStyle(fontSize: 12.5, color: AppColors.text)),
+                  style: TextStyle(fontSize: 12.5, color: AppColors.text)),
             ],
           ]),
         ),
@@ -655,7 +674,7 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
           margin: const EdgeInsets.symmetric(vertical: 5),
           constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * .86),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.card,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: AppColors.border),
             boxShadow: const [BoxShadow(color: Color(0x0F000000), blurRadius: 6, offset: Offset(0, 2))],
@@ -687,13 +706,13 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
         constraints: const BoxConstraints(maxWidth: 420),
         decoration: BoxDecoration(color: const Color(0xFFE4ECE9), borderRadius: BorderRadius.circular(12)),
         child: Column(children: [
-          Text(m.text, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12.5, color: AppColors.deep)),
+          Text(m.text, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: AppColors.deep)),
           if (pay != null && pay['account'] != null && !c.isDoctor) ...[
             const SizedBox(height: 6),
             _copyRow('${pay['method']} · ${pay['title']}', '${pay['account']}'),
           ],
           const SizedBox(height: 2),
-          Text(_time(m.createdAt), style: const TextStyle(fontSize: 10, color: AppColors.textMuted)),
+          Text(_time(m.createdAt), style: TextStyle(fontSize: 10, color: AppColors.textMuted)),
         ]),
       ),
     );
@@ -706,14 +725,14 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
         },
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10)),
+          decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(10)),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(label, style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
-              Text(value, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.deep, letterSpacing: .5)),
+              Text(label, style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
+              Text(value, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.deep, letterSpacing: .5)),
             ]),
             const SizedBox(width: 10),
-            const Icon(Icons.copy_rounded, size: 17, color: AppColors.green),
+            Icon(Icons.copy_rounded, size: 17, color: AppColors.green),
           ]),
         ),
       );
@@ -725,7 +744,7 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
           child: Icon(icon, size: 17, color: color),
         ),
         const SizedBox(width: 8),
-        Expanded(child: Text(title, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.deep, fontSize: 14.5))),
+        Expanded(child: Text(title, style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.deep, fontSize: 14.5))),
       ]);
 
   Widget _summaryCard(ConsultMessage m) {
@@ -739,15 +758,15 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
       if (causes.isNotEmpty) _kv('Possible causes', causes),
       if ('${m.meta['specialist'] ?? ''}'.isNotEmpty) _kv('AI suggested', '${m.meta['specialist']}'),
       if (otc.isNotEmpty) _kv('OTC suggested', otc),
-      const Text('AI suggestions, not a diagnosis.', style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
+      Text(tr('AI suggestions, not a diagnosis.'), style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
     ]);
   }
 
   Widget _kv(String k, String v) => Padding(
         padding: const EdgeInsets.only(bottom: 5),
         child: RichText(
-          text: TextSpan(style: const TextStyle(fontSize: 13, color: AppColors.text, height: 1.35), children: [
-            TextSpan(text: '$k: ', style: const TextStyle(color: AppColors.textMuted)),
+          text: TextSpan(style: TextStyle(fontSize: 13, color: AppColors.text, height: 1.35), children: [
+            TextSpan(text: '$k: ', style: TextStyle(color: AppColors.textMuted)),
             TextSpan(text: v, style: const TextStyle(fontWeight: FontWeight.w600)),
           ]),
         ),
@@ -777,12 +796,12 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
           ),
         ]),
       ] else if (ai.isNotEmpty)
-        const Text('AI: this does not look like a payment receipt.',
+        Text(tr('AI: this does not look like a payment receipt.'),
             style: TextStyle(fontSize: 12, color: Color(0xFFB45309))),
       if (c.isDoctor)
-        const Padding(
+        Padding(
           padding: EdgeInsets.only(top: 4),
-          child: Text('Check your own JazzCash / Easypaisa / bank app before confirming.',
+          child: Text(tr('Check your own JazzCash / Easypaisa / bank app before confirming.'),
               style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
         ),
     ]);
@@ -804,13 +823,13 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(color: AppColors.mint, borderRadius: BorderRadius.circular(10)),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('Rx ', style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.green)),
+            Text('Rx ', style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.green)),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('${x['name']} ${x['strength'] ?? ''}'.trim(),
-                    style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.deep)),
+                    style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.deep)),
                 Text('${x['how_to_take']}${x['duration_days'] != null ? ' · ${x['duration_days']} days' : ''}',
-                    style: const TextStyle(fontSize: 12.5, color: AppColors.text)),
+                    style: TextStyle(fontSize: 12.5, color: AppColors.text)),
               ]),
             ),
           ]),
@@ -824,7 +843,7 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
           child: FilledButton.icon(
             onPressed: () => _openPrescription('${m.meta['prescription_id']}'),
             icon: const Icon(Icons.receipt_long_outlined, size: 18),
-            label: const Text('View prescription'),
+            label: Text(tr('View prescription')),
           ),
         ),
     ]);
@@ -838,7 +857,7 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
       _cardTitle(emergency ? Icons.emergency_outlined : Icons.local_hospital_outlined,
           emergency ? 'Go to hospital now' : 'Please visit the clinic', color),
       const SizedBox(height: 8),
-      Text(m.text, style: const TextStyle(fontSize: 13.5, color: AppColors.text, height: 1.4)),
+      Text(m.text, style: TextStyle(fontSize: 13.5, color: AppColors.text, height: 1.4)),
       const SizedBox(height: 8),
       if ('${m.meta['date'] ?? ''}'.isNotEmpty) _kv('When', '${m.meta['date']}'),
       if ('${m.meta['clinic'] ?? ''}'.isNotEmpty) _kv('Clinic', '${m.meta['clinic']}'),
@@ -851,13 +870,13 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
             style: FilledButton.styleFrom(backgroundColor: AppColors.critical),
             onPressed: () => launchUrl(Uri.parse('tel:1122')),
             icon: const Icon(Icons.call, size: 17),
-            label: const Text('Call 1122'),
+            label: Text(tr('Call 1122')),
           ),
         if (phone.isNotEmpty)
           OutlinedButton.icon(
             onPressed: () => launchUrl(Uri.parse('tel:${phone.replaceAll(RegExp(r'[^0-9+]'), '')}')),
             icon: const Icon(Icons.call_outlined, size: 17),
-            label: const Text('Call clinic'),
+            label: Text(tr('Call clinic')),
           ),
         if ('${m.meta['address'] ?? ''}'.isNotEmpty)
           OutlinedButton.icon(
@@ -866,7 +885,7 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
                     '${Uri.encodeComponent('${m.meta['clinic']} ${m.meta['address']} ${m.meta['city']}')}'),
                 mode: LaunchMode.externalApplication),
             icon: const Icon(Icons.map_outlined, size: 17),
-            label: const Text('Map'),
+            label: Text(tr('Map')),
           ),
       ]),
     ]);
@@ -918,7 +937,7 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-      decoration: const BoxDecoration(color: Colors.white, border: Border(top: BorderSide(color: AppColors.border))),
+      decoration: BoxDecoration(color: AppColors.card, border: Border(top: BorderSide(color: AppColors.border))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         if (hint != null)
           Row(children: [
@@ -927,9 +946,9 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
                   padding: EdgeInsets.only(right: 8),
                   child: SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2)))
             else
-              const Padding(
+              Padding(
                   padding: EdgeInsets.only(right: 6), child: Icon(Icons.info_outline, size: 16, color: AppColors.textMuted)),
-            Expanded(child: Text(hint, style: const TextStyle(fontSize: 12.5, color: AppColors.textMuted))),
+            Expanded(child: Text(hint, style: TextStyle(fontSize: 12.5, color: AppColors.textMuted))),
           ]),
         if (buttons.isNotEmpty) ...[
           if (hint != null) const SizedBox(height: 8),
@@ -944,7 +963,7 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
         margin: const EdgeInsets.fromLTRB(10, 0, 10, 6),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(colors: [AppColors.deep, Color(0xFF1B4332)]),
+          gradient: LinearGradient(colors: [AppColors.header, Color(0xFF1B4332)]),
           borderRadius: BorderRadius.circular(18),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -971,11 +990,11 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
               icon: _busy
                   ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                   : const Icon(Icons.upload_rounded),
-              label: const Text('Upload payment screenshot'),
+              label: Text(tr('Upload payment screenshot')),
             ),
           ),
           const SizedBox(height: 6),
-          const Text('Pay in your JazzCash / Easypaisa / bank app, then upload the screenshot. The app never takes money.',
+          Text(tr('Pay in your JazzCash / Easypaisa / bank app, then upload the screenshot. The app never takes money.'),
               style: TextStyle(color: Colors.white70, fontSize: 11)),
         ]),
       );
@@ -995,15 +1014,15 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
   Widget _composer() => SafeArea(
         top: false,
         child: Container(
-          color: Colors.white,
+          color: AppColors.card,
           padding: const EdgeInsets.fromLTRB(4, 6, 8, 8),
           child: Row(children: [
             IconButton(
-              tooltip: 'Send photo or file',
+              tooltip: tr('Send photo or file'),
               onPressed: _sendingFile ? null : _attach,
               icon: _sendingFile
                   ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(Icons.attach_file_rounded, color: AppColors.textMuted),
+                  : Icon(Icons.attach_file_rounded, color: AppColors.textMuted),
             ),
             Expanded(
               child: TextField(
@@ -1013,9 +1032,9 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
                 textInputAction: TextInputAction.send,
                 onSubmitted: (_) => _send(),
                 decoration: InputDecoration(
-                  hintText: 'Type a message',
+                  hintText: tr('Type a message'),
                   filled: true,
-                  fillColor: const Color(0xFFEEF5F0),
+                  fillColor: AppColors.primaryTint,
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
                 ),
@@ -1037,10 +1056,10 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
         top: false,
         child: Container(
           width: double.infinity,
-          color: Colors.white,
+          color: AppColors.card,
           padding: const EdgeInsets.all(14),
           child: Text('This consultation is ${c.summary.statusText.toLowerCase()}.',
-              textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textMuted)),
+              textAlign: TextAlign.center, style: TextStyle(color: AppColors.textMuted)),
         ),
       );
 
@@ -1078,18 +1097,18 @@ class _Steps extends StatelessWidget {
         color: AppColors.criticalTint,
         padding: const EdgeInsets.all(8),
         child: Text(status == 'declined' ? 'The doctor declined this request.' : 'This request was cancelled.',
-            textAlign: TextAlign.center, style: const TextStyle(color: AppColors.critical, fontSize: 12.5)),
+            textAlign: TextAlign.center, style: TextStyle(color: AppColors.critical, fontSize: 12.5)),
       );
     }
     return Container(
-      color: Colors.white,
+      color: AppColors.card,
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
       child: Row(children: [
         for (var i = 0; i < labels.length; i++) ...[
           Column(children: [
             CircleAvatar(
               radius: 11,
-              backgroundColor: i <= step ? AppColors.green : const Color(0xFFE2E8EC),
+              backgroundColor: i <= step ? AppColors.green : AppColors.border,
               child: i < step
                   ? const Icon(Icons.check, size: 13, color: Colors.white)
                   : Text('${i + 1}',
@@ -1107,7 +1126,7 @@ class _Steps extends StatelessWidget {
               child: Container(
                 height: 2,
                 margin: const EdgeInsets.only(bottom: 14, left: 4, right: 4),
-                color: i < step ? AppColors.green : const Color(0xFFE2E8EC),
+                color: i < step ? AppColors.green : AppColors.border,
               ),
             ),
         ],
@@ -1144,7 +1163,7 @@ class _PaymentImageState extends State<_PaymentImage> {
       return Container(
           height: 140,
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: const Color(0xFFEEF5F0), borderRadius: BorderRadius.circular(10)),
+          decoration: BoxDecoration(color: AppColors.primaryTint, borderRadius: BorderRadius.circular(10)),
           child: const CircularProgressIndicator(strokeWidth: 2));
     }
     return GestureDetector(

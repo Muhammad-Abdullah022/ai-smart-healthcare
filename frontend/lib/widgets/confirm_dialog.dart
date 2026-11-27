@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_colors.dart';
+import '../core/i18n/lang.dart';
 
 /// Asks "Are you sure?" and returns true only if the user confirms.
 Future<bool> showConfirmDialog(
@@ -18,7 +19,7 @@ Future<bool> showConfirmDialog(
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Cancel', style: TextStyle(color: AppColors.textMuted)),
+          child: Text(tr('Cancel'), style: TextStyle(color: AppColors.textMuted)),
         ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(true),

@@ -11,6 +11,7 @@ import '../../services/medicine_repository.dart';
 import '../../services/prescription_repository.dart';
 import '../../services/voice_service.dart';
 import '../../widgets/confirm_dialog.dart';
+import '../../core/i18n/lang.dart';
 
 /// What the AI read from a prescription: each medicine explained, unclear parts marked,
 /// then "Check & confirm" and "Add to medicine reminders".
@@ -109,7 +110,7 @@ class _PrescriptionResultScreenState extends State<PrescriptionResultScreen> {
     final failed = rx.status == 'error' || rx.status == 'unreadable';
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Prescription'),
+        title: Text(tr('Prescription')),
         actions: [
           if (!failed)
             IconButton(
@@ -118,7 +119,7 @@ class _PrescriptionResultScreenState extends State<PrescriptionResultScreen> {
               onPressed: _listen,
             ),
           PopupMenuButton<String>(
-            tooltip: 'Explain in another language',
+            tooltip: tr('Explain in another language'),
             icon: const Icon(Icons.translate),
             onSelected: _readAgain,
             itemBuilder: (_) => [
@@ -137,13 +138,13 @@ class _PrescriptionResultScreenState extends State<PrescriptionResultScreen> {
               _summaryCard(),
               const SizedBox(height: 14),
               Text('Medicines (${rx.shown.length})',
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.deep)),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.deep)),
               const SizedBox(height: 8),
               for (var i = 0; i < rx.shown.length; i++) MedicineReadCard(medicine: rx.shown[i], index: i + 1),
               if (rx.notes.isNotEmpty) _listCard('Doctor\'s other notes', Icons.sticky_note_2_outlined, rx.notes),
               if (rx.warnings.isNotEmpty)
                 _listCard('Please note', Icons.health_and_safety_outlined, rx.warnings, warn: true),
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(top: 6),
                 child: Text(
                     'Read by AI from handwriting. It can make mistakes — always confirm with your pharmacist or '
@@ -179,10 +180,10 @@ class _PrescriptionResultScreenState extends State<PrescriptionResultScreen> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(color: Colors.black.withAlpha(140), borderRadius: BorderRadius.circular(12)),
-            child: const Row(mainAxisSize: MainAxisSize.min, children: [
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(Icons.zoom_in, color: Colors.white, size: 16),
               SizedBox(width: 4),
-              Text('Tap to zoom', style: TextStyle(color: Colors.white, fontSize: 12)),
+              Text(tr('Tap to zoom'), style: TextStyle(color: Colors.white, fontSize: 12)),
             ]),
           ),
         ),
@@ -214,17 +215,17 @@ class _PrescriptionResultScreenState extends State<PrescriptionResultScreen> {
         if ((_rx.error ?? _rx.summary).isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: Text(_rx.error ?? _rx.summary, style: const TextStyle(color: AppColors.textMuted)),
+            child: Text(_rx.error ?? _rx.summary, style: TextStyle(color: AppColors.textMuted)),
           ),
-        const Text('Tips: good light, the whole page in the photo, paper flat, camera held straight.',
+        Text(tr('Tips: good light, the whole page in the photo, paper flat, camera held straight.'),
             style: TextStyle(color: AppColors.textMuted)),
         const SizedBox(height: 16),
         FilledButton.icon(
-            icon: const Icon(Icons.refresh), label: const Text('Try reading again'), onPressed: () => _readAgain()),
+            icon: const Icon(Icons.refresh), label: Text(tr('Try reading again')), onPressed: () => _readAgain()),
         const SizedBox(height: 8),
         OutlinedButton.icon(
             icon: const Icon(Icons.photo_camera_outlined),
-            label: const Text('Take a new photo'),
+            label: Text(tr('Take a new photo')),
             onPressed: () => Navigator.pop(context)),
       ]);
 
@@ -234,17 +235,17 @@ class _PrescriptionResultScreenState extends State<PrescriptionResultScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-          color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: AppColors.border)),
+          color: AppColors.card, borderRadius: BorderRadius.circular(20), border: Border.all(color: AppColors.border)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         if (who.isNotEmpty || rx.date.isNotEmpty)
           Row(children: [
-            const Icon(Icons.person_outline, size: 18, color: AppColors.green),
+            Icon(Icons.person_outline, size: 18, color: AppColors.green),
             const SizedBox(width: 6),
             Expanded(
                 child: Text(who.isEmpty ? 'Doctor' : who,
-                    style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.deep))),
+                    style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.deep))),
             if (rx.date.isNotEmpty)
-              Text(rx.date, style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+              Text(rx.date, style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
           ]),
         if (who.isNotEmpty || rx.date.isNotEmpty) const SizedBox(height: 10),
         Text(rx.summary, style: const TextStyle(height: 1.5)),
@@ -261,7 +262,7 @@ class _PrescriptionResultScreenState extends State<PrescriptionResultScreen> {
           Row(children: [
             Icon(icon, size: 18, color: warn ? const Color(0xFFB45309) : AppColors.green),
             const SizedBox(width: 6),
-            Text(title, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.deep)),
+            Text(title, style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.deep)),
           ]),
           const SizedBox(height: 6),
           for (final t in items)
@@ -282,13 +283,13 @@ class _PrescriptionResultScreenState extends State<PrescriptionResultScreen> {
               ? FilledButton.icon(
                   style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),
                   icon: const Icon(Icons.alarm_add_outlined),
-                  label: const Text('Add to medicine reminders'),
+                  label: Text(tr('Add to medicine reminders')),
                   onPressed: () => showRemindersFromPrescription(context, _rx, MedicineRepository(widget.repository.api)),
                 )
               : FilledButton.icon(
                   style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),
                   icon: const Icon(Icons.fact_check_outlined),
-                  label: const Text('Check & confirm'),
+                  label: Text(tr('Check & confirm')),
                   onPressed: _confirm,
                 ),
         ),
@@ -308,7 +309,7 @@ class MedicineReadCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: unsure ? const Color(0xFFF2C46D) : AppColors.border, width: unsure ? 1.5 : 1),
         boxShadow: AppColors.softShadow,
@@ -333,7 +334,7 @@ class MedicineReadCard extends StatelessWidget {
                         fontWeight: FontWeight.w700,
                         color: m.name.isEmpty ? AppColors.critical : AppColors.deep)),
                 if (m.genericName.isNotEmpty)
-                  Text(m.genericName, style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
+                  Text(m.genericName, style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
                 const SizedBox(height: 6),
                 Wrap(spacing: 6, runSpacing: 4, children: [
                   if (m.strength.isNotEmpty) _chip(m.strength),
@@ -342,7 +343,7 @@ class MedicineReadCard extends StatelessWidget {
                 ]),
               ]),
             ),
-            Text('#$index', style: const TextStyle(color: AppColors.textMuted, fontWeight: FontWeight.w600)),
+            Text('#$index', style: TextStyle(color: AppColors.textMuted, fontWeight: FontWeight.w600)),
           ]),
         ),
         if (m.howToTake.isNotEmpty) _line(Icons.schedule, 'How to take', m.howToTake + (m.timing.isEmpty ? '' : ' · ${m.timing}')),
@@ -382,7 +383,7 @@ class MedicineReadCard extends StatelessWidget {
   static Widget _chip(String t) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(color: AppColors.primaryTint, borderRadius: BorderRadius.circular(8)),
-        child: Text(t, style: const TextStyle(fontSize: 12, color: AppColors.deep, fontWeight: FontWeight.w500)),
+        child: Text(t, style: TextStyle(fontSize: 12, color: AppColors.deep, fontWeight: FontWeight.w500)),
       );
 
   static Widget _line(IconData icon, String label, String value) => Padding(
@@ -392,7 +393,7 @@ class MedicineReadCard extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text.rich(TextSpan(children: [
-              TextSpan(text: '$label: ', style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
+              TextSpan(text: '$label: ', style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
               TextSpan(text: value, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
             ])),
           ),
@@ -437,9 +438,9 @@ class _ConfirmPrescriptionScreenState extends State<ConfirmPrescriptionScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Check & confirm')),
+      appBar: AppBar(title: Text(tr('Check & confirm'))),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
-        const Text('Look at the paper and correct anything that is wrong. Do not change what the doctor wrote.',
+        Text(tr('Look at the paper and correct anything that is wrong. Do not change what the doctor wrote.'),
             style: TextStyle(color: AppColors.textMuted, height: 1.4)),
         const SizedBox(height: 12),
         for (var i = 0; i < _meds.length; i++) _editor(i),
@@ -449,7 +450,7 @@ class _ConfirmPrescriptionScreenState extends State<ConfirmPrescriptionScreen> {
           onChanged: (v) => setState(() => _checked = v ?? false),
           controlAffinity: ListTileControlAffinity.leading,
           contentPadding: EdgeInsets.zero,
-          title: const Text('I checked these medicines against my prescription'),
+          title: Text(tr('I checked these medicines against my prescription')),
         ),
         const SizedBox(height: 8),
         FilledButton.icon(
@@ -457,7 +458,7 @@ class _ConfirmPrescriptionScreenState extends State<ConfirmPrescriptionScreen> {
           icon: _saving
               ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
               : const Icon(Icons.check),
-          label: const Text('Confirm'),
+          label: Text(tr('Confirm')),
           onPressed: _checked && !_saving ? _save : null,
         ),
       ]),
@@ -482,13 +483,13 @@ class _ConfirmPrescriptionScreenState extends State<ConfirmPrescriptionScreen> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.fromLTRB(14, 10, 8, 4),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: m.unsure ? const Color(0xFFF2C46D) : AppColors.border),
       ),
       child: Column(children: [
         Row(children: [
-          Text('Medicine ${i + 1}', style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.deep)),
+          Text('Medicine ${i + 1}', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.deep)),
           if (m.unsure)
             const Padding(
               padding: EdgeInsets.only(left: 8),
@@ -496,8 +497,8 @@ class _ConfirmPrescriptionScreenState extends State<ConfirmPrescriptionScreen> {
             ),
           const Spacer(),
           IconButton(
-            tooltip: 'Remove this line',
-            icon: const Icon(Icons.delete_outline, color: AppColors.critical),
+            tooltip: tr('Remove this line'),
+            icon: Icon(Icons.delete_outline, color: AppColors.critical),
             onPressed: () => setState(() => _meds.removeAt(i)),
           ),
         ]),
@@ -546,9 +547,9 @@ Future<void> showRemindersFromPrescription(BuildContext context, Prescription rx
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.85),
           child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 0, 20, 20), children: [
-            const Text('Add reminders', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+            Text(tr('Add reminders'), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
             const SizedBox(height: 4),
-            const Text('Times are suggested from the prescription. Tap a time to change it.',
+            Text(tr('Times are suggested from the prescription. Tap a time to change it.'),
                 style: TextStyle(color: AppColors.textMuted)),
             const SizedBox(height: 12),
             for (var i = 0; i < meds.length; i++)
@@ -592,7 +593,7 @@ Future<void> showRemindersFromPrescription(BuildContext context, Prescription rx
                         ),
                       ActionChip(
                         avatar: const Icon(Icons.add, size: 16),
-                        label: const Text('Time'),
+                        label: Text(tr('Time')),
                         onPressed: times[i].length >= 6 ? null : () => setSheet(() => times[i].add('12:00')),
                       ),
                     ]),
@@ -605,7 +606,7 @@ Future<void> showRemindersFromPrescription(BuildContext context, Prescription rx
               icon: saving
                   ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                   : const Icon(Icons.alarm_add_outlined),
-              label: const Text('Save reminders'),
+              label: Text(tr('Save reminders')),
               onPressed: saving || !selected.contains(true)
                   ? null
                   : () async {
@@ -635,7 +636,7 @@ Future<void> showRemindersFromPrescription(BuildContext context, Prescription rx
                         } on ApiException catch (e) {
                           if (e.code == 'allergy_warning' && ctx.mounted) {
                             final ok = await showConfirmDialog(ctx,
-                                title: 'Allergy warning', message: e.message, confirmLabel: 'Add anyway');
+                                title: tr('Allergy warning'), message: e.message, confirmLabel: tr('Add anyway'));
                             if (ok) {
                               try {
                                 await repo.add(body, confirmAllergy: true);

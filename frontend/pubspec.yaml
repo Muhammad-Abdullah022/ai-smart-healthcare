@@ -9,6 +9,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
   # Screen navigation
   go_router: ^14.6.2
   # Simple state management
@@ -20,6 +22,9 @@ dependencies:
   web_socket_channel: ^3.0.1
   # Phone pop-up notifications for chat messages and alerts
   flutter_local_notifications: ^18.0.1
+  local_auth: ^2.3.0
+  # Medicine alarms at the right local time (used with flutter_local_notifications)
+  timezone: '>=0.9.4 <0.11.0'
   # Open Marham / oladoc doctor search pages
   url_launcher: ^6.3.1
   # Secure place to keep login tokens (Android Keystore / iOS Keychain)

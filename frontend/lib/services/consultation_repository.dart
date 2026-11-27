@@ -63,7 +63,8 @@ class ConsultDetail {
         messages = [for (final m in j['messages'] as List) ConsultMessage.fromJson(m as Map<String, dynamic>)],
         doctor = (j['doctor'] as Map).cast<String, dynamic>(),
         patient = (j['patient'] as Map?)?.cast<String, dynamic>(),
-        payment = (j['payment'] as Map?)?.cast<String, dynamic>();
+        payment = (j['payment'] as Map?)?.cast<String, dynamic>(),
+        shareHistory = j['share_history'] as bool? ?? false;
 
   final ConsultSummary summary;
   final String role; // patient / doctor
@@ -71,6 +72,7 @@ class ConsultDetail {
   final Map<String, dynamic> doctor;
   final Map<String, dynamic>? patient;
   final Map<String, dynamic>? payment;
+  final bool shareHistory;
 
   bool get isDoctor => role == 'doctor';
   String get status => summary.status;
@@ -94,13 +96,22 @@ class ConsultationRepository {
   final ApiClient api;
 
   Future<ConsultSummary> request({required String doctorId, required String reason, required bool shareAssessment,
-          String source = 'doctor_list'}) async =>
+          bool shareHistory = false, String source = 'doctor_list'}) async =>
       ConsultSummary.fromJson(await api.post('/consultations', body: {
         'doctor_id': doctorId,
         'reason': reason,
         'share_assessment': shareAssessment,
+        'share_history': shareHistory,
         'source': source,
       }) as Map<String, dynamic>);
+
+  /// Patient: let this doctor see (or stop seeing) the health history.
+  Future<void> shareHistory(String id, bool share) =>
+      api.post('/consultations/$id/share-history', body: {'share': share});
+
+  /// Doctor: the patient's shared health history.
+  Future<Map<String, dynamic>> history(String id) async =>
+      (await api.get('/consultations/$id/history') as Map).cast<String, dynamic>();
 
   Future<List<ConsultSummary>> mine() async =>
       [for (final c in await api.get('/consultations') as List) ConsultSummary.fromJson(c as Map<String, dynamic>)];

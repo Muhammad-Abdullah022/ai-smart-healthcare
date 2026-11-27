@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../services/report_repository.dart';
+import '../../core/i18n/lang.dart';
 
 /// A picked report file, ready to upload.
 class PickedReport {
@@ -21,18 +22,18 @@ Future<PickedReport?> pickReport(BuildContext context) async {
     builder: (ctx) => SafeArea(
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         ListTile(
-          leading: const Icon(Icons.photo_camera_outlined, color: AppColors.accent),
-          title: const Text('Take a photo of the report'),
+          leading: Icon(Icons.photo_camera_outlined, color: AppColors.accent),
+          title: Text(tr('Take a photo of the report')),
           onTap: () => Navigator.pop(ctx, 'camera'),
         ),
         ListTile(
-          leading: const Icon(Icons.photo_library_outlined, color: AppColors.accent),
-          title: const Text('Choose a photo'),
+          leading: Icon(Icons.photo_library_outlined, color: AppColors.accent),
+          title: Text(tr('Choose a photo')),
           onTap: () => Navigator.pop(ctx, 'gallery'),
         ),
         ListTile(
-          leading: const Icon(Icons.picture_as_pdf_outlined, color: AppColors.accent),
-          title: const Text('Choose a PDF or file'),
+          leading: Icon(Icons.picture_as_pdf_outlined, color: AppColors.accent),
+          title: Text(tr('Choose a PDF or file')),
           onTap: () => Navigator.pop(ctx, 'file'),
         ),
         const SizedBox(height: 8),
@@ -89,7 +90,7 @@ class ReportAnalysisCard extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Text(report.error ?? 'The report was saved but could not be read yet.',
-              style: const TextStyle(color: AppColors.critical)),
+              style: TextStyle(color: AppColors.critical)),
         ),
       );
     }
@@ -98,7 +99,7 @@ class ReportAnalysisCard extends StatelessWidget {
     final (uColor, uTint, uLabel) = switch (a.urgency) {
       'urgent' => (AppColors.critical, AppColors.criticalTint, 'See a doctor today'),
       'soon' => (AppColors.warning, AppColors.warningTint, 'See a doctor in the next few days'),
-      _ => (AppColors.success, const Color(0xFFE3F4EA), 'Discuss at your next visit'),
+      _ => (AppColors.success, AppColors.mint, 'Discuss at your next visit'),
     };
     return _Shell(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -116,7 +117,7 @@ class ReportAnalysisCard extends StatelessWidget {
               ]),
             ),
             if (a.reportDate != null)
-              Text(a.reportDate!, style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
+              Text(a.reportDate!, style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
           ]),
         ),
         Padding(
@@ -132,7 +133,7 @@ class ReportAnalysisCard extends StatelessWidget {
                     : abnormal.isNotEmpty
                         ? 'Outside the normal range (${abnormal.length})'
                         : 'Values',
-                style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
+                style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
           ),
           for (final v in shown) ValueRow(value: v),
         ],
@@ -140,11 +141,11 @@ class ReportAnalysisCard extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
             child: Row(children: [
-              const Icon(Icons.medical_services_outlined, size: 18, color: AppColors.accent),
+              Icon(Icons.medical_services_outlined, size: 18, color: AppColors.accent),
               const SizedBox(width: 8),
               Expanded(
                 child: Text.rich(TextSpan(children: [
-                  const TextSpan(text: 'Doctor to see: ', style: TextStyle(color: AppColors.textMuted)),
+                  TextSpan(text: 'Doctor to see: ', style: TextStyle(color: AppColors.textMuted)),
                   TextSpan(text: a.doctorType, style: const TextStyle(fontWeight: FontWeight.w600)),
                 ])),
               ),
@@ -154,13 +155,13 @@ class ReportAnalysisCard extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('•  ', style: TextStyle(color: AppColors.accent, fontWeight: FontWeight.w800)),
+              Text('•  ', style: TextStyle(color: AppColors.accent, fontWeight: FontWeight.w800)),
               Expanded(child: Text(s, style: const TextStyle(fontSize: 14))),
             ]),
           ),
-        const Padding(
+        Padding(
           padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
-          child: Text('Values read by AI; low / normal / high checked by the app against the reference range. Please confirm with your doctor.',
+          child: Text(tr('Values read by AI; low / normal / high checked by the app against the reference range. Please confirm with your doctor.'),
               style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
         ),
         if (onCompare != null)
@@ -170,7 +171,7 @@ class ReportAnalysisCard extends StatelessWidget {
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
                 icon: const Icon(Icons.compare_arrows, size: 18),
-                label: const Text('Compare with an older report'),
+                label: Text(tr('Compare with an older report')),
                 onPressed: onCompare,
               ),
             ),
@@ -219,12 +220,12 @@ class ValueRow extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: 3),
             child: Text('Normal: $range${source.isEmpty ? '' : '  ·  $source'}',
-                style: const TextStyle(fontSize: 11.5, color: AppColors.textMuted)),
+                style: TextStyle(fontSize: 11.5, color: AppColors.textMuted)),
           ),
         if (value.about.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 3),
-            child: Text(value.about, style: const TextStyle(fontSize: 12, color: AppColors.text, height: 1.3)),
+            child: Text(value.about, style: TextStyle(fontSize: 12, color: AppColors.text, height: 1.3)),
           ),
       ]),
     );
@@ -239,9 +240,9 @@ class _Shell extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         margin: const EdgeInsets.symmetric(vertical: 8),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.card,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: const Color(0xFFE2E8EC)),
+          border: Border.all(color: AppColors.border),
           boxShadow: const [BoxShadow(color: Color(0x0F1B4332), blurRadius: 16, offset: Offset(0, 6))],
         ),
         clipBehavior: Clip.antiAlias,

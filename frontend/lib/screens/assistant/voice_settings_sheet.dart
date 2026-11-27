@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../models/chat_language.dart';
 import '../../services/voice_service.dart';
+import '../../core/i18n/lang.dart';
 
 /// Bottom sheet: read aloud on/off, female/male voice, choose any installed voice, pitch and speed.
 Future<void> showVoiceSettings(BuildContext context,
@@ -55,11 +56,11 @@ Future<void> showVoiceSettings(BuildContext context,
             shrinkWrap: true,
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             children: [
-              const Text('Voice', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+              Text(tr('Voice'), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
               const SizedBox(height: 4),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Read replies aloud'),
+                title: Text(tr('Read replies aloud')),
                 value: on,
                 onChanged: (v) {
                   setSheet(() => on = v);
@@ -70,7 +71,7 @@ Future<void> showVoiceSettings(BuildContext context,
                 Expanded(
                   child: OutlinedButton.icon(
                     icon: const Icon(Icons.face_3_outlined),
-                    label: const Text('Female voice'),
+                    label: Text(tr('Female voice')),
                     onPressed: () => pickGender(setSheet, true),
                   ),
                 ),
@@ -78,13 +79,13 @@ Future<void> showVoiceSettings(BuildContext context,
                 Expanded(
                   child: OutlinedButton.icon(
                     icon: const Icon(Icons.face_outlined),
-                    label: const Text('Male voice'),
+                    label: Text(tr('Male voice')),
                     onPressed: () => pickGender(setSheet, false),
                   ),
                 ),
               ]),
               const SizedBox(height: 12),
-              Text('Pitch', style: Theme.of(ctx).textTheme.labelLarge),
+              Text(tr('Pitch'), style: Theme.of(ctx).textTheme.labelLarge),
               Slider(
                 value: voice.pitch,
                 min: 0.6,
@@ -97,7 +98,7 @@ Future<void> showVoiceSettings(BuildContext context,
                   await voice.speakNow(sample, language.code);
                 },
               ),
-              Text('Speed', style: Theme.of(ctx).textTheme.labelLarge),
+              Text(tr('Speed'), style: Theme.of(ctx).textTheme.labelLarge),
               Slider(
                 value: voice.rate,
                 min: 0.3,
@@ -112,12 +113,12 @@ Future<void> showVoiceSettings(BuildContext context,
               ),
               const Divider(),
               Text('${language.label} voices on this device',
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
+                  style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: Icon(chosen == null ? Icons.radio_button_checked : Icons.radio_button_off,
                     color: AppColors.accent),
-                title: const Text('Default voice'),
+                title: Text(tr('Default voice')),
                 onTap: () => pick(setSheet, null),
               ),
               for (final v in voices)
@@ -135,7 +136,7 @@ Future<void> showVoiceSettings(BuildContext context,
                   onTap: () => pick(setSheet, v),
                 ),
               if (voices.isEmpty)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.symmetric(vertical: 8),
                   child: Text('No extra voices found. On a phone you can add voices in '
                       'Settings → Text-to-speech (e.g. Urdu in Google Speech Services).',

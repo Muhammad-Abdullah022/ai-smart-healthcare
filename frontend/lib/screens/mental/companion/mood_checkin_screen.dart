@@ -12,6 +12,7 @@ import '../../../services/companion_repository.dart';
 import '../../../services/mental_repository.dart';
 import 'companion_chat_screen.dart';
 import 'companion_insights_screen.dart';
+import '../../../core/i18n/lang.dart';
 
 /// MindEase flow, step 1 and 2: mood check-in, then an affirmation with small tips,
 /// then "Talk about it" opens the companion chat (step 3).
@@ -75,18 +76,18 @@ class _MoodCheckInScreenState extends State<MoodCheckInScreen> {
         title: const Text('MindEase'),
         actions: [
           IconButton(
-            tooltip: 'My wellbeing insights',
+            tooltip: tr('My wellbeing insights'),
             icon: const Icon(Icons.insights_outlined),
             onPressed: () => Navigator.of(context).push(MaterialPageRoute(
                 builder: (_) => CompanionInsightsScreen(repository: CompanionRepository(api)))),
           ),
           IconButton(
-            tooltip: 'Get help now',
-            icon: const Icon(Icons.support_agent, color: AppColors.critical),
+            tooltip: tr('Get help now'),
+            icon: Icon(Icons.support_agent, color: AppColors.critical),
             onPressed: () => context.push('/feature/25'),
           ),
           IconButton(
-            tooltip: 'Chat without check-in',
+            tooltip: tr('Chat without check-in'),
             icon: const Icon(Icons.chat_bubble_outline),
             onPressed: () => _openChat(),
           ),
@@ -123,9 +124,9 @@ class _MoodCheckInScreenState extends State<MoodCheckInScreen> {
         const SizedBox(height: 16),
         Text(title,
             textDirection: _lang == 'ur' ? TextDirection.rtl : null,
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: AppColors.primary)),
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: AppColors.primary)),
         const SizedBox(height: 4),
-        const Text('Choose the mood closest to this moment. It is saved to your mood tracker.',
+        Text(tr('Choose the mood closest to this moment. It is saved to your mood tracker.'),
             style: TextStyle(color: AppColors.textMuted)),
         const SizedBox(height: 16),
         GridView.count(
@@ -169,7 +170,7 @@ class _MoodCheckInScreenState extends State<MoodCheckInScreen> {
           alignment: Alignment.centerLeft,
           child: TextButton.icon(
             icon: const Icon(Icons.arrow_back, size: 18),
-            label: const Text('Change mood'),
+            label: Text(tr('Change mood')),
             onPressed: () => setState(() => _mood = null),
           ),
         ),
@@ -191,7 +192,7 @@ class _MoodCheckInScreenState extends State<MoodCheckInScreen> {
         const SizedBox(height: 18),
         Text(switch (_lang) { 'ur' => 'ابھی کے لیے چھوٹے قدم', 'roman_ur' => 'Abhi ke liye chhote qadam', _ => 'Small steps for right now' },
             textDirection: rtl ? TextDirection.rtl : null,
-            style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.textMuted)),
+            style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.textMuted)),
         const SizedBox(height: 8),
         for (final tip in m.tips[_lang] ?? m.tips['en']!)
           Padding(
@@ -213,7 +214,7 @@ class _MoodCheckInScreenState extends State<MoodCheckInScreen> {
         OutlinedButton.icon(
           style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46)),
           icon: const Icon(Icons.air),
-          label: const Text('Guided breathing'),
+          label: Text(tr('Guided breathing')),
           onPressed: () => context.push('/feature/22'),
         ),
       ],

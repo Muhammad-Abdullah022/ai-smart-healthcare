@@ -10,8 +10,9 @@ import '../../services/lab_repository.dart';
 import '../../widgets/state_views.dart';
 import 'doctor_detail_screen.dart';
 import '../labs/lab_options_screen.dart' show CityPickerScreen;
+import '../../core/i18n/lang.dart';
 
-const _lime = AppColors.softGreen;
+Color get _lime => AppColors.softGreen;
 
 String _slug(String text) => text.trim().toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-').replaceAll(RegExp(r'^-|-$'), '');
 
@@ -56,18 +57,18 @@ class ExternalDoctorsCard extends StatelessWidget {
       decoration: BoxDecoration(color: AppColors.mint, borderRadius: BorderRadius.circular(24),
           border: Border.all(color: _lime)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('See all $what', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.deep)),
+        Text('See all $what', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.deep)),
         const SizedBox(height: 4),
         Text(
             nearby
                 ? 'Nearest listings for $city are in $district district: current doctors, fees and online booking.'
                 : 'Current doctors, fees and online booking on these Pakistani doctor websites.',
-            style: const TextStyle(color: AppColors.textMuted, height: 1.35)),
+            style: TextStyle(color: AppColors.textMuted, height: 1.35)),
         const SizedBox(height: 12),
         Wrap(spacing: 10, runSpacing: 8, children: [
           for (final l in externalDoctorSearch(linkCity, specialty))
             FilledButton.icon(
-              style: FilledButton.styleFrom(backgroundColor: AppColors.deep, shape: const StadiumBorder()),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.header, shape: const StadiumBorder()),
               icon: const Icon(Icons.open_in_new, size: 18),
               label: Text('Open ${l.site}'),
               onPressed: () => openExternal(context, l.url),
@@ -172,12 +173,12 @@ class _DoctorListScreenState extends State<DoctorListScreen> {
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Filter doctors', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+              Text(tr('Filter doctors'), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
               const SizedBox(height: 4),
-              Text('Specialty${_city == null ? '' : ' in $_city'}', style: const TextStyle(color: AppColors.textMuted)),
+              Text('Specialty${_city == null ? '' : ' in $_city'}', style: TextStyle(color: AppColors.textMuted)),
               const SizedBox(height: 14),
               Wrap(spacing: 8, runSpacing: 8, children: [
-                _FilterChip(label: 'All specialists', selected: _specialty == null, onTap: () => Navigator.pop(ctx, '')),
+                _FilterChip(label: tr('All specialists'), selected: _specialty == null, onTap: () => Navigator.pop(ctx, '')),
                 for (final sp in specs.where((x) => x.doctors > 0))
                   _FilterChip(
                       label: '${sp.name} (${sp.doctors})',
@@ -228,9 +229,9 @@ class _DoctorListScreenState extends State<DoctorListScreen> {
               Container(
                 width: 52,
                 height: 52,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: LinearGradient(colors: [AppColors.green, AppColors.deep]),
+                  gradient: LinearGradient(colors: [AppColors.green, AppColors.header]),
                 ),
                 alignment: Alignment.center,
                 child: Text(initials, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 18)),
@@ -238,11 +239,11 @@ class _DoctorListScreenState extends State<DoctorListScreen> {
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Hello, ${greeting()}!', style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
+                  Text('Hello, ${greeting()}!', style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
                   Text(first,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.deep)),
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.deep)),
                 ]),
               ),
               InkWell(
@@ -252,9 +253,9 @@ class _DoctorListScreenState extends State<DoctorListScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(color: AppColors.mint, borderRadius: BorderRadius.circular(20)),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    const Icon(Icons.location_on, size: 16, color: AppColors.green),
+                    Icon(Icons.location_on, size: 16, color: AppColors.green),
                     const SizedBox(width: 4),
-                    Text(_city ?? 'City', style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.deep, fontSize: 13)),
+                    Text(_city ?? 'City', style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.deep, fontSize: 13)),
                   ]),
                 ),
               ),
@@ -272,14 +273,14 @@ class _DoctorListScreenState extends State<DoctorListScreen> {
               ),
               child: Row(children: [
                 const SizedBox(width: 18),
-                const Icon(Icons.search, color: AppColors.deep),
+                Icon(Icons.search, color: AppColors.deep),
                 const SizedBox(width: 10),
                 Expanded(
                   child: TextField(
                     controller: _search,
                     textInputAction: TextInputAction.search,
-                    decoration: const InputDecoration(
-                      hintText: 'Search doctor, clinic or area',
+                    decoration: InputDecoration(
+                      hintText: tr('Search doctor, clinic or area'),
                       filled: false,
                       border: InputBorder.none,
                       enabledBorder: InputBorder.none,
@@ -290,8 +291,8 @@ class _DoctorListScreenState extends State<DoctorListScreen> {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Filter',
-                  icon: const Icon(Icons.tune_rounded, color: AppColors.deep),
+                  tooltip: tr('Filter'),
+                  icon: Icon(Icons.tune_rounded, color: AppColors.deep),
                   onPressed: _filters,
                 ),
                 const SizedBox(width: 6),
@@ -303,7 +304,7 @@ class _DoctorListScreenState extends State<DoctorListScreen> {
             child: Row(children: [
               Expanded(
                 child: Text(_specialty == null ? 'All Doctors List' : '${_specialty}s',
-                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.deep)),
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.deep)),
               ),
               if (_specialty != null)
                 TextButton.icon(
@@ -312,7 +313,7 @@ class _DoctorListScreenState extends State<DoctorListScreen> {
                     _reload();
                   },
                   icon: const Icon(Icons.close, size: 16),
-                  label: const Text('Clear'),
+                  label: Text(tr('Clear')),
                 ),
             ]),
           ),
@@ -327,9 +328,9 @@ class _DoctorListScreenState extends State<DoctorListScreen> {
     if (_city == null) {
       return EmptyView(
         icon: Icons.location_city_outlined,
-        title: 'Choose your city',
-        message: 'See doctors and specialists in your city with their check-up fee.',
-        actionLabel: 'Choose city',
+        title: tr('Choose your city'),
+        message: tr('See doctors and specialists in your city with their check-up fee.'),
+        actionLabel: tr('Choose city'),
         onAction: _pickCity,
       );
     }
@@ -348,11 +349,11 @@ class _DoctorListScreenState extends State<DoctorListScreen> {
             Padding(
               padding: const EdgeInsets.only(left: 4, bottom: 10),
               child: Text('${list.length} doctor${list.length == 1 ? '' : 's'} in $_city',
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
+                  style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
             ),
             for (final d in list) DoctorCard(doctor: d, onTap: () => _open(d)),
             if (list.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.fromLTRB(4, 8, 4, 14),
                 child: Text('No doctors in the app\'s list here yet — see all doctors below.',
                     style: TextStyle(color: AppColors.textMuted)),
@@ -378,7 +379,7 @@ class _FilterChip extends StatelessWidget {
         selected: selected,
         onSelected: (_) => onTap(),
         selectedColor: AppColors.softGreen,
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.card,
         labelStyle: TextStyle(fontWeight: selected ? FontWeight.w700 : FontWeight.w500, color: AppColors.deep),
         shape: const StadiumBorder(),
       );
@@ -413,37 +414,37 @@ class DoctorCard extends StatelessWidget {
                       child: Text(d.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.deep)),
+                          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.deep)),
                     ),
                     if (d.online)
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(color: AppColors.green, borderRadius: BorderRadius.circular(20)),
-                        child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
                           Icon(Icons.circle, size: 7, color: Colors.white),
                           SizedBox(width: 4),
-                          Text('Online', style: TextStyle(fontSize: 11, color: Colors.white, fontWeight: FontWeight.w700)),
+                          Text(tr('Online'), style: TextStyle(fontSize: 11, color: Colors.white, fontWeight: FontWeight.w700)),
                         ]),
                       )
                     else
-                      const Text('See details',
+                      Text(tr('See details'),
                           style: TextStyle(fontSize: 11.5, color: AppColors.green, fontWeight: FontWeight.w600)),
                   ]),
                   const SizedBox(height: 2),
                   Text(d.specialty,
-                      style: const TextStyle(color: AppColors.textMuted, fontWeight: FontWeight.w500, fontSize: 13.5)),
+                      style: TextStyle(color: AppColors.textMuted, fontWeight: FontWeight.w500, fontSize: 13.5)),
                   const SizedBox(height: 8),
                   Row(children: [
-                    const Icon(Icons.work_outline_rounded, size: 16, color: AppColors.green),
+                    Icon(Icons.work_outline_rounded, size: 16, color: AppColors.green),
                     const SizedBox(width: 6),
                     Text(
                         d.experienceYears != null
                             ? '${d.experienceYears} years'
                             : (d.government ? 'Govt. consultant' : 'Consultant'),
-                        style: const TextStyle(fontSize: 12.5, color: AppColors.text)),
+                        style: TextStyle(fontSize: 12.5, color: AppColors.text)),
                     const Spacer(),
                     Text(d.fee != null ? 'Rs ${d.fee!.toStringAsFixed(0)}' : (d.government ? 'Govt OPD' : ''),
-                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.deep)),
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.deep)),
                   ]),
                 ]),
               ),
@@ -470,7 +471,7 @@ class DoctorAvatar extends StatelessWidget {
         height: size,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: Colors.white,
+          color: AppColors.card,
           border: Border.all(color: Colors.white, width: size * 0.05),
           boxShadow: const [BoxShadow(color: Color(0x141B4332), blurRadius: 12, offset: Offset(0, 4))],
         ),
@@ -482,7 +483,7 @@ class DoctorAvatar extends StatelessWidget {
               end: Alignment.bottomRight,
               colors: female
                   ? const [Color(0xFFB7E4C7), Color(0xFF6CC5A2)]
-                  : const [Color(0xFFD3EDE3), Color(0xFF40916C)],
+                  : [Color(0xFFD3EDE3), AppColors.green],
             ),
           ),
           alignment: Alignment.center,
@@ -497,7 +498,7 @@ class DoctorAvatar extends StatelessWidget {
           width: size * 0.36,
           height: size * 0.36,
           decoration: BoxDecoration(
-              color: AppColors.deep, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2)),
+              color: AppColors.header, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2)),
           child: Icon(Icons.medical_services_rounded, size: size * 0.18, color: Colors.white),
         ),
       ),
@@ -528,7 +529,7 @@ Future<bool> showDoctorBookingSheet(BuildContext context,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text('Book ${doctor.name}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
             Text([doctor.specialty, if (doctor.clinic.isNotEmpty) doctor.clinic, doctor.city].join(' · '),
-                style: const TextStyle(color: AppColors.textMuted)),
+                style: TextStyle(color: AppColors.textMuted)),
             const SizedBox(height: 16),
             OutlinedButton.icon(
               icon: const Icon(Icons.event_outlined),
@@ -544,10 +545,10 @@ Future<bool> showDoctorBookingSheet(BuildContext context,
             ),
             const SizedBox(height: 10),
             SegmentedButton<String>(
-              segments: const [
-                ButtonSegment(value: 'morning', label: Text('Morning')),
-                ButtonSegment(value: 'evening', label: Text('Evening')),
-                ButtonSegment(value: 'any', label: Text('Any time')),
+              segments: [
+                ButtonSegment(value: 'morning', label: Text(tr('Morning'))),
+                ButtonSegment(value: 'evening', label: Text(tr('Evening'))),
+                ButtonSegment(value: 'any', label: Text(tr('Any time'))),
               ],
               selected: {time},
               onSelectionChanged: (v) => setSheet(() => time = v.first),
@@ -557,13 +558,13 @@ Future<bool> showDoctorBookingSheet(BuildContext context,
               controller: reasonCtrl,
               minLines: 2,
               maxLines: 4,
-              decoration: const InputDecoration(labelText: 'Reason for visit'),
+              decoration: InputDecoration(labelText: tr('Reason for visit')),
             ),
             const SizedBox(height: 10),
             TextField(
               controller: phoneCtrl,
               keyboardType: TextInputType.phone,
-              decoration: const InputDecoration(labelText: 'Your phone (optional, shared with the clinic)'),
+              decoration: InputDecoration(labelText: tr('Your phone (optional, shared with the clinic)')),
             ),
             const SizedBox(height: 10),
             Text(
@@ -571,11 +572,11 @@ Future<bool> showDoctorBookingSheet(BuildContext context,
                   ? 'Your name, email${phoneCtrl.text.isEmpty ? '' : ', phone'} and reason will be emailed to the '
                       'clinic. They will reply to your email to confirm the time.'
                   : 'This clinic has no email on file: your request is saved and you can call them to confirm.',
-              style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+              style: TextStyle(fontSize: 12, color: AppColors.textMuted),
             ),
             const SizedBox(height: 14),
             FilledButton.icon(
-              style: FilledButton.styleFrom(backgroundColor: AppColors.deep, minimumSize: const Size.fromHeight(50), shape: const StadiumBorder()),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.header, minimumSize: const Size.fromHeight(50), shape: const StadiumBorder()),
               icon: sending
                   ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                   : const Icon(Icons.send_outlined),
@@ -584,7 +585,7 @@ Future<bool> showDoctorBookingSheet(BuildContext context,
                   ? null
                   : () async {
                       if (reasonCtrl.text.trim().length < 3) {
-                        ScaffoldMessenger.of(ctx).showSnackBar(const SnackBar(content: Text('Please add a short reason.')));
+                        ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text(tr('Please add a short reason.'))));
                         return;
                       }
                       setSheet(() => sending = true);
@@ -619,7 +620,7 @@ Future<bool> showDoctorBookingSheet(BuildContext context,
           color: result.emailed ? AppColors.success : AppColors.accent, size: 40),
       title: Text(result.emailed ? 'Request sent' : 'Request saved'),
       content: Text(result.message),
-      actions: [FilledButton(onPressed: () => Navigator.pop(d), child: const Text('OK'))],
+      actions: [FilledButton(onPressed: () => Navigator.pop(d), child: Text(tr('OK')))],
     ),
   );
   return true;

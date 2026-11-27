@@ -5,6 +5,7 @@ import '../../core/theme/app_colors.dart';
 import '../../services/doctor_repository.dart';
 import '../consult/doctor_panel_screens.dart';
 import 'doctors_screens.dart';
+import '../../core/i18n/lang.dart';
 
 /// Doctor profile: large avatar on soft circles, name, fee, experience, details and "Get Appointment".
 class DoctorDetailScreen extends StatelessWidget {
@@ -42,11 +43,11 @@ class DoctorDetailScreen extends StatelessWidget {
                     left: 12,
                     top: 8,
                     child: Material(
-                      color: Colors.white,
+                      color: AppColors.card,
                       shape: const CircleBorder(),
                       elevation: 1,
                       child: IconButton(
-                        icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: AppColors.deep),
+                        icon: Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: AppColors.deep),
                         onPressed: () => Navigator.pop(context),
                       ),
                     ),
@@ -57,7 +58,7 @@ class DoctorDetailScreen extends StatelessWidget {
                 margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                 padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.card,
                   borderRadius: BorderRadius.circular(28),
                   boxShadow: AppColors.softShadow,
                 ),
@@ -66,16 +67,16 @@ class DoctorDetailScreen extends StatelessWidget {
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text(d.name,
-                            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.deep)),
+                            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.deep)),
                         const SizedBox(height: 2),
                         Text(d.specialty,
-                            style: const TextStyle(color: AppColors.textMuted, fontWeight: FontWeight.w500)),
+                            style: TextStyle(color: AppColors.textMuted, fontWeight: FontWeight.w500)),
                       ]),
                     ),
                     Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                      Text(fee, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.deep)),
+                      Text(fee, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.deep)),
                       Text(d.fee != null ? 'Fees' : 'Hospital OPD',
-                          style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
+                          style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
                     ]),
                   ]),
                   const SizedBox(height: 10),
@@ -101,21 +102,21 @@ class DoctorDetailScreen extends StatelessWidget {
                           d.phone),
                     ),
                   const SizedBox(height: 6),
-                  const Text('About', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.deep)),
+                  Text(tr('About'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.deep)),
                   const SizedBox(height: 6),
                   Text(
                     d.about.isNotEmpty
                         ? d.about
                         : '${d.name} is a ${d.specialty.toLowerCase()} at ${d.clinic.isEmpty ? 'a hospital in ${d.city}' : d.clinic}. '
                             'Listed in the Punjab Health Department consultants list. OPD timings and fees are set by the hospital.',
-                    style: const TextStyle(color: AppColors.text, height: 1.5, fontSize: 13.5),
+                    style: TextStyle(color: AppColors.text, height: 1.5, fontSize: 13.5),
                   ),
                   if (d.sourceUrl.isNotEmpty) ...[
                     const SizedBox(height: 10),
                     Text(
                         'Source: ${Uri.tryParse(d.sourceUrl)?.host ?? d.sourceUrl}'
                         '${d.checked.isNotEmpty ? ' · checked ${d.checked}' : ''}',
-                        style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
+                        style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
                   ],
                 ]),
               ),
@@ -127,7 +128,7 @@ class DoctorDetailScreen extends StatelessWidget {
             child: DecoratedBox(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(30),
-                gradient: const LinearGradient(colors: [AppColors.green, AppColors.deep]),
+                gradient: LinearGradient(colors: [AppColors.green, AppColors.header]),
                 boxShadow: [BoxShadow(color: AppColors.green.withAlpha(80), blurRadius: 18, offset: const Offset(0, 8))],
               ),
               child: SizedBox(
@@ -163,7 +164,7 @@ class DoctorDetailScreen extends StatelessWidget {
               child: TextButton(
                 onPressed: () => showDoctorBookingSheet(context,
                     repository: repository, doctor: d, reason: reason, fromChat: fromChat),
-                child: const Text('Or request a clinic appointment'),
+                child: Text(tr('Or request a clinic appointment')),
               ),
             ),
         ]),
@@ -196,8 +197,8 @@ class DoctorDetailScreen extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(label, style: const TextStyle(fontSize: 11.5, color: AppColors.textMuted)),
-              Text(value, style: const TextStyle(fontSize: 14, color: AppColors.text, fontWeight: FontWeight.w500)),
+              Text(label, style: TextStyle(fontSize: 11.5, color: AppColors.textMuted)),
+              Text(value, style: TextStyle(fontSize: 14, color: AppColors.text, fontWeight: FontWeight.w500)),
             ]),
           ),
         ]),

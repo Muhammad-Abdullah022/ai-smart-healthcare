@@ -10,6 +10,7 @@ import '../../services/lab_repository.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/state_views.dart';
 import '../labs/lab_options_screen.dart' show CityPickerScreen;
+import '../../core/i18n/lang.dart';
 
 /// Feature 28: pharmacies in the user's city — real ones found online, the government hospital pharmacy
 /// (free medicines for registered patients) and demo entries (labelled). Stock is not live: call to check.
@@ -76,12 +77,12 @@ class _PharmacyFinderScreenState extends State<PharmacyFinderScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Pharmacies')),
+      appBar: AppBar(title: Text(tr('Pharmacies'))),
       body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
           child: Material(
-            color: AppColors.deep,
+            color: AppColors.header,
             borderRadius: BorderRadius.circular(18),
             child: InkWell(
               borderRadius: BorderRadius.circular(18),
@@ -98,15 +99,15 @@ class _PharmacyFinderScreenState extends State<PharmacyFinderScreen> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('Your city', style: TextStyle(color: Colors.white.withAlpha(190), fontSize: 12)),
+                      Text(tr('Your city'), style: TextStyle(color: Colors.white.withAlpha(190), fontSize: 12)),
                       Text(_city ?? 'Choose city',
                           style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800)),
                     ]),
                   ),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
-                    child: const Text('Change',
+                    decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(20)),
+                    child: Text(tr('Change'),
                         style: TextStyle(color: AppColors.deep, fontWeight: FontWeight.w700, fontSize: 13)),
                   ),
                 ]),
@@ -121,7 +122,7 @@ class _PharmacyFinderScreenState extends State<PharmacyFinderScreen> {
             textInputAction: TextInputAction.search,
             onSubmitted: (_) => _reload(),
             decoration: InputDecoration(
-              hintText: 'Search pharmacy name',
+              hintText: tr('Search pharmacy name'),
               prefixIcon: const Icon(Icons.search),
               suffixIcon: IconButton(icon: const Icon(Icons.arrow_forward_rounded), onPressed: _reload),
             ),
@@ -143,8 +144,8 @@ class _PharmacyFinderScreenState extends State<PharmacyFinderScreen> {
                   label: Text(label),
                   selected: _filter == k,
                   showCheckmark: false,
-                  selectedColor: AppColors.primary,
-                  backgroundColor: Colors.white,
+                  selectedColor: AppColors.header,
+                  backgroundColor: AppColors.card,
                   side: BorderSide(color: _filter == k ? AppColors.primary : AppColors.border),
                   labelStyle: TextStyle(
                       color: _filter == k ? Colors.white : AppColors.deep, fontWeight: FontWeight.w600),
@@ -163,9 +164,9 @@ class _PharmacyFinderScreenState extends State<PharmacyFinderScreen> {
     if (_city == null) {
       return EmptyView(
           icon: Icons.location_city_outlined,
-          title: 'Choose your city',
-          message: 'See pharmacies in your city.',
-          actionLabel: 'Choose city',
+          title: tr('Choose your city'),
+          message: tr('See pharmacies in your city.'),
+          actionLabel: tr('Choose city'),
           onAction: _pickCity);
     }
     return FutureBuilder<List<Pharmacy>>(
@@ -185,20 +186,20 @@ class _PharmacyFinderScreenState extends State<PharmacyFinderScreen> {
         if (list.isEmpty) {
           return EmptyView(
               icon: Icons.local_pharmacy_outlined,
-              title: 'No pharmacy found',
+              title: tr('No pharmacy found'),
               message: _filter == 'all' ? 'Try another search or city.' : 'None with this filter in $_city.');
         }
         return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
           Padding(
             padding: const EdgeInsets.only(bottom: 8, left: 2),
             child: Text('${list.length} pharmac${list.length == 1 ? 'y' : 'ies'} in $_city',
-                style: const TextStyle(color: AppColors.textMuted, fontWeight: FontWeight.w600)),
+                style: TextStyle(color: AppColors.textMuted, fontWeight: FontWeight.w600)),
           ),
           for (final p in list) _PharmacyCard(pharmacy: p),
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 6),
             child: Text(
-                'Stock is not shown live — call the pharmacy to check your medicine.',
+                tr('Stock is not shown live — call the pharmacy to check your medicine.'),
                 style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
           ),
         ]);
@@ -219,7 +220,7 @@ class _PharmacyCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.fromLTRB(14, 14, 10, 10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.border),
         boxShadow: AppColors.softShadow,
@@ -237,9 +238,9 @@ class _PharmacyCard extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(p.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15.5, color: AppColors.deep)),
+              Text(p.name, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15.5, color: AppColors.deep)),
               const SizedBox(height: 2),
-              Text(p.address, style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
+              Text(p.address, style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
               const SizedBox(height: 6),
               Wrap(spacing: 6, runSpacing: 4, children: [
                 if (p.open24h) _tag('24 hours', AppColors.success, AppColors.mint),

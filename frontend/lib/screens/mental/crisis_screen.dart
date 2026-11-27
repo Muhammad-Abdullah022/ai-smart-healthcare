@@ -5,6 +5,7 @@ import '../../core/theme/app_colors.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/mental_repository.dart';
 import '../../widgets/section_card.dart';
+import '../../core/i18n/lang.dart';
 
 /// Feature 25: crisis support and professional referral.
 /// Always shows something, even offline (falls back to built-in emergency numbers).
@@ -25,7 +26,7 @@ class _CrisisScreenState extends State<CrisisScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Get help now')),
+      appBar: AppBar(title: Text(tr('Get help now'))),
       body: FutureBuilder<CrisisResources>(
         future: _future,
         initialData: CrisisResources.offline,
@@ -44,7 +45,7 @@ class _CrisisScreenState extends State<CrisisScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('You are not alone',
+                    Text(tr('You are not alone'),
                         style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.critical)),
                     const SizedBox(height: 8),
                     Text(r.note, style: const TextStyle(height: 1.4)),
@@ -52,17 +53,17 @@ class _CrisisScreenState extends State<CrisisScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text('Emergency (24/7)', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+              Text(tr('Emergency (24/7)'), style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
               const SizedBox(height: 8),
               for (final line in r.emergency) _LineTile(line: line, urgent: true),
               if (r.support.isNotEmpty) ...[
                 const SizedBox(height: 16),
-                const Text('Talk to a counsellor', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                Text(tr('Talk to a counsellor'), style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
                 const SizedBox(height: 8),
                 for (final line in r.support) _LineTile(line: line),
               ],
               const SizedBox(height: 16),
-              const SectionCard(
+              SectionCard(
                 child: Text(
                   'Other steps that help right now:\n'
                   '• Stay with someone, or call a friend or family member.\n'
@@ -73,7 +74,7 @@ class _CrisisScreenState extends State<CrisisScreen> {
               ),
               const SizedBox(height: 12),
               Text('Numbers last checked: ${r.checked}',
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
+                  style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
             ],
           );
         },
@@ -103,7 +104,7 @@ class _LineTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(line.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-                  Text(line.hours, style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
+                  Text(line.hours, style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
                 ],
               ),
             ),

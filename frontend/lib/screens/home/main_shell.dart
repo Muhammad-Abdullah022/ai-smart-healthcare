@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/i18n/lang.dart';
 
 /// Bottom navigation bar shared by the 4 main tabs.
 class MainShell extends StatelessWidget {
@@ -17,16 +18,16 @@ class MainShell extends StatelessWidget {
           index,
           initialLocation: index == navigationShell.currentIndex,
         ),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
+        destinations: [
+          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: tr('Home')),
           NavigationDestination(
-              icon: Icon(Icons.folder_outlined), selectedIcon: Icon(Icons.folder), label: 'Records'),
+              icon: Icon(Icons.folder_outlined), selectedIcon: Icon(Icons.folder), label: tr('Records')),
           NavigationDestination(
               icon: Icon(Icons.notifications_outlined),
               selectedIcon: Icon(Icons.notifications),
-              label: 'Alerts'),
+              label: tr('Alerts')),
           NavigationDestination(
-              icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Profile'),
+              icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: tr('Profile')),
         ],
       ),
     );

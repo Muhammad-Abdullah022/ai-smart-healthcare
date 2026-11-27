@@ -6,8 +6,11 @@ import '../../core/theme/app_colors.dart';
 import '../../models/feature_catalog.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/medicine_repository.dart';
+import '../../widgets/offline_banner.dart';
+import '../assistant/voice_command_sheet.dart';
 import '../../widgets/pulse_line.dart';
 import '../../widgets/section_card.dart';
+import '../../core/i18n/lang.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -22,15 +25,22 @@ class _HomeScreenState extends State<HomeScreen> {
 
   String get _greeting {
     final h = DateTime.now().hour;
-    if (h < 12) return 'Good morning';
-    if (h < 17) return 'Good afternoon';
-    return 'Good evening';
+    if (h < 12) return tr('Good morning');
+    if (h < 17) return tr('Good afternoon');
+    return tr('Good evening');
   }
 
   @override
   Widget build(BuildContext context) {
     final user = context.watch<AuthProvider>().user;
     return Scaffold(
+      floatingActionButton: FloatingActionButton(
+        tooltip: 'Ask by voice',
+        backgroundColor: AppColors.accent,
+        foregroundColor: Colors.white,
+        onPressed: () => showVoiceCommandSheet(context),
+        child: const Icon(Icons.mic_rounded),
+      ),
       body: ListView(
         padding: EdgeInsets.zero,
         children: [
@@ -40,9 +50,11 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                const OfflineBanner(),
+                if (user?.familyMember == true) const _FamilyBanner(),
                 const _SosStrip(),
                 const SizedBox(height: 22),
-                const Row(
+                Row(
                   children: [
                     Expanded(child: _QuickAction(Icons.sick_outlined, 'Symptoms', 1, AppColors.diagnosis, AppColors.diagnosisTint)),
                     SizedBox(width: 10),
@@ -56,17 +68,34 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 14),
                 _BannerCard(
                   icon: Icons.forum_outlined,
-                  title: 'Online consultations',
-                  subtitle: 'Chat with a doctor, pay, get your prescription',
+                  title: tr('Online consultations'),
+                  subtitle: tr('Chat with a doctor, pay, get your prescription'),
                   onTap: () => context.push('/consultations'),
                 ),
+                const SizedBox(height: 4),
+                Row(children: [
+                  Expanded(
+                      child: _MiniCard(Icons.diversity_3_rounded, 'Family', 'Ammi, Abbu, kids', '/family')),
+                  const SizedBox(width: 10),
+                  Expanded(
+                      child: _MiniCard(Icons.vaccines_outlined, 'Vaccines', 'Child EPI schedule', '/vaccines')),
+                ]),
+                const SizedBox(height: 10),
+                Row(children: [
+                  Expanded(
+                      child: _MiniCard(Icons.bloodtype_outlined, 'Blood donors', 'Find or donate', '/blood',
+                          color: const Color(0xFFC62828), tint: const Color(0xFFFDECEC))),
+                  const SizedBox(width: 10),
+                  Expanded(child: _MiniCard(Icons.insights_rounded, 'My week', 'Health summary', '/summary')),
+                ]),
+                const SizedBox(height: 10),
                 _BannerCard(
                   icon: Icons.support_agent_outlined,
-                  title: 'Help & issues',
-                  subtitle: 'Report a payment, doctor or app problem to the admin',
+                  title: tr('Help & issues'),
+                  subtitle: tr('Report a payment, doctor or app problem to the admin'),
                   onTap: () => context.push('/issues'),
                 ),
-                const SectionTitle('Your health areas'),
+                SectionTitle(tr('Your health areas')),
                 for (final m in healthModules)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),
@@ -74,8 +103,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       padding: EdgeInsets.zero,
                       child: ListRow(
                         icon: m.icon,
-                        title: m.title,
-                        subtitle: m.subtitle,
+                        title: tr(m.title),
+                        subtitle: tr(m.subtitle),
                         color: m.color,
                         tint: m.tint,
                         onTap: () => context.push('/module/${m.id}'),
@@ -83,8 +112,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                 const SizedBox(height: 16),
-                const Text(
-                  'Health information only — not a diagnosis. In an emergency call 1122.',
+                Text(
+                  tr('Health information only — not a diagnosis. In an emergency call 1122.'),
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 12, color: AppColors.textMuted),
                 ),
@@ -110,11 +139,11 @@ class _Hero extends StatelessWidget {
     final top = MediaQuery.of(context).padding.top;
     return Container(
       padding: EdgeInsets.fromLTRB(20, top + 12, 12, 20),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppColors.primary, AppColors.primaryDeep],
+          colors: [AppColors.header, AppColors.primaryDeep],
         ),
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
       ),
@@ -127,13 +156,13 @@ class _Hero extends StatelessWidget {
                 child: Text(greeting, style: const TextStyle(color: Color(0xFFB8C6CF), fontSize: 15)),
               ),
               IconButton(
-                tooltip: 'Search',
+                tooltip: tr('Search'),
                 color: Colors.white,
                 icon: const Icon(Icons.search),
                 onPressed: () => context.push('/search'),
               ),
               IconButton(
-                tooltip: 'Settings',
+                tooltip: tr('Settings'),
                 color: Colors.white,
                 icon: const Icon(Icons.settings_outlined),
                 onPressed: () => context.push('/settings'),
@@ -196,20 +225,20 @@ class _SosStrip extends StatelessWidget {
     return SectionCard(
       color: const Color(0xFFFFF6F6),
       onTap: () => context.push('/feature/12'),
-      child: const Row(
+      child: Row(
         children: [
           CircleAvatar(
             radius: 22,
             backgroundColor: AppColors.critical,
-            child: Text('SOS', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12)),
+            child: Text(tr('SOS'), style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12)),
           ),
           SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Need help now?', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
-                Text('Emergency numbers and your contacts', style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
+                Text(tr('Need help now?'), style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                Text(tr('Emergency numbers and your contacts'), style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
               ],
             ),
           ),
@@ -247,10 +276,10 @@ class _QuickAction extends StatelessWidget {
             const SizedBox(height: 8),
             SizedBox(
               height: 32, // same height for one- and two-line labels keeps icons aligned
-              child: Text(label,
+              child: Text(tr(label),
                   textAlign: TextAlign.center,
                   maxLines: 2,
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, height: 1.25, color: AppColors.text)),
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, height: 1.25, color: AppColors.text)),
             ),
           ],
         ),
@@ -301,6 +330,84 @@ class _BannerCard extends StatelessWidget {
               Icon(Icons.chevron_right, color: fg),
             ]),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+
+/// Shown while looking after a family member's profile.
+class _FamilyBanner extends StatelessWidget {
+  const _FamilyBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final name = context.watch<AuthProvider>().user?.firstName ?? '';
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Material(
+        color: AppColors.warning.withAlpha(30),
+        borderRadius: BorderRadius.circular(16),
+        child: ListTile(
+          leading: Icon(Icons.diversity_3_rounded, color: AppColors.warning),
+          title: Text("You are looking after $name's health",
+              style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.deep)),
+          subtitle: Text(tr('Medicines, reports and reminders here are theirs.')),
+          trailing: TextButton(onPressed: () => context.push('/family'), child: Text(tr('Switch'))),
+        ),
+      ),
+    );
+  }
+}
+
+class _MiniCard extends StatelessWidget {
+  _MiniCard(this.icon, this.title, this.subtitle, this.route, {Color? color, Color? tint})
+      : color = color ?? AppColors.accent,
+        tint = tint ?? AppColors.accentTint;
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final String route;
+  final Color color;
+  final Color tint;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.card,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: () => context.push(route),
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Row(children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(color: tint, borderRadius: BorderRadius.circular(12)),
+              child: Icon(icon, color: color, size: 22),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(tr(title),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.deep, fontSize: 14)),
+                Text(tr(subtitle),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 11.5, color: AppColors.textMuted)),
+              ]),
+            ),
+          ]),
         ),
       ),
     );

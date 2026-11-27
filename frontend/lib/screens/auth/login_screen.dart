@@ -10,6 +10,7 @@ import '../../widgets/app_text_field.dart';
 import '../../widgets/error_banner.dart';
 import '../../widgets/server_address_dialog.dart';
 import 'auth_header.dart';
+import '../../core/i18n/lang.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -61,9 +62,9 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const AuthHeader(title: 'Welcome back', subtitle: 'Log in to continue to your health dashboard.'),
+                  AuthHeader(title: tr('Welcome back'), subtitle: tr('Log in to continue to your health dashboard.')),
                   AppTextField(
-                    label: 'Email',
+                    label: tr('Email'),
                     controller: _email,
                     hint: 'you@example.com',
                     icon: Icons.email_outlined,
@@ -72,7 +73,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     autofillHints: const [AutofillHints.email],
                   ),
                   AppTextField(
-                    label: 'Password',
+                    label: tr('Password'),
                     controller: _password,
                     icon: Icons.lock_outline,
                     isPassword: true,
@@ -85,25 +86,25 @@ class _LoginScreenState extends State<LoginScreen> {
                     alignment: Alignment.centerRight,
                     child: TextButton(
                       onPressed: () => context.push('/forgot-password'),
-                      child: const Text('Forgot password?'),
+                      child: Text(tr('Forgot password?')),
                     ),
                   ),
                   if (_error != null) ErrorBanner(_error!),
                   const SizedBox(height: 8),
-                  AppButton(label: 'Log in', loading: _loading, onPressed: _submit),
+                  AppButton(label: tr('Log in'), loading: _loading, onPressed: _submit),
                   const SizedBox(height: 16),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       const Text("Don't have an account?"),
-                      TextButton(onPressed: () => context.go('/register'), child: const Text('Sign up')),
+                      TextButton(onPressed: () => context.go('/register'), child: Text(tr('Sign up'))),
                     ],
                   ),
                   Center(
                     child: TextButton.icon(
                       onPressed: () => showServerAddressDialog(context),
                       icon: const Icon(Icons.dns_outlined, size: 16),
-                      label: const Text('Server address'),
+                      label: Text(tr('Server address')),
                     ),
                   ),
                 ],

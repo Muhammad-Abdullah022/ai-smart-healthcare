@@ -18,6 +18,8 @@ from app.doctors import ensure_doctor_data
 from app.pharmacy import ensure_pharmacy_data
 from app.core.rate_limit import RateLimiter
 from app import realtime
+from app import jobs
+from app.routers import donors, family, vaccines, voice_command
 from app.routers import admin, assessments, assistant, auth, companion, consents, consultations, doctors, issues, voice, entries, labs, drugs, health_record, medicines, mental, notifications, prescriptions, profile, reports, sos
 
 
@@ -60,6 +62,8 @@ async def lifespan(app: FastAPI):
         # Importing lab/doctor data can take a minute on a slow connection (only when the CSV files
         # change), so it runs in the background and the server answers right away.
         app.state.import_task = asyncio.create_task(_import_data(app.state.db))
+        # Refill alerts, vaccination reminders and the Sunday health summary.
+        app.state.job_task = asyncio.create_task(jobs.job_loop(app.state.db))
     yield
     if client is not None:
         client.close()
@@ -100,11 +104,16 @@ def create_app() -> FastAPI:
     app.include_router(health_record.router)
     app.include_router(consultations.router)
     app.include_router(issues.router)
+    app.include_router(vaccines.router)
+    app.include_router(donors.router)
+    app.include_router(family.router)
+    app.include_router(jobs.router)
+    app.include_router(voice_command.router)
     app.include_router(realtime.router)
 
     @app.get("/health", tags=["system"])
     async def health():
-        return {"status": "ok", "version": "2026-11-17d"}
+        return {"status": "ok", "version": "2026-11-27a"}
 
     return app
 

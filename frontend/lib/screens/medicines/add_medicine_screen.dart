@@ -10,6 +10,7 @@ import '../../widgets/app_button.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/error_banner.dart';
+import '../../core/i18n/lang.dart';
 
 /// Add a medicine one by one, exactly as prescribed. The app never suggests doses.
 /// Typing a name suggests matching medicines from the app's list and fills in the salt and form.
@@ -31,6 +32,7 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
   final _dose = TextEditingController();
   final _days = TextEditingController();
   final _notes = TextEditingController();
+  final _stock = TextEditingController();
   late final DrugRepository _drugs = DrugRepository(widget.repository.api);
   Timer? _debounce;
   List<DrugBrand> _suggestions = [];
@@ -58,7 +60,7 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
   @override
   void dispose() {
     _debounce?.cancel();
-    for (final c in [_name, _salt, _strength, _dose, _days, _notes]) {
+    for (final c in [_name, _salt, _strength, _dose, _days, _notes, _stock]) {
       c.dispose();
     }
     super.dispose();
@@ -126,6 +128,7 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
         'times': [for (final t in _times) _fmt(t)],
         'instructions': instructions.length > 200 ? instructions.substring(0, 200) : instructions,
         'start_date': _iso(today),
+        if (int.tryParse(_stock.text.trim()) != null) 'stock': int.parse(_stock.text.trim()),
         if (days != null && days > 0) 'end_date': _iso(today.add(Duration(days: days - 1))),
       }, confirmAllergy: confirmAllergy);
       if (mounted) Navigator.of(context).pop(true);
@@ -134,7 +137,7 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
       if (e.code == 'allergy_warning') {
         setState(() => _saving = false);
         final go = await showConfirmDialog(context,
-            title: 'Possible allergy', message: e.message, confirmLabel: 'Save anyway', destructive: true);
+            title: tr('Possible allergy'), message: e.message, confirmLabel: tr('Save anyway'), destructive: true);
         if (go && mounted) await _save(confirmAllergy: true);
         return;
       }
@@ -146,24 +149,24 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
 
   Widget _label(String t) => Padding(
         padding: const EdgeInsets.only(top: 14, bottom: 6),
-        child: Text(t, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.deep)),
+        child: Text(t, style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.deep)),
       );
 
   @override
   Widget build(BuildContext context) {
     final perDay = _presets.entries.where((e) => _sameTimes(e.value)).map((e) => e.key).firstOrNull;
     return Scaffold(
-      appBar: AppBar(title: const Text('Add medicine')),
+      appBar: AppBar(title: Text(tr('Add medicine'))),
       body: Form(
         key: _formKey,
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            const Text('Enter it exactly as written on your prescription or the pack.',
+            Text(tr('Enter it exactly as written on your prescription or the pack.'),
                 style: TextStyle(color: AppColors.textMuted)),
             const SizedBox(height: 14),
             AppTextField(
-              label: 'Medicine name',
+              label: tr('Medicine name'),
               controller: _name,
               hint: 'Start typing, e.g. Panadol',
               onChanged: _onName,
@@ -173,7 +176,7 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
               Container(
                 margin: const EdgeInsets.only(bottom: 12),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.card,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: AppColors.border),
                   boxShadow: AppColors.softShadow,
@@ -182,15 +185,15 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
                   for (final b in _suggestions)
                     ListTile(
                       dense: true,
-                      leading: const Icon(Icons.medication_outlined, color: AppColors.green),
+                      leading: Icon(Icons.medication_outlined, color: AppColors.green),
                       title: Text(b.brand, style: const TextStyle(fontWeight: FontWeight.w600)),
                       subtitle: Text(b.generic),
                       onTap: () => _pick(b),
                     ),
                 ]),
               ),
-            AppTextField(label: 'Salt / active ingredient', controller: _salt, hint: 'Filled in when you pick a medicine'),
-            AppTextField(label: 'Strength (from the pack)', controller: _strength, hint: 'e.g. 500 mg'),
+            AppTextField(label: tr('Salt / active ingredient'), controller: _salt, hint: 'Filled in when you pick a medicine'),
+            AppTextField(label: tr('Strength (from the pack)'), controller: _strength, hint: 'e.g. 500 mg'),
             if (_strengthChoices.length > 1)
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
@@ -205,13 +208,13 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
               ),
             DropdownButtonFormField<String>(
               value: _form,
-              decoration: const InputDecoration(labelText: 'Form'),
+              decoration: InputDecoration(labelText: tr('Form')),
               items: [for (final f in _forms) DropdownMenuItem(value: f, child: Text(f[0].toUpperCase() + f.substring(1)))],
               onChanged: (v) => setState(() => _form = v!),
             ),
             const SizedBox(height: 12),
             AppTextField(
-                label: 'Amount each time (as the doctor wrote)', controller: _dose, hint: 'e.g. 1 tablet, 2 tsp'),
+                label: tr('Amount each time (as the doctor wrote)'), controller: _dose, hint: 'e.g. 1 tablet, 2 tsp'),
             _label('How many times a day?'),
             Wrap(spacing: 8, runSpacing: 8, children: [
               for (final n in _presets.keys)
@@ -236,7 +239,7 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
                   onDeleted: () => setState(() => _times = [..._times]..remove(t)),
                 ),
               if (_times.length < 6)
-                ActionChip(avatar: const Icon(Icons.add, size: 18), label: const Text('Add time'), onPressed: _addTime),
+                ActionChip(avatar: const Icon(Icons.add, size: 18), label: Text(tr('Add time')), onPressed: _addTime),
             ]),
             _label('When to take it'),
             Wrap(spacing: 8, runSpacing: 8, children: [
@@ -249,7 +252,7 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
             ]),
             const SizedBox(height: 14),
             AppTextField(
-              label: 'For how many days? (leave empty if ongoing)',
+              label: tr('For how many days? (leave empty if ongoing)'),
               controller: _days,
               hint: 'e.g. 5',
               keyboardType: TextInputType.number,
@@ -259,9 +262,20 @@ class _AddMedicineScreenState extends State<AddMedicineScreen> {
                 return (n == null || n < 1 || n > 365) ? 'Enter days between 1 and 365' : null;
               },
             ),
-            AppTextField(label: 'Notes (optional)', controller: _notes, hint: 'e.g. with plenty of water'),
+            AppTextField(
+              label: tr('Tablets at home (optional) — for a refill alert'),
+              controller: _stock,
+              hint: 'e.g. 30',
+              keyboardType: TextInputType.number,
+              validator: (v) {
+                if (v == null || v.trim().isEmpty) return null;
+                final n = int.tryParse(v.trim());
+                return (n == null || n < 0 || n > 5000) ? 'Enter a number' : null;
+              },
+            ),
+            AppTextField(label: tr('Notes (optional)'), controller: _notes, hint: 'e.g. with plenty of water'),
             if (_error != null) ErrorBanner(_error!),
-            AppButton(label: 'Save medicine', loading: _saving, onPressed: () => _save()),
+            AppButton(label: tr('Save medicine'), loading: _saving, onPressed: () => _save()),
           ],
         ),
       ),

@@ -7,6 +7,7 @@ import '../../widgets/section_card.dart';
 import '../../widgets/state_views.dart';
 import 'symptom_result_screen.dart';
 import 'triage_style.dart';
+import '../../core/i18n/lang.dart';
 
 /// The user's own past symptom checks.
 class SymptomHistoryScreen extends StatefulWidget {
@@ -38,7 +39,7 @@ class _SymptomHistoryScreenState extends State<SymptomHistoryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Past symptom checks')),
+      appBar: AppBar(title: Text(tr('Past symptom checks'))),
       body: FutureBuilder<List<AssessmentSummary>>(
         future: _future,
         builder: (context, snap) {
@@ -52,10 +53,10 @@ class _SymptomHistoryScreenState extends State<SymptomHistoryScreen> {
           }
           final items = snap.data!;
           if (items.isEmpty) {
-            return const EmptyView(
+            return EmptyView(
               icon: Icons.history,
-              title: 'No checks yet',
-              message: 'Your symptom checks will be saved here privately.',
+              title: tr('No checks yet'),
+              message: tr('Your symptom checks will be saved here privately.'),
             );
           }
           return ListView.separated(

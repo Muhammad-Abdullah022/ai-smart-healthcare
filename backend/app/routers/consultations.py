@@ -133,7 +133,12 @@ class ConsultRequest(BaseModel):
     doctor_id: str
     reason: str = Field(min_length=3, max_length=800)
     share_assessment: bool = Field(default=False, description="Patient agreed to share the latest symptom check")
+    share_history: bool = Field(default=False, description="Patient lets this doctor see their health history")
     source: Literal["chat", "doctor_list", "record"] = "doctor_list"
+
+
+class ShareHistoryIn(BaseModel):
+    share: bool
 
 
 class MessageIn(BaseModel):
@@ -272,7 +277,7 @@ async def request_consultation(body: ConsultRequest, user: dict = Depends(get_cu
          "specialty": doctor["specialty"], "fee_pkr": doctor.get("fee_pkr"),
          "patient_name": profile.get("full_name") or user["full_name"], "reason": body.reason.strip(),
          "source": body.source, "status": "requested", "created_at": now, "updated_at": now,
-         "unread_doctor": 0, "unread_patient": 0}
+         "unread_doctor": 0, "unread_patient": 0, "share_history": body.share_history}
     c["_id"] = (await db.consultations.insert_one(c)).inserted_id
 
     await _post(db, c, "patient", "text", body.reason.strip())
@@ -284,6 +289,8 @@ async def request_consultation(body: ConsultRequest, user: dict = Depends(get_cu
                 "possible_causes": [x.get("name", "") for x in (a.get("possible_causes") or [])][:4],
                 "specialist": a.get("specialist_type", ""),
                 "otc_options": [o.get("name", "") for o in (a.get("otc_options") or [])][:5]})
+    if body.share_history:
+        await _post(db, c, "system", "status", "The patient shared their health history with the doctor.")
     await _ping(db, doctor["user_id"], "New consultation request",
                 f"{c['patient_name']}: {body.reason[:80]}", c["_id"])
     await db.audit_events.insert_one({"user_id": user["_id"], "action": "consultation.request",
@@ -303,6 +310,7 @@ async def consultation_detail(cid: str, user: dict = Depends(get_current_user), 
     await db.consultations.update_one({"_id": c["_id"]}, {"$set": {f"unread_{role}": 0}})
     msgs = [_msg_out(m) async for m in db.consult_messages.find({"consultation_id": c["_id"]}).sort("created_at", 1)]
     out = await _summary(db, c, role)
+    out["share_history"] = bool(c.get("share_history"))
     out.update(role=role, messages=msgs, unread=0,
                doctor={"id": str(doctor.get("_id", "")), "name": doctor.get("name", c["doctor_name"]),
                        "specialty": doctor.get("specialty", ""), "qualification": doctor.get("qualification", ""),
@@ -595,3 +603,75 @@ async def complete(cid: str, user: dict = Depends(get_current_user), db=Depends(
     who = c["doctor_name"] if role == "doctor" else c["patient_name"]
     await _post(db, c, "system", "status", f"{who} closed the consultation.", new_status="completed")
     return {"status": c["status"]}
+
+
+
+# ---------------------------------------------------------------- patient history for the doctor
+
+HISTORY_SPECIALTIES_MENTAL = {"psychiatrist", "psychologist"}
+
+
+@router.post("/consultations/{cid}/share-history")
+async def share_history(cid: str, body: ShareHistoryIn, user: dict = Depends(get_current_user), db=Depends(get_db)):
+    """The patient turns sharing of their health history with THIS doctor on or off (any time)."""
+    c, role, doctor = await _load(db, user, cid)
+    _need(role, "patient")
+    await db.consultations.update_one({"_id": c["_id"]}, {"$set": {"share_history": body.share,
+                                                                   "updated_at": _now()}})
+    c["share_history"] = body.share
+    text = ("Shared my health history with the doctor." if body.share
+            else "Stopped sharing my health history with the doctor.")
+    await _post(db, c, "system", "status", text)
+    if body.share:
+        await _ping(db, doctor.get("user_id"), "Health history shared",
+                    f"{c['patient_name']} shared their health history with you.", c["_id"])
+    await db.audit_events.insert_one({"user_id": user["_id"], "action": "consultation.share_history",
+                                      "details": {"consultation_id": str(c["_id"]), "share": body.share},
+                                      "created_at": _now()})
+    return {"share_history": body.share}
+
+
+@router.get("/consultations/{cid}/history")
+async def patient_history(cid: str, user: dict = Depends(get_current_user), db=Depends(get_db)):
+    """The patient's health record for the doctor of this consultation — only if the patient shared it.
+    Every view is written to the audit log."""
+    from app.health.record import build_record
+
+    c, role, doctor = await _load(db, user, cid)
+    _need(role, "doctor")
+    if not c.get("share_history"):
+        raise ApiError(status.HTTP_403_FORBIDDEN, "not_shared",
+                       "The patient has not shared their health history. You can ask them in the chat.")
+    patient = await db.users.find_one({"_id": c["user_id"]})
+    if patient is None:
+        raise ApiError(status.HTTP_404_NOT_FOUND, "not_found", "Patient not found.")
+    rec = await build_record(db, patient)
+    p = rec["patient"]
+    p.pop("email", None)
+    p.pop("emergency_contacts", None)
+    out = {
+        "patient": p,
+        "vitals": rec["vitals"],
+        "current_medicines": [m for m in rec["medicines"] if m["active"]][:20],
+        "past_medicines": [m for m in rec["medicines"] if not m["active"]][:15],
+        "prescriptions": rec["prescriptions"][:10],
+        "reports": rec["reports"][:10],
+        "symptom_checks": [{k: s[k] for k in ("date", "symptoms", "urgency", "possible_causes", "specialist")}
+                           for s in rec["symptom_checks"][:8]],
+        "adherence_30d": rec["adherence_30d"],
+        "history": rec["history"],
+        "past_consultations": [],
+        # Mental-health scores only for a psychiatrist/psychologist, and only with the patient's consent.
+        "mental_health": rec["mental_health"] if doctor.get("specialty", "").lower() in HISTORY_SPECIALTIES_MENTAL else [],
+        "generated_at": rec["generated_at"],
+    }
+    async for old in db.consultations.find({"user_id": c["user_id"], "_id": {"$ne": c["_id"]},
+                                            "status": {"$in": ["completed", "advised", "visit_clinic"]}}
+                                           ).sort("created_at", -1).limit(10):
+        out["past_consultations"].append({"date": old["created_at"].isoformat() if hasattr(old["created_at"], "isoformat") else str(old["created_at"]),
+                                          "doctor": old.get("doctor_name", ""), "specialty": old.get("specialty", ""),
+                                          "reason": old.get("reason", "")[:160]})
+    await db.audit_events.insert_one({"user_id": user["_id"], "action": "consultation.view_history",
+                                      "details": {"consultation_id": str(c["_id"]), "patient_id": str(c["user_id"])},
+                                      "created_at": _now()})
+    return out

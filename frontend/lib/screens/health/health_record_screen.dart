@@ -13,6 +13,7 @@ import '../../widgets/state_views.dart';
 import '../doctors/doctors_screens.dart';
 import '../modules/feature_form_screen.dart';
 import '../pharmacy/medicine_search_screen.dart';
+import '../../core/i18n/lang.dart';
 
 /// Feature 38 (with 39 and 50): one health record built automatically from everything in the app —
 /// symptom checks, reports, prescriptions, medicines, vitals, history — plus a locked PDF and a QR code.
@@ -39,7 +40,7 @@ class _HealthRecordScreenState extends State<HealthRecordScreen> {
         builder: (ctx, setD) => AlertDialog(
           title: Text(action),
           content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('Enter your login password. The PDF is locked with it — it opens only with this password.',
+            Text(tr('Enter your login password. The PDF is locked with it — it opens only with this password.'),
                 style: TextStyle(color: AppColors.textMuted, height: 1.4)),
             const SizedBox(height: 12),
             TextField(
@@ -48,7 +49,7 @@ class _HealthRecordScreenState extends State<HealthRecordScreen> {
               autofocus: true,
               onSubmitted: (v) => Navigator.pop(ctx, v),
               decoration: InputDecoration(
-                labelText: 'Password',
+                labelText: tr('Password'),
                 suffixIcon: IconButton(
                   icon: Icon(hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined),
                   onPressed: () => setD(() => hidden = !hidden),
@@ -57,8 +58,8 @@ class _HealthRecordScreenState extends State<HealthRecordScreen> {
             ),
           ]),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-            FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text), child: const Text('Continue')),
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Cancel'))),
+            FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text), child: Text(tr('Continue'))),
           ],
         ),
       ),
@@ -96,24 +97,24 @@ class _HealthRecordScreenState extends State<HealthRecordScreen> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Text('Scan to open my health record',
+            Text(tr('Scan to open my health record'),
                 style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: AppColors.deep)),
             const SizedBox(height: 6),
             Text('The PDF opens only with my login password. This code works for ${link.hours} hours.',
-                textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textMuted)),
+                textAlign: TextAlign.center, style: TextStyle(color: AppColors.textMuted)),
             const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                  color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: AppColors.border)),
-              child: QrImageView(data: link.url, size: 230, backgroundColor: Colors.white),
+                  color: AppColors.card, borderRadius: BorderRadius.circular(20), border: Border.all(color: AppColors.border)),
+              child: QrImageView(data: link.url, size: 230, backgroundColor: AppColors.card),
             ),
             const SizedBox(height: 12),
             Row(children: [
               Expanded(
                 child: OutlinedButton.icon(
                   icon: const Icon(Icons.copy, size: 18),
-                  label: const Text('Copy link'),
+                  label: Text(tr('Copy link')),
                   onPressed: () {
                     Clipboard.setData(ClipboardData(text: link.url));
                     showMessage(ctx, 'Link copied');
@@ -123,8 +124,8 @@ class _HealthRecordScreenState extends State<HealthRecordScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: TextButton.icon(
-                  icon: const Icon(Icons.link_off, size: 18, color: AppColors.critical),
-                  label: const Text('Turn off', style: TextStyle(color: AppColors.critical)),
+                  icon: Icon(Icons.link_off, size: 18, color: AppColors.critical),
+                  label: Text(tr('Turn off'), style: TextStyle(color: AppColors.critical)),
                   onPressed: () async {
                     await _repo.stopSharing().catchError((_) {});
                     if (ctx.mounted) Navigator.pop(ctx);
@@ -150,7 +151,7 @@ class _HealthRecordScreenState extends State<HealthRecordScreen> {
       future: _future,
       builder: (context, snap) {
         if (snap.connectionState != ConnectionState.done) return const LoadingView();
-        if (snap.hasError) return ErrorView(message: 'Could not load your health record.', onRetry: _reload);
+        if (snap.hasError) return ErrorView(message: tr('Could not load your health record.'), onRetry: _reload);
         final r = snap.data!;
         return RefreshIndicator(
           onRefresh: () async => _reload(),
@@ -171,14 +172,14 @@ class _HealthRecordScreenState extends State<HealthRecordScreen> {
                 child: OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50)),
                   icon: const Icon(Icons.qr_code_2),
-                  label: const Text('QR code'),
+                  label: Text(tr('QR code')),
                   onPressed: _showQr,
                 ),
               ),
             ]),
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 8, bottom: 6),
-              child: Text('Saved automatically from your symptom checks, reports, prescriptions, medicines and readings.',
+              child: Text(tr('Saved automatically from your symptom checks, reports, prescriptions, medicines and readings.'),
                   style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
             ),
             _vitals(r['vitals'] as Map<String, dynamic>),
@@ -193,7 +194,7 @@ class _HealthRecordScreenState extends State<HealthRecordScreen> {
                 [for (final x in (r['ai_medicines'] as List? ?? const [])) _aiMedTile(x as Map<String, dynamic>)],
                 footer: (r['ai_medicines'] as List? ?? const []).isEmpty
                     ? null
-                    : const Text('Over-the-counter options only, no doses. Ask a pharmacist or doctor before taking.',
+                    : Text(tr('Over-the-counter options only, no doses. Ask a pharmacist or doctor before taking.'),
                         style: TextStyle(fontSize: 11.5, color: AppColors.textMuted))),
             _section(Icons.medical_services_outlined, 'Recommended doctors & websites', AppColors.records,
                 [for (final x in (r['recommended_doctors'] as List? ?? const [])) _doctorTile(x as Map<String, dynamic>)]),
@@ -201,7 +202,7 @@ class _HealthRecordScreenState extends State<HealthRecordScreen> {
                 [for (final x in r['prescriptions'] as List) _rxTile(x as Map<String, dynamic>)]),
             _section(Icons.history_edu_outlined, 'Medical history', AppColors.mind,
                 [for (final x in r['history'] as List) _historyTile(x as Map<String, dynamic>)],
-                action: TextButton.icon(onPressed: _addHistory, icon: const Icon(Icons.add, size: 18), label: const Text('Add'))),
+                action: TextButton.icon(onPressed: _addHistory, icon: const Icon(Icons.add, size: 18), label: Text(tr('Add')))),
             if ((r['mental_health'] as List).isNotEmpty)
               _section(Icons.self_improvement, 'Mental wellbeing', AppColors.mind,
                   [for (final x in r['mental_health'] as List) _simple('${x['test']} · ${x['severity']}', 'Score ${x['score']} · ${_d(x['date'])}')]),
@@ -213,7 +214,7 @@ class _HealthRecordScreenState extends State<HealthRecordScreen> {
       },
     );
     if (!widget.showAppBar) return body;
-    return Scaffold(appBar: AppBar(title: const Text('My health record')), body: body);
+    return Scaffold(appBar: AppBar(title: Text(tr('My health record'))), body: body);
   }
 
   static String _d(Object? iso) {
@@ -241,7 +242,7 @@ class _HealthRecordScreenState extends State<HealthRecordScreen> {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
-        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [AppColors.deep, AppColors.green]),
+        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [AppColors.header, AppColors.green]),
         boxShadow: AppColors.softShadow,
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -262,11 +263,11 @@ class _HealthRecordScreenState extends State<HealthRecordScreen> {
           ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
+            decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(14)),
             child: Column(children: [
-              const Text('Blood', style: TextStyle(fontSize: 10, color: AppColors.textMuted)),
+              Text(tr('Blood'), style: TextStyle(fontSize: 10, color: AppColors.textMuted)),
               Text('${p['blood_group'] ?? '—'}',
-                  style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.critical, fontSize: 16)),
+                  style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.critical, fontSize: 16)),
             ]),
           ),
         ]),
@@ -286,15 +287,15 @@ class _HealthRecordScreenState extends State<HealthRecordScreen> {
             width: 150,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-                color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
+                color: AppColors.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.border)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${e['label']}', style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+              Text('${e['label']}', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
               const SizedBox(height: 2),
               Text(
                   '${_n(e['value'])}${e['value2'] != null ? '/${_n(e['value2'])}' : ''} ${e['unit']}',
-                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: AppColors.deep)),
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: AppColors.deep)),
               Text('${_d(e['at'])}${e['source'] == 'watch' ? ' · watch' : ''}',
-                  style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
+                  style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
             ]),
           ),
       ]),
@@ -315,7 +316,7 @@ class _HealthRecordScreenState extends State<HealthRecordScreen> {
     return Container(
       margin: const EdgeInsets.only(top: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(22),
         border: Border.all(color: AppColors.border),
         boxShadow: AppColors.softShadow,
@@ -332,9 +333,9 @@ class _HealthRecordScreenState extends State<HealthRecordScreen> {
             decoration: BoxDecoration(color: color.withAlpha(28), borderRadius: BorderRadius.circular(13)),
             child: Icon(icon, color: color, size: 22),
           ),
-          title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.deep, fontSize: 16)),
+          title: Text(title, style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.deep, fontSize: 16)),
           subtitle: Text(children.isEmpty ? 'Nothing saved yet' : '${children.length} saved',
-              style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+              style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
           trailing: action,
           childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
           children: [
@@ -361,9 +362,9 @@ class _HealthRecordScreenState extends State<HealthRecordScreen> {
   }
 
   static Widget _dateChip(String iso) => Row(mainAxisSize: MainAxisSize.min, children: [
-        const Icon(Icons.calendar_today_outlined, size: 13, color: AppColors.textMuted),
+        Icon(Icons.calendar_today_outlined, size: 13, color: AppColors.textMuted),
         const SizedBox(width: 4),
-        Text(_d(iso), style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+        Text(_d(iso), style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
       ]);
 
   static Widget _levelBadge(String level) {
@@ -395,11 +396,11 @@ class _HealthRecordScreenState extends State<HealthRecordScreen> {
 
   Widget _simple(String title, String sub) => _itemCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5, color: AppColors.deep)),
+          Text(title, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5, color: AppColors.deep)),
           if (sub.trim().isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 4),
-              child: Text(sub, style: const TextStyle(fontSize: 13, color: AppColors.textMuted, height: 1.4)),
+              child: Text(sub, style: TextStyle(fontSize: 13, color: AppColors.textMuted, height: 1.4)),
             ),
         ]),
       );
@@ -419,7 +420,7 @@ class _HealthRecordScreenState extends State<HealthRecordScreen> {
       padding: const EdgeInsets.only(top: 6),
       child: Text('Last 30 days: ${a['taken']} taken · ${a['missed']} missed · ${a['skipped']} skipped '
           '(${(100 * (a['taken'] as int) / total).round()}% on time)',
-          style: const TextStyle(fontSize: 12.5, color: AppColors.green, fontWeight: FontWeight.w600)),
+          style: TextStyle(fontSize: 12.5, color: AppColors.green, fontWeight: FontWeight.w600)),
     );
   }
 
@@ -444,7 +445,7 @@ class _HealthRecordScreenState extends State<HealthRecordScreen> {
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(type, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: AppColors.deep)),
+              Text(type, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: AppColors.deep)),
               const SizedBox(height: 2),
               _dateChip('${r['date']}'),
             ]),
@@ -461,10 +462,10 @@ class _HealthRecordScreenState extends State<HealthRecordScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(color: AppColors.mint, borderRadius: BorderRadius.circular(20)),
-            child: const Row(mainAxisSize: MainAxisSize.min, children: [
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(Icons.check_circle, size: 15, color: AppColors.success),
               SizedBox(width: 5),
-              Text('All values in range', style: TextStyle(fontSize: 12, color: AppColors.success, fontWeight: FontWeight.w600)),
+              Text(tr('All values in range'), style: TextStyle(fontSize: 12, color: AppColors.success, fontWeight: FontWeight.w600)),
             ]),
           )
         else
@@ -474,14 +475,14 @@ class _HealthRecordScreenState extends State<HealthRecordScreen> {
                 final high = v['flag'] == 'high';
                 final critical = v['critical'] == true;
                 final fg = critical ? AppColors.critical : (high ? const Color(0xFFB91C1C) : const Color(0xFF1D4ED8));
-                final bg = critical ? AppColors.criticalTint : (high ? const Color(0xFFFDECEC) : const Color(0xFFE8F0FE));
+                final bg = critical ? AppColors.criticalTint : (high ? const Color(0xFFFDECEC) : AppColors.recordsTint);
                 return Container(
                   padding: const EdgeInsets.fromLTRB(6, 4, 9, 4),
                   decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(10)),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     Icon(high ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded, size: 14, color: fg),
                     const SizedBox(width: 3),
-                    Text('${v['name']} ', style: const TextStyle(fontSize: 12, color: AppColors.text)),
+                    Text('${v['name']} ', style: TextStyle(fontSize: 12, color: AppColors.text)),
                     Text('${v['value']} ${v['unit']}', style: TextStyle(fontSize: 12, color: fg, fontWeight: FontWeight.w700)),
                   ]),
                 );
@@ -503,33 +504,33 @@ class _HealthRecordScreenState extends State<HealthRecordScreen> {
         ]),
         const SizedBox(height: 8),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Icon(Icons.chat_bubble_outline, size: 17, color: AppColors.green),
+          Icon(Icons.chat_bubble_outline, size: 17, color: AppColors.green),
           const SizedBox(width: 8),
           Expanded(
             child: Text('"${_niceText('${c['symptoms']}')}"',
-                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5, color: AppColors.deep)),
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5, color: AppColors.deep)),
           ),
         ]),
         if (causes.isNotEmpty) ...[
           const SizedBox(height: 10),
-          const Text('Possible causes', style: TextStyle(fontSize: 11.5, color: AppColors.textMuted)),
+          Text(tr('Possible causes'), style: TextStyle(fontSize: 11.5, color: AppColors.textMuted)),
           const SizedBox(height: 5),
           Wrap(spacing: 6, runSpacing: 6, children: [
             for (final cause in causes)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.card,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: AppColors.softGreen),
                 ),
-                child: Text(cause, style: const TextStyle(fontSize: 12.5, color: AppColors.deep)),
+                child: Text(cause, style: TextStyle(fontSize: 12.5, color: AppColors.deep)),
               ),
           ]),
         ],
         if ((c['otc_options'] as List? ?? const []).isNotEmpty) ...[
           const SizedBox(height: 10),
-          const Text('AI suggested medicines (no dose)', style: TextStyle(fontSize: 11.5, color: AppColors.textMuted)),
+          Text(tr('AI suggested medicines (no dose)'), style: TextStyle(fontSize: 11.5, color: AppColors.textMuted)),
           const SizedBox(height: 5),
           Wrap(spacing: 6, runSpacing: 6, children: [
             for (final o in c['otc_options'] as List)
@@ -537,9 +538,9 @@ class _HealthRecordScreenState extends State<HealthRecordScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(color: AppColors.mint, borderRadius: BorderRadius.circular(20)),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  const Icon(Icons.medication_outlined, size: 14, color: AppColors.green),
+                  Icon(Icons.medication_outlined, size: 14, color: AppColors.green),
                   const SizedBox(width: 4),
-                  Text('${o['name']}', style: const TextStyle(fontSize: 12.5, color: AppColors.deep, fontWeight: FontWeight.w600)),
+                  Text('${o['name']}', style: TextStyle(fontSize: 12.5, color: AppColors.deep, fontWeight: FontWeight.w600)),
                 ]),
               ),
           ]),
@@ -547,9 +548,9 @@ class _HealthRecordScreenState extends State<HealthRecordScreen> {
         if (doctor.isNotEmpty) ...[
           const SizedBox(height: 10),
           Row(children: [
-            const Icon(Icons.medical_services_outlined, size: 16, color: AppColors.records),
+            Icon(Icons.medical_services_outlined, size: 16, color: AppColors.records),
             const SizedBox(width: 6),
-            Text('See: $doctor', style: const TextStyle(fontSize: 12.5, color: AppColors.records, fontWeight: FontWeight.w600)),
+            Text('See: $doctor', style: TextStyle(fontSize: 12.5, color: AppColors.records, fontWeight: FontWeight.w600)),
           ]),
         ],
       ]),
@@ -562,12 +563,12 @@ class _HealthRecordScreenState extends State<HealthRecordScreen> {
             Container(
               padding: const EdgeInsets.all(7),
               decoration: BoxDecoration(color: AppColors.mint, borderRadius: BorderRadius.circular(10)),
-              child: const Icon(Icons.medication_liquid_outlined, size: 18, color: AppColors.green),
+              child: Icon(Icons.medication_liquid_outlined, size: 18, color: AppColors.green),
             ),
             const SizedBox(width: 10),
             Expanded(
                 child: Text('${m['name']}',
-                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: AppColors.deep))),
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: AppColors.deep))),
             _dateChip('${m['date']}'),
           ]),
           if ('${m['helps_with'] ?? ''}'.isNotEmpty) ...[
@@ -588,7 +589,7 @@ class _HealthRecordScreenState extends State<HealthRecordScreen> {
               onPressed: () => Navigator.of(context).push(MaterialPageRoute(
                   builder: (_) => MedicineSearchScreen(initialQuery: '${m['name']}'))),
               icon: const Icon(Icons.search, size: 17),
-              label: const Text('Brands & prices'),
+              label: Text(tr('Brands & prices')),
             ),
           ),
         ]),
@@ -602,12 +603,12 @@ class _HealthRecordScreenState extends State<HealthRecordScreen> {
           Container(
             padding: const EdgeInsets.all(7),
             decoration: BoxDecoration(color: AppColors.recordsTint, borderRadius: BorderRadius.circular(10)),
-            child: const Icon(Icons.person_search_outlined, size: 18, color: AppColors.records),
+            child: Icon(Icons.person_search_outlined, size: 18, color: AppColors.records),
           ),
           const SizedBox(width: 10),
           Expanded(
               child: Text('${d['specialist']}',
-                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: AppColors.deep))),
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: AppColors.deep))),
           _dateChip('${d['date']}'),
         ]),
         if ('${d['for_symptoms'] ?? ''}'.isNotEmpty) ...[
@@ -621,7 +622,7 @@ class _HealthRecordScreenState extends State<HealthRecordScreen> {
             onPressed: () => Navigator.of(context).push(MaterialPageRoute(
                 builder: (_) => DoctorListScreen(specialty: '${d['specialist']}', reason: 'Recommended in your health record'))),
             icon: const Icon(Icons.search, size: 17),
-            label: const Text('Find in app'),
+            label: Text(tr('Find in app')),
           ),
           for (final w in sites)
             OutlinedButton.icon(
@@ -638,7 +639,7 @@ class _HealthRecordScreenState extends State<HealthRecordScreen> {
   static Widget _infoLine(IconData icon, Color color, String text) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Icon(icon, size: 15, color: color),
         const SizedBox(width: 6),
-        Expanded(child: Text(text, style: const TextStyle(fontSize: 12.5, color: AppColors.deep, height: 1.35))),
+        Expanded(child: Text(text, style: TextStyle(fontSize: 12.5, color: AppColors.deep, height: 1.35))),
       ]);
 
   Widget _rxTile(Map<String, dynamic> x) =>

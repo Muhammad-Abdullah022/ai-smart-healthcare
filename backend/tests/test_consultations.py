@@ -212,3 +212,25 @@ def test_chat_attachments(registered):
                        files={"file": ("virus.exe", b"MZ", "application/octet-stream")}).status_code == 415
     other = auth_header(client.post("/auth/register", json={**DOCTOR, "email": "z@example.com"}).json())
     assert client.get(f"/consultations/{cid}/files/{meta['file_id']}", headers=other).status_code == 404
+
+
+def test_patient_history_only_when_shared(registered):
+    client, tokens = registered
+    patient = auth_header(tokens)
+    _, doctor, doctor_id = _doctor(client)
+    client.post("/medicines", headers=patient, json={"name": "Glucophage", "strength": "500 mg", "form": "tablet",
+                                                     "times": ["08:00"], "start_date": date.today().isoformat()})
+    cid = client.post("/consultations", headers=patient, json={"doctor_id": doctor_id, "reason": "Sugar check"}).json()["id"]
+    r = client.get(f"/consultations/{cid}/history", headers=doctor)
+    assert r.status_code == 403 and r.json()["error"]["code"] == "not_shared"
+    # Only the patient can share; then the doctor sees current medicines, without the patient's email.
+    assert client.post(f"/consultations/{cid}/share-history", headers=doctor, json={"share": True}).status_code == 403
+    assert client.post(f"/consultations/{cid}/share-history", headers=patient, json={"share": True}).status_code == 200
+    h = client.get(f"/consultations/{cid}/history", headers=doctor).json()
+    assert h["current_medicines"][0]["name"] == "Glucophage" and "email" not in h["patient"]
+    assert h["mental_health"] == []  # not a psychiatrist
+    assert client.get(f"/consultations/{cid}", headers=doctor).json()["share_history"] is True
+    # The patient can stop sharing at any time.
+    client.post(f"/consultations/{cid}/share-history", headers=patient, json={"share": False})
+    assert client.get(f"/consultations/{cid}/history", headers=doctor).status_code == 403
+    assert client.get(f"/consultations/{cid}/history", headers=patient).status_code == 403

@@ -8,6 +8,7 @@ import '../../widgets/app_button.dart';
 import '../../widgets/error_banner.dart';
 import '../../widgets/section_card.dart';
 import 'triage_style.dart';
+import '../../core/i18n/lang.dart';
 
 /// What the user typed, kept so follow-up answers can be sent with it.
 class SymptomRequestData {
@@ -102,7 +103,7 @@ class _SymptomResultScreenState extends State<SymptomResultScreen> {
   Widget build(BuildContext context) {
     final style = TriageStyle.of(_a.triageLevel);
     return Scaffold(
-      appBar: AppBar(title: const Text('Your result')),
+      appBar: AppBar(title: Text(tr('Your result'))),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -113,14 +114,14 @@ class _SymptomResultScreenState extends State<SymptomResultScreen> {
           ],
           if (_a.possibleCauses.isNotEmpty) ...[
             const _Heading('Possible causes'),
-            const Text('These are possibilities to discuss with a doctor — not a diagnosis.',
+            Text(tr('These are possibilities to discuss with a doctor — not a diagnosis.'),
                 style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
             const SizedBox(height: 8),
             SectionCard(
               padding: EdgeInsets.zero,
               child: Column(children: [
                 for (var i = 0; i < _a.possibleCauses.length; i++) ...[
-                  if (i > 0) const Divider(height: 1, color: Color(0xFFEDF1F4)),
+                  if (i > 0) Divider(height: 1, color: AppColors.border),
                   _CauseTile(cause: _a.possibleCauses[i]),
                 ],
               ]),
@@ -155,7 +156,7 @@ class _SymptomResultScreenState extends State<SymptomResultScreen> {
                 ),
               ),
             if (_error != null) ErrorBanner(_error!),
-            AppButton(label: 'Update result', icon: Icons.refresh, loading: _updating, onPressed: _sendAnswers),
+            AppButton(label: tr('Update result'), icon: Icons.refresh, loading: _updating, onPressed: _sendAnswers),
           ],
           if (_a.answers.isNotEmpty) ...[
             const _Heading('Your conversation'),
@@ -166,7 +167,7 @@ class _SymptomResultScreenState extends State<SymptomResultScreen> {
                   Text('You: ${_a.symptoms}', style: const TextStyle(fontWeight: FontWeight.w600)),
                   for (final (q, ans) in _a.answers) ...[
                     const SizedBox(height: 10),
-                    Text(q, style: const TextStyle(color: AppColors.textMuted)),
+                    Text(q, style: TextStyle(color: AppColors.textMuted)),
                     Text('You: $ans', style: const TextStyle(fontWeight: FontWeight.w600)),
                   ],
                 ],
@@ -195,7 +196,7 @@ class _Heading extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(top: 20, bottom: 8),
         child: Text(text,
-            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: AppColors.primary)),
+            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: AppColors.primary)),
       );
 }
 
@@ -246,10 +247,10 @@ class _EmergencyNumbers extends StatelessWidget {
           for (final n in numbers)
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.phone, color: AppColors.critical),
+              leading: Icon(Icons.phone, color: AppColors.critical),
               title: Text(n.name),
               trailing: Text(n.number,
-                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.critical)),
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.critical)),
             ),
         ],
       ),
@@ -291,7 +292,7 @@ class _CauseTile extends StatelessWidget {
             const SizedBox(height: 6),
             Padding(
               padding: const EdgeInsets.only(left: 20),
-              child: Text(cause.reason, style: const TextStyle(color: AppColors.textMuted, height: 1.45)),
+              child: Text(cause.reason, style: TextStyle(color: AppColors.textMuted, height: 1.45)),
             ),
           ],
       ),
@@ -300,7 +301,7 @@ class _CauseTile extends StatelessWidget {
 }
 
 class _BulletCard extends StatelessWidget {
-  const _BulletCard({required this.items, required this.icon, this.color = AppColors.accent});
+  _BulletCard({required this.items, required this.icon, Color? color}) : color = color ?? AppColors.accent;
   final List<String> items;
   final IconData icon;
   final Color color;
@@ -334,7 +335,7 @@ class _ExplanationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const muted = TextStyle(color: AppColors.textMuted, fontSize: 13, height: 1.4);
+    final muted = TextStyle(color: AppColors.textMuted, fontSize: 13, height: 1.4);
     return SectionCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

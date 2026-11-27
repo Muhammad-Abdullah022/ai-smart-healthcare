@@ -7,6 +7,7 @@ import '../../services/api_client.dart';
 import '../../services/lab_repository.dart';
 import '../../widgets/state_views.dart';
 import 'lab_options_screen.dart';
+import '../../core/i18n/lang.dart';
 
 /// Feature 6 — Nearby Laboratory Finder: the user's city, then every lab there with address and phone.
 /// (Test prices are compared in feature 7, Lab Test Price Comparison.)
@@ -53,14 +54,14 @@ class _LabFinderScreenState extends State<LabFinderScreen> {
       return AllLabsScreen(key: ValueKey(_city), repository: _repo, city: _city!, onChangeCity: _chooseCity);
     }
     return Scaffold(
-      appBar: AppBar(title: const Text('Nearby labs')),
+      appBar: AppBar(title: Text(tr('Nearby labs'))),
       body: _loading
           ? const LoadingView()
           : EmptyView(
               icon: Icons.location_city_outlined,
-              title: 'Choose your city',
-              message: 'See every registered lab in your city with address and phone.',
-              actionLabel: 'Choose city',
+              title: tr('Choose your city'),
+              message: tr('See every registered lab in your city with address and phone.'),
+              actionLabel: tr('Choose city'),
               onAction: _chooseCity,
             ),
     );
@@ -121,7 +122,7 @@ class _TestPickerScreenState extends State<TestPickerScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Compare test prices'),
+        title: Text(tr('Compare test prices')),
         actions: [
           TextButton.icon(
             onPressed: _chooseCity,
@@ -133,9 +134,9 @@ class _TestPickerScreenState extends State<TestPickerScreen> {
       body: _tests == null
           ? EmptyView(
               icon: Icons.location_city_outlined,
-              title: 'Choose your city',
-              message: 'Then pick a test to see every lab\'s price.',
-              actionLabel: 'Choose city',
+              title: tr('Choose your city'),
+              message: tr('Then pick a test to see every lab\'s price.'),
+              actionLabel: tr('Choose city'),
               onAction: _chooseCity,
             )
           : _testList(),
@@ -161,8 +162,8 @@ class _TestPickerScreenState extends State<TestPickerScreen> {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
             child: TextField(
               autofocus: true,
-              decoration: const InputDecoration(
-                  prefixIcon: Icon(Icons.search), hintText: 'Search a test, e.g. CBC, sugar, thyroid'),
+              decoration: InputDecoration(
+                  prefixIcon: Icon(Icons.search), hintText: tr('Search a test, e.g. CBC, sugar, thyroid')),
               onChanged: (v) => setState(() => _q = v),
             ),
           ),
@@ -170,11 +171,11 @@ class _TestPickerScreenState extends State<TestPickerScreen> {
             child: ListView.separated(
               padding: const EdgeInsets.only(bottom: 24),
               itemCount: list.length,
-              separatorBuilder: (_, __) => const Divider(height: 1, color: Color(0xFFEDF1F4)),
+              separatorBuilder: (_, __) => Divider(height: 1, color: AppColors.border),
               itemBuilder: (_, i) {
                 final t = list[i];
                 return ListTile(
-                  leading: const Icon(Icons.biotech_outlined, color: AppColors.accent),
+                  leading: Icon(Icons.biotech_outlined, color: AppColors.accent),
                   title: Text(t.name, style: const TextStyle(fontWeight: FontWeight.w600)),
                   subtitle: Text(
                     t.labsWithPrice == 0

@@ -6,6 +6,7 @@ import '../../core/theme/app_colors.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/api_client.dart';
 import '../../widgets/section_card.dart';
+import '../../core/i18n/lang.dart';
 
 /// Feature 12: SOS. Numbers are shown at once (no waiting for the server);
 /// pressing the button records the emergency and prepares a message for contacts.
@@ -44,7 +45,7 @@ class _SosScreenState extends State<SosScreen> {
     final contacts = (_result?['contacts'] as List<dynamic>?) ?? const [];
     return Scaffold(
       backgroundColor: const Color(0xFFFFF5F5),
-      appBar: AppBar(backgroundColor: const Color(0xFFFFF5F5), title: const Text('Emergency')),
+      appBar: AppBar(backgroundColor: const Color(0xFFFFF5F5), title: Text(tr('Emergency'))),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
@@ -53,7 +54,7 @@ class _SosScreenState extends State<SosScreen> {
               onTap: _sending ? null : _trigger,
               child: Semantics(
                 button: true,
-                label: 'Send SOS',
+                label: tr('Send SOS'),
                 child: Container(
                   width: 190,
                   height: 190,
@@ -70,7 +71,7 @@ class _SosScreenState extends State<SosScreen> {
                       : Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Text('SOS',
+                            Text(tr('SOS'),
                                 style: TextStyle(color: Colors.white, fontSize: 44, fontWeight: FontWeight.w900)),
                             Text(_result == null ? 'Tap for help' : 'Sent',
                                 style: const TextStyle(color: Colors.white, fontSize: 14)),
@@ -84,9 +85,9 @@ class _SosScreenState extends State<SosScreen> {
           if (_error != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
-              child: Text(_error!, style: const TextStyle(color: AppColors.critical)),
+              child: Text(_error!, style: TextStyle(color: AppColors.critical)),
             ),
-          const Text('Call now', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+          Text(tr('Call now'), style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
           const SizedBox(height: 8),
           for (final (name, number) in const [('Rescue / Ambulance', '1122'), ('Edhi Ambulance', '115'), ('Police', '15')])
             Padding(
@@ -94,21 +95,21 @@ class _SosScreenState extends State<SosScreen> {
               child: SectionCard(
                 child: Row(
                   children: [
-                    const Icon(Icons.phone_in_talk, color: AppColors.critical),
+                    Icon(Icons.phone_in_talk, color: AppColors.critical),
                     const SizedBox(width: 12),
                     Expanded(child: Text(name, style: const TextStyle(fontWeight: FontWeight.w600))),
                     SelectableText(number,
-                        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.critical)),
+                        style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.critical)),
                   ],
                 ),
               ),
             ),
           if (_result != null) ...[
             const SizedBox(height: 16),
-            const Text('Your emergency contacts', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+            Text(tr('Your emergency contacts'), style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
             const SizedBox(height: 8),
             if (contacts.isEmpty)
-              const Text('No emergency contacts yet. Add them in Profile → Edit profile.',
+              Text(tr('No emergency contacts yet. Add them in Profile → Edit profile.'),
                   style: TextStyle(color: AppColors.textMuted)),
             for (final c in contacts)
               Padding(
@@ -116,7 +117,7 @@ class _SosScreenState extends State<SosScreen> {
                 child: SectionCard(
                   child: Row(
                     children: [
-                      const Icon(Icons.person, color: AppColors.primary),
+                      Icon(Icons.person, color: AppColors.primary),
                       const SizedBox(width: 12),
                       Expanded(child: Text('${(c as Map)['name']}')),
                       SelectableText('${c['phone']}', style: const TextStyle(fontWeight: FontWeight.w700)),
@@ -129,21 +130,21 @@ class _SosScreenState extends State<SosScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Message for your contacts', style: TextStyle(fontWeight: FontWeight.w700)),
+                  Text(tr('Message for your contacts'), style: TextStyle(fontWeight: FontWeight.w700)),
                   const SizedBox(height: 8),
                   SelectableText('${_result!['message']}', style: const TextStyle(height: 1.4)),
                   const SizedBox(height: 8),
                   TextButton.icon(
                     icon: const Icon(Icons.copy),
-                    label: const Text('Copy message'),
+                    label: Text(tr('Copy message')),
                     onPressed: () async {
                       await Clipboard.setData(ClipboardData(text: '${_result!['message']}'));
                       if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Message copied')));
+                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Message copied'))));
                       }
                     },
                   ),
-                  Text('${_result!['limitation']}', style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
+                  Text('${_result!['limitation']}', style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
                 ],
               ),
             ),

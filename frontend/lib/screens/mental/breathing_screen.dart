@@ -8,6 +8,7 @@ import '../../providers/auth_provider.dart';
 import '../../services/api_client.dart';
 import '../../services/mental_repository.dart';
 import '../../widgets/app_button.dart';
+import '../../core/i18n/lang.dart';
 
 /// One step of a breathing pattern.
 class BreathStep {
@@ -96,7 +97,7 @@ class _BreathingScreenState extends State<BreathingScreen> {
       }
     }
     if (completed && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Well done! Session saved.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Well done! Session saved.'))));
     }
   }
 
@@ -112,13 +113,13 @@ class _BreathingScreenState extends State<BreathingScreen> {
     final step = _steps[index];
     final size = _running ? _sizeFor(index) : 140.0;
     return Scaffold(
-      appBar: AppBar(title: const Text('Breathing exercise')),
+      appBar: AppBar(title: Text(tr('Breathing exercise'))),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           DropdownButtonFormField<String>(
             value: _pattern,
-            decoration: const InputDecoration(labelText: 'Pattern'),
+            decoration: InputDecoration(labelText: tr('Pattern')),
             items: [
               for (final e in breathingPatterns.entries) DropdownMenuItem(value: e.key, child: Text(e.value.$1)),
             ],
@@ -127,7 +128,7 @@ class _BreathingScreenState extends State<BreathingScreen> {
           const SizedBox(height: 12),
           Row(
             children: [
-              const Text('Length:'),
+              Text(tr('Length:')),
               const SizedBox(width: 8),
               for (final m in [1, 2, 5])
                 Padding(
@@ -149,12 +150,12 @@ class _BreathingScreenState extends State<BreathingScreen> {
                 curve: Curves.easeInOut,
                 width: size,
                 height: size,
-                decoration: const BoxDecoration(color: AppColors.accentTint, shape: BoxShape.circle),
+                decoration: BoxDecoration(color: AppColors.accentTint, shape: BoxShape.circle),
                 alignment: Alignment.center,
                 child: Text(
                   _running ? '${step.label}\n$remaining' : 'Ready',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.primary),
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.primary),
                 ),
               ),
             ),
@@ -170,8 +171,8 @@ class _BreathingScreenState extends State<BreathingScreen> {
             onPressed: _running ? () => _stop() : _start,
           ),
           const SizedBox(height: 12),
-          const Text(
-            'Stop if you feel dizzy or unwell, and breathe normally.',
+          Text(
+            tr('Stop if you feel dizzy or unwell, and breathe normally.'),
             style: TextStyle(color: AppColors.textMuted, fontSize: 12),
           ),
         ],

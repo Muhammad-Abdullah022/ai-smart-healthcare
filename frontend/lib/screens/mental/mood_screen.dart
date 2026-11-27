@@ -10,6 +10,7 @@ import '../../widgets/app_button.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/section_card.dart';
 import '../../widgets/state_views.dart';
+import '../../core/i18n/lang.dart';
 
 const _moodEmoji = ['😞', '🙁', '😐', '🙂', '😄'];
 const _moodLabel = ['Very bad', 'Bad', 'Okay', 'Good', 'Very good'];
@@ -58,11 +59,11 @@ class _MoodScreenState extends State<MoodScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Daily mood')),
+      appBar: AppBar(title: Text(tr('Daily mood'))),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Text('How are you feeling today?', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+          Text(tr('How are you feeling today?'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
           const SizedBox(height: 12),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -92,11 +93,11 @@ class _MoodScreenState extends State<MoodScreen> {
           TextField(
             controller: _note,
             maxLength: 300,
-            decoration: const InputDecoration(hintText: 'Add a note (optional)'),
+            decoration: InputDecoration(hintText: tr('Add a note (optional)')),
           ),
-          AppButton(label: 'Save today', loading: _saving, onPressed: _selected == null ? null : _save),
+          AppButton(label: tr('Save today'), loading: _saving, onPressed: _selected == null ? null : _save),
           const SizedBox(height: 24),
-          const Text('Last 14 days', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+          Text(tr('Last 14 days'), style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
           const SizedBox(height: 8),
           FutureBuilder<List<MoodEntry>>(
             future: _future,
@@ -107,7 +108,7 @@ class _MoodScreenState extends State<MoodScreen> {
               if (snap.hasError) {
                 final e = snap.error;
                 return Text(e is ApiException ? e.message : 'Could not load your moods.',
-                    style: const TextStyle(color: AppColors.textMuted));
+                    style: TextStyle(color: AppColors.textMuted));
               }
               return SectionCard(child: MoodChart(entries: snap.data!));
             },
@@ -130,9 +131,9 @@ class MoodChart extends StatelessWidget {
     final byDay = {for (final e in entries) DateUtils.dateOnly(e.day): e.mood};
     final days = [for (var i = 13; i >= 0; i--) DateUtils.dateOnly(today.subtract(Duration(days: i)))];
     if (byDay.isEmpty) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.all(16),
-        child: Text('No moods saved yet. Your chart will appear here.', style: TextStyle(color: AppColors.textMuted)),
+        child: Text(tr('No moods saved yet. Your chart will appear here.'), style: TextStyle(color: AppColors.textMuted)),
       );
     }
     final average = byDay.values.reduce((a, b) => a + b) / byDay.length;
@@ -167,7 +168,7 @@ class MoodChart extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text('Average: ${average.toStringAsFixed(1)} / 5 over ${byDay.length} days',
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
+            style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
       ],
     );
   }

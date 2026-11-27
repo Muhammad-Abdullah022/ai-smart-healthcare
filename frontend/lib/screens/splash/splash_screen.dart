@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/config/app_config.dart';
 import '../../core/theme/app_colors.dart';
 import '../../providers/auth_provider.dart';
+import '../../core/i18n/lang.dart';
 
 /// First screen: brand gradient, centred animated logo and a small loading indicator.
 /// Checks for a saved login, then the router moves on automatically.
@@ -46,11 +47,11 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
       body: Container(
         width: double.infinity,
         height: double.infinity,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [AppColors.deep, Color(0xFF0B4F4A), AppColors.green],
+            colors: [AppColors.header, Color(0xFF0B4F4A), AppColors.green],
             stops: [0, 0.55, 1],
           ),
         ),
@@ -93,13 +94,13 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
                           width: 112,
                           height: 112,
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: AppColors.card,
                             shape: BoxShape.circle,
                             boxShadow: [
                               BoxShadow(color: Colors.black.withAlpha(45), blurRadius: 28, offset: const Offset(0, 12)),
                             ],
                           ),
-                          child: const Stack(alignment: Alignment.center, children: [
+                          child: Stack(alignment: Alignment.center, children: [
                             Icon(Icons.favorite_rounded, size: 64, color: AppColors.green),
                             Padding(
                               padding: EdgeInsets.only(bottom: 6),
@@ -129,7 +130,7 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
                           ),
                           const SizedBox(height: 12),
                           Text(
-                            'Your AI health companion',
+                            tr('Your AI health companion'),
                             textAlign: TextAlign.center,
                             style: TextStyle(color: Colors.white.withAlpha(215), fontSize: 15),
                           ),
@@ -140,7 +141,7 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
                     _Dots(controller: _pulse),
                     const SizedBox(height: 16),
                     Text(
-                      'Symptoms  •  Labs  •  Doctors  •  Wellness',
+                      tr('Symptoms  •  Labs  •  Doctors  •  Wellness'),
                       textAlign: TextAlign.center,
                       style: TextStyle(color: Colors.white.withAlpha(170), fontSize: 12, letterSpacing: 0.3),
                     ),

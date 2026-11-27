@@ -7,6 +7,7 @@ import '../../services/assistant_repository.dart';
 import '../../services/report_repository.dart';
 import '../../widgets/state_views.dart';
 import 'assistant_chat_screen.dart';
+import '../../core/i18n/lang.dart';
 
 /// The user's saved health-assistant chats.
 class ChatHistoryScreen extends StatefulWidget {
@@ -29,7 +30,7 @@ class _ChatHistoryScreenState extends State<ChatHistoryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Chat history')),
+      appBar: AppBar(title: Text(tr('Chat history'))),
       body: FutureBuilder<List<ChatSummary>>(
         future: _future,
         builder: (context, snap) {
@@ -43,10 +44,10 @@ class _ChatHistoryScreenState extends State<ChatHistoryScreen> {
           }
           final items = snap.data!;
           if (items.isEmpty) {
-            return const EmptyView(
+            return EmptyView(
               icon: Icons.chat_bubble_outline,
-              title: 'No chats yet',
-              message: 'Your conversations with the health assistant are saved here privately.',
+              title: tr('No chats yet'),
+              message: tr('Your conversations with the health assistant are saved here privately.'),
             );
           }
           return ListView.separated(
@@ -56,12 +57,12 @@ class _ChatHistoryScreenState extends State<ChatHistoryScreen> {
             itemBuilder: (_, i) {
               final c = items[i];
               return Material(
-                color: Colors.white,
+                color: AppColors.card,
                 borderRadius: BorderRadius.circular(16),
                 child: ListTile(
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16), side: const BorderSide(color: Color(0xFFE2E8EC))),
-                  leading: const CircleAvatar(
+                      borderRadius: BorderRadius.circular(16), side: BorderSide(color: AppColors.border)),
+                  leading: CircleAvatar(
                     backgroundColor: AppColors.diagnosisTint,
                     child: Icon(Icons.chat_bubble_outline, color: AppColors.diagnosis, size: 20),
                   ),

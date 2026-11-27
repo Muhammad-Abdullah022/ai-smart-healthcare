@@ -7,6 +7,7 @@ import '../../services/api_client.dart';
 import '../../services/health_repository.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/state_views.dart';
+import '../../core/i18n/lang.dart';
 
 /// Feature 40 (+45): future health risk from the user's saved data, with the reasons and
 /// personalised recommendations. Calculated by rules in the backend — explainable, not AI.
@@ -40,13 +41,13 @@ class _HealthRiskScreenState extends State<HealthRiskScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Future health risk')),
+      appBar: AppBar(title: Text(tr('Future health risk'))),
       body: FutureBuilder<Map<String, dynamic>>(
         future: _future,
         builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done) return const LoadingView();
           if (snap.hasError) {
-            return ErrorView(message: 'Could not calculate your risk.', onRetry: () => setState(() => _future = _repo.risk()));
+            return ErrorView(message: tr('Could not calculate your risk.'), onRetry: () => setState(() => _future = _repo.risk()));
           }
           final d = snap.data!;
           final risks = (d['risks'] as List).cast<Map<String, dynamic>>();
@@ -76,7 +77,7 @@ class _HealthRiskScreenState extends State<HealthRiskScreen> {
             OutlinedButton.icon(
               style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
               icon: const Icon(Icons.tune),
-              label: const Text('Update my details (height, weight, waist, habits)'),
+              label: Text(tr('Update my details (height, weight, waist, habits)')),
               onPressed: () => _editLifestyle((d['lifestyle'] as Map?)?.cast<String, dynamic>() ?? {}),
             ),
             if (missing.isNotEmpty)
@@ -85,17 +86,17 @@ class _HealthRiskScreenState extends State<HealthRiskScreen> {
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(color: AppColors.primaryTint, borderRadius: BorderRadius.circular(14)),
                 child: Text('For a better estimate add: ${missing.join(', ')}.',
-                    style: const TextStyle(color: AppColors.deep, fontSize: 13)),
+                    style: TextStyle(color: AppColors.deep, fontSize: 13)),
               ),
             const SizedBox(height: 16),
-            const Text('Your recommendations',
+            Text(tr('Your recommendations'),
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.deep)),
             const SizedBox(height: 8),
             for (final t in (d['recommendations'] as List))
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Icon(Icons.check_circle, size: 18, color: AppColors.green),
+                  Icon(Icons.check_circle, size: 18, color: AppColors.green),
                   const SizedBox(width: 8),
                   Expanded(child: Text('$t', style: const TextStyle(height: 1.4))),
                 ]),
@@ -121,7 +122,7 @@ class _RiskCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(20),
         border: Border(left: BorderSide(color: color, width: 5)),
         boxShadow: AppColors.softShadow,
@@ -130,10 +131,10 @@ class _RiskCard extends StatelessWidget {
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
           initiallyExpanded: level != 'low',
-          title: Text('${r['title']}', style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.deep)),
+          title: Text('${r['title']}', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.deep)),
           subtitle: Text(
               r['score'] != null && '${r['score_label']}'.isNotEmpty ? '${r['score_label']}: ${r['score']}' : '',
-              style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+              style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
           trailing: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(color: color.withAlpha(30), borderRadius: BorderRadius.circular(12)),
@@ -142,15 +143,15 @@ class _RiskCard extends StatelessWidget {
           childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
           expandedCrossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Why', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+            Text(tr('Why'), style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
             for (final f in r['factors'] as List)
               Padding(padding: const EdgeInsets.only(top: 3), child: Text('•  $f', style: const TextStyle(fontSize: 13))),
             const SizedBox(height: 8),
-            const Text('What you can do', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+            Text(tr('What you can do'), style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
             for (final t in r['tips'] as List)
               Padding(
                   padding: const EdgeInsets.only(top: 3),
-                  child: Text('✓  $t', style: const TextStyle(fontSize: 13, color: AppColors.deep))),
+                  child: Text('✓  $t', style: TextStyle(fontSize: 13, color: AppColors.deep))),
           ],
         ),
       ),
@@ -230,7 +231,7 @@ class _LifestyleSheetState extends State<_LifestyleSheet> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('My details', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+            Text(tr('My details'), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
             const SizedBox(height: 12),
             Row(children: [
               _num('Height (cm)', _height, '165'),
@@ -241,7 +242,7 @@ class _LifestyleSheetState extends State<_LifestyleSheet> {
             ]),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('I smoke (cigarettes, huqqa, sheesha)'),
+              title: Text(tr('I smoke (cigarettes, huqqa, sheesha)')),
               value: _smoker,
               onChanged: (v) => setState(() => _smoker = v),
             ),
@@ -249,9 +250,9 @@ class _LifestyleSheetState extends State<_LifestyleSheet> {
                 (v) => setState(() => _activity = v)),
             _choices('Parents with diabetes', const {'none': 'None', 'one': 'One', 'both': 'Both'}, _parents,
                 (v) => setState(() => _parents = v)),
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 14, bottom: 6),
-              child: Text('Family history', style: TextStyle(fontWeight: FontWeight.w700)),
+              child: Text(tr('Family history'), style: TextStyle(fontWeight: FontWeight.w700)),
             ),
             Wrap(spacing: 8, runSpacing: 8, children: [
               for (final f in const ['heart disease', 'stroke', 'high blood pressure', 'kidney disease', 'cancer'])

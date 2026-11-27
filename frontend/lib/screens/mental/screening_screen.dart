@@ -11,6 +11,7 @@ import '../../widgets/error_banner.dart';
 import '../../widgets/section_card.dart';
 import '../../widgets/state_views.dart';
 import '../doctors/doctor_booking_card.dart';
+import '../../core/i18n/lang.dart';
 
 /// Features 16 and 18: PHQ-9 (mood) and GAD-7 (anxiety), scored by fixed published rules.
 class ScreeningScreen extends StatefulWidget {
@@ -63,14 +64,14 @@ class _ScreeningScreenState extends State<ScreeningScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Mental health check')),
+      appBar: AppBar(title: Text(tr('Mental health check'))),
       body: FutureBuilder<Map<String, Instrument>>(
         future: _future,
         builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done) return const LoadingView();
           if (snap.hasError) {
             return ErrorView(
-                message: 'Could not load the questions.',
+                message: tr('Could not load the questions.'),
                 onRetry: () => setState(() => _future = _repo.instruments()));
           }
           if (_result != null) return _ResultView(result: _result!, onAgain: () => setState(() {
@@ -82,9 +83,9 @@ class _ScreeningScreenState extends State<ScreeningScreen> {
             padding: const EdgeInsets.all(16),
             children: [
               SegmentedButton<String>(
-                segments: const [
-                  ButtonSegment(value: 'phq9', label: Text('Mood (PHQ-9)')),
-                  ButtonSegment(value: 'gad7', label: Text('Anxiety (GAD-7)')),
+                segments: [
+                  ButtonSegment(value: 'phq9', label: Text(tr('Mood (PHQ-9)'))),
+                  ButtonSegment(value: 'gad7', label: Text(tr('Anxiety (GAD-7)'))),
                 ],
                 selected: {_instrument},
                 onSelectionChanged: (s) => setState(() {
@@ -127,13 +128,13 @@ class _ScreeningScreenState extends State<ScreeningScreen> {
                 TextButton.icon(
                   onPressed: () => context.push('/settings/consent'),
                   icon: const Icon(Icons.lock_open),
-                  label: const Text('Open Privacy & consent'),
+                  label: Text(tr('Open Privacy & consent')),
                 ),
-              AppButton(label: 'See my result', loading: _sending, onPressed: () => _submit(inst)),
+              AppButton(label: tr('See my result'), loading: _sending, onPressed: () => _submit(inst)),
               const SizedBox(height: 12),
               TextButton(
                 onPressed: () => context.push('/feature/25'),
-                child: const Text('Need help right now? Get crisis support'),
+                child: Text(tr('Need help right now? Get crisis support')),
               ),
             ],
           );
@@ -165,12 +166,12 @@ class _ResultView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Please reach out now',
+                Text(tr('Please reach out now'),
                     style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18, color: AppColors.critical)),
                 const SizedBox(height: 6),
-                const Text('You mentioned thoughts of hurting yourself. You deserve support, and help is available.'),
+                Text(tr('You mentioned thoughts of hurting yourself. You deserve support, and help is available.')),
                 const SizedBox(height: 12),
-                AppButton(label: 'Get help now', icon: Icons.support_agent, onPressed: () => context.push('/feature/25')),
+                AppButton(label: tr('Get help now'), icon: Icons.support_agent, onPressed: () => context.push('/feature/25')),
               ],
             ),
           ),
@@ -180,10 +181,10 @@ class _ResultView extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(result.title, style: const TextStyle(color: AppColors.textMuted)),
+              Text(result.title, style: TextStyle(color: AppColors.textMuted)),
               const SizedBox(height: 6),
               Text('${result.score} / ${result.maxScore}',
-                  style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                  style: TextStyle(fontSize: 32, fontWeight: FontWeight.w800, color: AppColors.primary)),
               Text(result.severity[0].toUpperCase() + result.severity.substring(1),
                   style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
               const SizedBox(height: 10),
@@ -203,33 +204,33 @@ class _ResultView extends StatelessWidget {
         ] else ...[
           SectionCard(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Helpful next steps', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+              Text(tr('Helpful next steps'), style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
               const SizedBox(height: 10),
               _NextStep(
                 icon: Icons.self_improvement,
-                title: 'Meditation & wellness plan',
-                subtitle: '7 days of short guided sessions',
+                title: tr('Meditation & wellness plan'),
+                subtitle: tr('7 days of short guided sessions'),
                 onTap: () => context.push('/feature/23'),
               ),
               _NextStep(
                 icon: Icons.chat_bubble_outline,
-                title: 'Talk to MindEase',
-                subtitle: 'A supportive chat, any time',
+                title: tr('Talk to MindEase'),
+                subtitle: tr('A supportive chat, any time'),
                 onTap: () => context.push('/feature/17'),
               ),
               _NextStep(
                 icon: Icons.insights_outlined,
-                title: 'Track your mood',
-                subtitle: 'See how you feel over the weeks',
+                title: tr('Track your mood'),
+                subtitle: tr('See how you feel over the weeks'),
                 onTap: () => context.push('/feature/24'),
               ),
             ]),
           ),
         ],
         const SizedBox(height: 12),
-        Text(result.note, style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
+        Text(result.note, style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
         const SizedBox(height: 16),
-        AppButton(label: 'Take another check', outlined: true, onPressed: onAgain),
+        AppButton(label: tr('Take another check'), outlined: true, onPressed: onAgain),
       ],
     );
   }

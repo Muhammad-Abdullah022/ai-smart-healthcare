@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../providers/auth_provider.dart';
 import 'confirm_dialog.dart';
+import '../core/i18n/lang.dart';
 
 /// Change password (doctors must do this after the admin gives a temporary password).
 Future<void> showChangePasswordDialog(BuildContext context, {bool forced = false}) async {
@@ -21,9 +22,9 @@ Future<void> showChangePasswordDialog(BuildContext context, {bool forced = false
           key: form,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             if (forced)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(bottom: 12),
-                child: Text('The administrator gave you a temporary password. Please choose your own now.'),
+                child: Text(tr('The administrator gave you a temporary password. Please choose your own now.')),
               ),
             TextFormField(
               controller: current,
@@ -34,7 +35,7 @@ Future<void> showChangePasswordDialog(BuildContext context, {bool forced = false
             TextFormField(
               controller: next,
               obscureText: true,
-              decoration: const InputDecoration(labelText: 'New password'),
+              decoration: InputDecoration(labelText: tr('New password')),
               validator: (v) {
                 final p = v ?? '';
                 if (p.length < 8) return 'At least 8 characters';
@@ -45,13 +46,13 @@ Future<void> showChangePasswordDialog(BuildContext context, {bool forced = false
             TextFormField(
               controller: again,
               obscureText: true,
-              decoration: const InputDecoration(labelText: 'New password again'),
+              decoration: InputDecoration(labelText: tr('New password again')),
               validator: (v) => v != next.text ? 'Passwords do not match' : null,
             ),
           ]),
         ),
         actions: [
-          if (!forced) TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          if (!forced) TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Cancel'))),
           FilledButton(
             onPressed: busy
                 ? null
@@ -72,7 +73,7 @@ Future<void> showChangePasswordDialog(BuildContext context, {bool forced = false
                       if (ctx.mounted) showMessage(ctx, '$e', error: true);
                     }
                   },
-            child: const Text('Save'),
+            child: Text(tr('Save')),
           ),
         ],
       ),

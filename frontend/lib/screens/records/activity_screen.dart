@@ -7,6 +7,7 @@ import '../../providers/auth_provider.dart';
 import '../../services/api_client.dart';
 import '../../widgets/feature_page.dart';
 import '../../widgets/section_card.dart';
+import '../../core/i18n/lang.dart';
 
 /// Feature 49: everything important that happened in your account, newest first.
 class ActivityScreen extends StatefulWidget {
@@ -37,7 +38,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
   Widget build(BuildContext context) {
     final module = moduleOf(49);
     return FeaturePage(
-      title: 'Decision history',
+      title: tr('Decision history'),
       purpose: 'A record of important actions in your account, so you always know what happened and when.',
       icon: Icons.manage_history,
       color: module.color,
@@ -47,7 +48,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
           future: _future,
           builder: (context, snap) {
             if (snap.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator(color: AppColors.accent));
+              return Center(child: CircularProgressIndicator(color: AppColors.accent));
             }
             if (snap.hasError) {
               final e = snap.error;
@@ -70,7 +71,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
                           ),
                           Text(
                             DateTime.parse('${item['created_at']}').toLocal().toString().substring(0, 16),
-                            style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+                            style: TextStyle(color: AppColors.textMuted, fontSize: 12),
                           ),
                         ],
                       ),

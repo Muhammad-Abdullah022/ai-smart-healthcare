@@ -5,6 +5,7 @@ import '../../../services/api_client.dart';
 import '../../../services/companion_repository.dart';
 import '../../../widgets/state_views.dart';
 import '../../../widgets/trend_chart.dart';
+import '../../../core/i18n/lang.dart';
 
 const _toneLabels = {
   'hopeless': 'Hopeless', 'fearful': 'Fearful', 'angry': 'Angry', 'sad': 'Sad', 'numb': 'Numb',
@@ -38,7 +39,7 @@ class _CompanionInsightsScreenState extends State<CompanionInsightsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('My wellbeing')),
+      appBar: AppBar(title: Text(tr('My wellbeing'))),
       body: FutureBuilder<CompanionInsights>(
         future: _future,
         builder: (context, snap) {
@@ -55,10 +56,10 @@ class _CompanionInsightsScreenState extends State<CompanionInsightsScreen> {
           final maxTone = d.tones.isEmpty ? 1 : d.tones.first.count;
           return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
             SegmentedButton<int>(
-              segments: const [
-                ButtonSegment(value: 7, label: Text('7 days')),
-                ButtonSegment(value: 14, label: Text('14 days')),
-                ButtonSegment(value: 30, label: Text('30 days')),
+              segments: [
+                ButtonSegment(value: 7, label: Text(tr('7 days'))),
+                ButtonSegment(value: 14, label: Text(tr('14 days'))),
+                ButtonSegment(value: 30, label: Text(tr('30 days'))),
               ],
               selected: {_days},
               onSelectionChanged: (s) => _reload(s.first),
@@ -68,7 +69,7 @@ class _CompanionInsightsScreenState extends State<CompanionInsightsScreen> {
             _card(
               'Feelings in your chats',
               d.tones.isEmpty
-                  ? const Text('Talk to MindEase to see which feelings come up most.',
+                  ? Text(tr('Talk to MindEase to see which feelings come up most.'),
                       style: TextStyle(color: AppColors.textMuted))
                   : Column(children: [
                       for (final t in d.tones.take(6))
@@ -100,7 +101,7 @@ class _CompanionInsightsScreenState extends State<CompanionInsightsScreen> {
                     Chip(label: Text('${_themeLabels[t.name] ?? t.name} · ${t.count}'), backgroundColor: AppColors.mindTint),
                 ]),
               ),
-            Text(d.note, style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+            Text(d.note, style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
           ]);
         },
       ),
@@ -111,9 +112,9 @@ class _CompanionInsightsScreenState extends State<CompanionInsightsScreen> {
         margin: const EdgeInsets.only(bottom: 14),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-            color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0xFFE2E8EC))),
+            color: AppColors.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: AppColors.border)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary)),
+          Text(title, style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary)),
           const SizedBox(height: 12),
           child,
         ]),

@@ -1,16 +1,17 @@
 import 'api_client.dart';
+import '../core/i18n/lang.dart';
 
 /// Vital kinds the backend accepts, with labels and units.
-const vitalKinds = <String, ({String label, String unit})>{
-  'bp': (label: 'Blood pressure', unit: 'mmHg'),
-  'sugar_fasting': (label: 'Fasting sugar', unit: 'mg/dL'),
-  'sugar_random': (label: 'Random sugar', unit: 'mg/dL'),
-  'weight': (label: 'Weight', unit: 'kg'),
-  'heart_rate': (label: 'Heart rate', unit: 'bpm'),
-  'temperature': (label: 'Temperature', unit: '°F'),
-  'spo2': (label: 'Oxygen (SpO2)', unit: '%'),
-  'steps': (label: 'Steps', unit: 'steps'),
-  'sleep': (label: 'Sleep', unit: 'hours'),
+final vitalKinds = <String, ({String label, String unit})>{
+  'bp': (label: tr('Blood pressure'), unit: 'mmHg'),
+  'sugar_fasting': (label: tr('Fasting sugar'), unit: 'mg/dL'),
+  'sugar_random': (label: tr('Random sugar'), unit: 'mg/dL'),
+  'weight': (label: tr('Weight'), unit: 'kg'),
+  'heart_rate': (label: tr('Heart rate'), unit: 'bpm'),
+  'temperature': (label: tr('Temperature'), unit: '°F'),
+  'spo2': (label: tr('Oxygen (SpO2)'), unit: '%'),
+  'steps': (label: tr('Steps'), unit: 'steps'),
+  'sleep': (label: tr('Sleep'), unit: 'hours'),
 };
 
 /// Health record (auto-built), PDF/QR export, vitals, trends and risk.

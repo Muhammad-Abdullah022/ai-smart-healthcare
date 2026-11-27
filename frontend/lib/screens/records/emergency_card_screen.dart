@@ -10,6 +10,7 @@ import '../../services/entries_repository.dart';
 import '../../widgets/feature_page.dart';
 import '../../widgets/section_card.dart';
 import '../modules/feature_form_screen.dart';
+import '../../core/i18n/lang.dart';
 
 /// Feature 44: emergency medical passport. The QR holds plain text only
 /// (no link, no login), with exactly the fields the user chose to show.
@@ -58,7 +59,7 @@ class _EmergencyCardScreenState extends State<EmergencyCardScreen> {
   Widget build(BuildContext context) {
     final module = moduleOf(44);
     return FeaturePage(
-      title: 'Emergency medical card',
+      title: tr('Emergency medical card'),
       purpose: 'Show this QR to doctors or rescuers. It contains only what you choose.',
       icon: Icons.qr_code_2,
       color: module.color,
@@ -68,9 +69,9 @@ class _EmergencyCardScreenState extends State<EmergencyCardScreen> {
           future: _future,
           builder: (context, snap) {
             if (snap.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator(color: AppColors.accent));
+              return Center(child: CircularProgressIndicator(color: AppColors.accent));
             }
-            if (snap.hasError) return const Text('Could not load your card. Pull down to try again.');
+            if (snap.hasError) return Text(tr('Could not load your card. Pull down to try again.'));
             final (profile, prefs) = snap.data!;
             final text = _cardText(profile, prefs);
             return Column(
@@ -83,9 +84,9 @@ class _EmergencyCardScreenState extends State<EmergencyCardScreen> {
                       QrImageView(data: text, size: 220, backgroundColor: Colors.white),
                       const SizedBox(height: 16),
                       Text(profile.fullName,
-                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.primary)),
                       const SizedBox(height: 4),
-                      const Text('Scan with any phone camera',
+                      Text(tr('Scan with any phone camera'),
                           style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
                     ],
                   ),
@@ -97,7 +98,7 @@ class _EmergencyCardScreenState extends State<EmergencyCardScreen> {
                 const SizedBox(height: 16),
                 OutlinedButton.icon(
                   icon: const Icon(Icons.tune),
-                  label: const Text('Choose what the card shows'),
+                  label: Text(tr('Choose what the card shows')),
                   onPressed: () async {
                     await Navigator.of(context)
                         .push(MaterialPageRoute(builder: (_) => const FeatureFormScreen(number: 44)));

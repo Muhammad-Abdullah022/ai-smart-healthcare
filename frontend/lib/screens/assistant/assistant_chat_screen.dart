@@ -19,6 +19,7 @@ import '../symptoms/symptom_checker_screen.dart';
 import '../symptoms/symptom_history_screen.dart';
 import 'chat_history_screen.dart';
 import 'voice_settings_sheet.dart';
+import '../../core/i18n/lang.dart';
 
 /// One item in the chat list.
 class _Item {
@@ -343,8 +344,8 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
     if (ok) {
       setState(() => _listening = true);
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Voice input is not available here. Please allow the microphone, or type your message.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(tr('Voice input is not available here. Please allow the microphone, or type your message.'))));
     }
   }
 
@@ -383,34 +384,34 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
       builder: (ctx) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           ListTile(
-            leading: const Icon(Icons.upload_file_outlined, color: AppColors.accent),
-            title: const Text('Upload a medical report'),
-            subtitle: const Text('Photo or PDF — the AI explains it'),
+            leading: Icon(Icons.upload_file_outlined, color: AppColors.accent),
+            title: Text(tr('Upload a medical report')),
+            subtitle: Text(tr('Photo or PDF — the AI explains it')),
             onTap: () {
               Navigator.pop(ctx);
               _uploadReport();
             },
           ),
           ListTile(
-            leading: const Icon(Icons.compare_arrows, color: AppColors.accent),
-            title: const Text('Compare old vs new report'),
+            leading: Icon(Icons.compare_arrows, color: AppColors.accent),
+            title: Text(tr('Compare old vs new report')),
             onTap: () {
               Navigator.pop(ctx);
               _openCompare();
             },
           ),
           ListTile(
-            leading: const Icon(Icons.folder_open_outlined, color: AppColors.accent),
-            title: const Text('My reports'),
+            leading: Icon(Icons.folder_open_outlined, color: AppColors.accent),
+            title: Text(tr('My reports')),
             onTap: () {
               Navigator.pop(ctx);
               Navigator.of(context).push(MaterialPageRoute(builder: (_) => ReportsScreen(repository: _reports)));
             },
           ),
           ListTile(
-            leading: const Icon(Icons.sick_outlined, color: AppColors.accent),
-            title: const Text('Check my symptoms'),
-            subtitle: const Text('Questions → triage, possible causes, doctor and tests'),
+            leading: Icon(Icons.sick_outlined, color: AppColors.accent),
+            title: Text(tr('Check my symptoms')),
+            subtitle: Text(tr('Questions → triage, possible causes, doctor and tests')),
             onTap: () {
               Navigator.pop(ctx);
               if (_lang == null) return;
@@ -419,8 +420,8 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
             },
           ),
           ListTile(
-            leading: const Icon(Icons.history_edu_outlined, color: AppColors.accent),
-            title: const Text('Past symptom checks'),
+            leading: Icon(Icons.history_edu_outlined, color: AppColors.accent),
+            title: Text(tr('Past symptom checks')),
             onTap: () {
               Navigator.pop(ctx);
               Navigator.of(context)
@@ -465,10 +466,10 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
     final hasText = _input.text.trim().isNotEmpty;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Health assistant'),
+        title: Text(tr('Health assistant')),
         actions: [
           IconButton(
-            tooltip: 'Voice settings',
+            tooltip: tr('Voice settings'),
             icon: Icon(_speak ? Icons.volume_up_outlined : Icons.volume_off_outlined),
             onPressed: () => showVoiceSettings(
               context,
@@ -482,13 +483,13 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
             ),
           ),
           IconButton(
-            tooltip: 'Chat history',
+            tooltip: tr('Chat history'),
             icon: const Icon(Icons.history),
             onPressed: () => Navigator.of(context)
                 .push(MaterialPageRoute(builder: (_) => ChatHistoryScreen(repository: _repo, reports: _reports))),
           ),
           if (_chatId != null || lang != null)
-            IconButton(tooltip: 'New chat', icon: const Icon(Icons.add_comment_outlined), onPressed: _busy ? null : _newChat),
+            IconButton(tooltip: tr('New chat'), icon: const Icon(Icons.add_comment_outlined), onPressed: _busy ? null : _newChat),
         ],
       ),
       body: Column(children: [
@@ -504,9 +505,9 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
                   ],
                 ),
         ),
-        const Padding(
+        Padding(
           padding: EdgeInsets.symmetric(horizontal: 20),
-          child: Text('Health information only, not a diagnosis or prescription. Emergency: 1122',
+          child: Text(tr('Health information only, not a diagnosis or prescription. Emergency: 1122'),
               style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
         ),
         SafeArea(
@@ -515,8 +516,8 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
             padding: const EdgeInsets.fromLTRB(8, 8, 12, 12),
             child: Row(children: [
               IconButton(
-                tooltip: 'Reports and tools',
-                icon: const Icon(Icons.add_circle_outline, color: AppColors.primary),
+                tooltip: tr('Reports and tools'),
+                icon: Icon(Icons.add_circle_outline, color: AppColors.primary),
                 onPressed: _busy ? null : _showTools,
               ),
               Expanded(
@@ -542,9 +543,9 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
                       filled: true,
                       fillColor: _listening ? AppColors.accentTint : Colors.white,
                       border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(24), borderSide: const BorderSide(color: AppColors.border)),
+                          borderRadius: BorderRadius.circular(24), borderSide: BorderSide(color: AppColors.border)),
                       enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(24), borderSide: const BorderSide(color: AppColors.border)),
+                          borderRadius: BorderRadius.circular(24), borderSide: BorderSide(color: AppColors.border)),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
                     ),
                   ),
@@ -553,8 +554,8 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
               const SizedBox(width: 8),
               if (hasText && !_listening)
                 IconButton.filled(
-                  tooltip: 'Send',
-                  style: IconButton.styleFrom(backgroundColor: AppColors.primary, minimumSize: const Size(48, 48)),
+                  tooltip: tr('Send'),
+                  style: IconButton.styleFrom(backgroundColor: AppColors.header, minimumSize: const Size(48, 48)),
                   onPressed: canType ? _send : null,
                   icon: const Icon(Icons.send_rounded, color: Colors.white),
                 )
@@ -587,9 +588,9 @@ class _LanguageChips extends StatelessWidget {
         for (final l in chatLanguages)
           ActionChip(
             label: Text(l.label, style: const TextStyle(fontWeight: FontWeight.w600)),
-            avatar: const Icon(Icons.translate, size: 18, color: AppColors.accent),
-            backgroundColor: Colors.white,
-            side: const BorderSide(color: AppColors.accent),
+            avatar: Icon(Icons.translate, size: 18, color: AppColors.accent),
+            backgroundColor: AppColors.card,
+            side: BorderSide(color: AppColors.accent),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
             onPressed: () => onPick(l),
           ),
@@ -626,7 +627,7 @@ class _Bubble extends StatelessWidget {
             bottomLeft: Radius.circular(user ? 18 : 4),
             bottomRight: Radius.circular(user ? 4 : 18),
           ),
-          border: user ? null : Border.all(color: item.emergency ? AppColors.critical : const Color(0xFFE2E8EC)),
+          border: user ? null : Border.all(color: item.emergency ? AppColors.critical : AppColors.border),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Flexible(
@@ -645,7 +646,7 @@ class _Bubble extends StatelessWidget {
             InkWell(
               borderRadius: BorderRadius.circular(14),
               onTap: onSpeak,
-              child: const Padding(
+              child: Padding(
                 padding: EdgeInsets.all(4),
                 child: Icon(Icons.volume_up_outlined, size: 18, color: AppColors.textMuted),
               ),
@@ -667,9 +668,9 @@ class _Typing extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.accent)),
+          SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.accent)),
           const SizedBox(width: 10),
-          Flexible(child: Text(text, style: const TextStyle(color: AppColors.textMuted))),
+          Flexible(child: Text(text, style: TextStyle(color: AppColors.textMuted))),
         ]),
       ),
     );

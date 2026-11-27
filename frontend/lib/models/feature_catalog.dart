@@ -24,8 +24,7 @@ class HealthModule {
     required this.title,
     required this.subtitle,
     required this.icon,
-    required this.color,
-    required this.tint,
+    required this.palette,
     required this.features,
   });
 
@@ -33,9 +32,23 @@ class HealthModule {
   final String title;
   final String subtitle;
   final IconData icon;
-  final Color color;
-  final Color tint;
+  /// diagnosis | mind | medicine | records — the colours follow the light / dark theme.
+  final String palette;
   final List<HealthFeature> features;
+
+  Color get color => switch (palette) {
+        'mind' => AppColors.mind,
+        'medicine' => AppColors.medicine,
+        'records' => AppColors.records,
+        _ => AppColors.diagnosis,
+      };
+
+  Color get tint => switch (palette) {
+        'mind' => AppColors.mindTint,
+        'medicine' => AppColors.medicineTint,
+        'records' => AppColors.recordsTint,
+        _ => AppColors.diagnosisTint,
+      };
 }
 
 const _labData = 'Sourced Punjab lab data (PHC directory and labs\' own price lists); coverage is partial.';
@@ -47,8 +60,7 @@ const List<HealthModule> healthModules = [
     title: 'AI Diagnosis & Medical Assistance',
     subtitle: 'Symptoms, triage, reports, doctors, SOS',
     icon: Icons.medical_services_outlined,
-    color: AppColors.diagnosis,
-    tint: AppColors.diagnosisTint,
+    palette: 'diagnosis',
     features: [
       HealthFeature(1, 'AI Symptom Checker', Icons.sick_outlined, status: FeatureStatus.available),
       HealthFeature(2, 'Adaptive Cross-Questioning', Icons.quiz_outlined, status: FeatureStatus.available),
@@ -80,8 +92,7 @@ const List<HealthModule> healthModules = [
     title: 'Mental Health & Stress',
     subtitle: 'MindEase chat, PHQ-9/GAD-7 check, wellness plan, mood tracker',
     icon: Icons.self_improvement,
-    color: AppColors.mind,
-    tint: AppColors.mindTint,
+    palette: 'mind',
     features: [
       HealthFeature(16, 'Depression & Anxiety Check (PHQ-9 / GAD-7)', Icons.psychology_outlined, status: FeatureStatus.available),
       HealthFeature(17, 'MindEase Companion Chat', Icons.chat_bubble_outline, status: FeatureStatus.available),
@@ -102,8 +113,7 @@ const List<HealthModule> healthModules = [
     title: 'Medicine & Pharmacy',
     subtitle: 'Prescriptions, reminders, safety checks',
     icon: Icons.medication_outlined,
-    color: AppColors.medicine,
-    tint: AppColors.medicineTint,
+    palette: 'medicine',
     features: [
       HealthFeature(26, 'Prescription & Handwriting Reader', Icons.receipt_long_outlined,
           status: FeatureStatus.available),
@@ -129,8 +139,7 @@ const List<HealthModule> healthModules = [
     title: 'Health Records & Patient Care',
     subtitle: 'Health record, risk, trends, smartwatch',
     icon: Icons.folder_shared_outlined,
-    color: AppColors.records,
-    tint: AppColors.recordsTint,
+    palette: 'records',
     features: [
       HealthFeature(38, 'My Health Record (history, PDF & QR)', Icons.folder_open_outlined,
           status: FeatureStatus.available),

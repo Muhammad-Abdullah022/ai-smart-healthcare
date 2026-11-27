@@ -7,6 +7,7 @@ import '../../providers/auth_provider.dart';
 import '../../services/api_client.dart';
 import '../../services/lab_repository.dart';
 import '../../widgets/state_views.dart';
+import '../../core/i18n/lang.dart';
 
 /// After a symptom check: each suggested test in English, and labs in the user's city
 /// with their published prices (cheapest first). Only sourced data, with source and date.
@@ -107,9 +108,9 @@ class _LabOptionsScreenState extends State<LabOptionsScreen> {
               : _future == null
                   ? EmptyView(
                       icon: Icons.location_city_outlined,
-                      title: 'Choose your city',
-                      message: 'We show labs and prices for your city.',
-                      actionLabel: 'Choose city',
+                      title: tr('Choose your city'),
+                      message: tr('We show labs and prices for your city.'),
+                      actionLabel: tr('Choose city'),
                       onAction: _pickCity,
                     )
                   : FutureBuilder<LabOptions>(
@@ -137,19 +138,19 @@ class _LabOptionsScreenState extends State<LabOptionsScreen> {
         if (o.otherLabs.isNotEmpty) ...[
           const SizedBox(height: 4),
           Text('More labs in ${o.city}',
-              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: AppColors.primary)),
+              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: AppColors.primary)),
           const SizedBox(height: 2),
-          const Text('These labs have not published a price — call to ask.',
+          Text(tr('These labs have not published a price — call to ask.'),
               style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
           const SizedBox(height: 10),
           Container(
             decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppColors.card,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: const Color(0xFFE2E8EC))),
+                border: Border.all(color: AppColors.border)),
             child: Column(children: [
               for (var i = 0; i < o.otherLabs.length; i++) ...[
-                if (i > 0) const Divider(height: 1, indent: 16, endIndent: 16, color: Color(0xFFEDF1F4)),
+                if (i > 0) Divider(height: 1, indent: 16, endIndent: 16, color: AppColors.border),
                 _LabRow(offer: o.otherLabs[i], priceText: 'Ask price'),
               ],
             ]),
@@ -173,7 +174,7 @@ class _LabOptionsScreenState extends State<LabOptionsScreen> {
             ),
           ),
         const SizedBox(height: 12),
-        const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Icon(Icons.info_outline, size: 16, color: AppColors.textMuted),
           SizedBox(width: 6),
           Expanded(
@@ -201,9 +202,9 @@ class _TestCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE2E8EC)),
+        border: Border.all(color: AppColors.border),
         boxShadow: const [BoxShadow(color: Color(0x0A1B4332), blurRadius: 14, offset: Offset(0, 4))],
       ),
       clipBehavior: Clip.antiAlias,
@@ -215,14 +216,14 @@ class _TestCard extends StatelessWidget {
             Container(
               width: 38,
               height: 38,
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
-              child: const Icon(Icons.biotech_outlined, color: AppColors.diagnosis, size: 22),
+              decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(12)),
+              child: Icon(Icons.biotech_outlined, color: AppColors.diagnosis, size: 22),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(test.nameEn,
-                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: AppColors.primary)),
+                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: AppColors.primary)),
                 const SizedBox(height: 2),
                 Text(
                   [
@@ -230,21 +231,21 @@ class _TestCard extends StatelessWidget {
                     if (cheapest == null && demoCount == 0) 'No published price in $city yet',
                     if (demoCount > 0) '$demoCount estimated price${demoCount == 1 ? '' : 's'}',
                   ].join(' · '),
-                  style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
+                  style: TextStyle(fontSize: 13, color: AppColors.textMuted),
                 ),
               ]),
             ),
           ]),
         ),
         if (test.offers.isEmpty)
-          const Padding(
+          Padding(
             padding: EdgeInsets.fromLTRB(16, 14, 16, 16),
-            child: Text('Ask the labs listed below for this test\'s price.',
+            child: Text(tr('Ask the labs listed below for this test\'s price.'),
                 style: TextStyle(color: AppColors.textMuted)),
           )
         else
           for (var i = 0; i < test.offers.length; i++) ...[
-            if (i > 0) const Divider(height: 1, indent: 16, endIndent: 16, color: Color(0xFFEDF1F4)),
+            if (i > 0) Divider(height: 1, indent: 16, endIndent: 16, color: AppColors.border),
             _LabRow(
               offer: test.offers[i],
               priceText: test.offers[i].price == null ? 'Ask price' : rs(test.offers[i].price!),
@@ -286,7 +287,7 @@ class _LabRow extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(o.lab, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-            if (o.branch.isNotEmpty) Text(o.branch, style: const TextStyle(color: AppColors.textMuted)),
+            if (o.branch.isNotEmpty) Text(o.branch, style: TextStyle(color: AppColors.textMuted)),
             const SizedBox(height: 12),
             if (o.publishedName.isNotEmpty) _kv('Lab calls this test', o.publishedName),
             if (o.address.isNotEmpty && !o.addressDemo) _kv('Address', _cleanAddress(o.address)),
@@ -295,7 +296,7 @@ class _LabRow extends StatelessWidget {
             if (o.sourceUrl.isNotEmpty)
               _kv('Source', '${Uri.tryParse(o.sourceUrl)?.host ?? o.sourceUrl} · checked ${o.checked}'),
             const SizedBox(height: 6),
-            const Text('Prices can change — please confirm with the lab before you go.',
+            Text(tr('Prices can change — please confirm with the lab before you go.'),
                 style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
           ]),
         ),
@@ -306,7 +307,7 @@ class _LabRow extends StatelessWidget {
   static Widget _kv(String k, String v) => Padding(
         padding: const EdgeInsets.only(bottom: 10),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(k, style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+          Text(k, style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
           SelectableText(v, style: const TextStyle(fontSize: 14)),
         ]),
       );
@@ -323,7 +324,7 @@ class _LabRow extends StatelessWidget {
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           CircleAvatar(
             radius: 20,
-            backgroundColor: gov ? const Color(0xFFE3F4EA) : AppColors.primaryTint,
+            backgroundColor: gov ? AppColors.mint : AppColors.primaryTint,
             child: Text(initials,
                 style: TextStyle(fontWeight: FontWeight.w800, color: gov ? AppColors.success : AppColors.primary)),
           ),
@@ -333,9 +334,9 @@ class _LabRow extends StatelessWidget {
               Text(o.lab, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
               const SizedBox(height: 4),
               Wrap(spacing: 6, runSpacing: 4, children: [
-                if (best && !o.demo) const _Tag('Lowest price', AppColors.success, Color(0xFFE3F4EA)),
+                if (best && !o.demo) _Tag('Lowest price', AppColors.success, AppColors.mint),
                 if (o.branches > 1) _Tag('${o.branches} branches', AppColors.primary, AppColors.primaryTint),
-                if (gov) const _Tag('Government', AppColors.success, Color(0xFFE3F4EA)),
+                if (gov) _Tag('Government', AppColors.success, AppColors.mint),
               ]),
             ]),
           ),
@@ -350,23 +351,23 @@ class _LabRow extends StatelessWidget {
                           ? AppColors.textMuted
                           : (o.demo ? AppColors.primary : AppColors.success))),
               if (o.demo && o.price != null)
-                const Text('approx.', style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
+                Text(tr('approx.'), style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
               if (o.discountPrice != null)
                 Text('Rs ${o.discountPrice!.toStringAsFixed(0)} online',
-                    style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
+                    style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
             ]),
         ]),
         if (area.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(left: 52, top: 8),
             child: Row(children: [
-              const Icon(Icons.place_outlined, size: 15, color: AppColors.textMuted),
+              Icon(Icons.place_outlined, size: 15, color: AppColors.textMuted),
               const SizedBox(width: 4),
               Expanded(
                 child: Text((o.branches > 1 ? '$area  (+${o.branches - 1} more)' : area),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
+                    style: TextStyle(fontSize: 13, color: AppColors.textMuted)),
               ),
             ]),
           ),
@@ -383,7 +384,7 @@ class _LabRow extends StatelessWidget {
             TextButton.icon(
               style: TextButton.styleFrom(visualDensity: VisualDensity.compact, foregroundColor: AppColors.textMuted),
               icon: const Icon(Icons.info_outline, size: 16),
-              label: const Text('Details'),
+              label: Text(tr('Details')),
               onPressed: () => _details(context),
             ),
           ]),
@@ -423,12 +424,12 @@ class _CityPickerScreenState extends State<CityPickerScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Your city')),
+      appBar: AppBar(title: Text(tr('Your city'))),
       body: FutureBuilder<List<CityOption>>(
         future: _future,
         builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done) return const LoadingView();
-          if (snap.hasError) return const ErrorView(message: 'Could not load cities.');
+          if (snap.hasError) return ErrorView(message: tr('Could not load cities.'));
           final list = snap.data!
               .where((c) => _q.isEmpty || '${c.city} ${c.district}'.toLowerCase().contains(_q.toLowerCase()))
               .toList();
@@ -437,7 +438,7 @@ class _CityPickerScreenState extends State<CityPickerScreen> {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
               child: TextField(
                 autofocus: true,
-                decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Search city or tehsil'),
+                decoration: InputDecoration(prefixIcon: Icon(Icons.search), hintText: tr('Search city or tehsil')),
                 onChanged: (v) => setState(() => _q = v),
               ),
             ),
@@ -491,7 +492,7 @@ class _AllLabsScreenState extends State<AllLabsScreen> {
             TextButton.icon(
               onPressed: widget.onChangeCity,
               icon: const Icon(Icons.location_on_outlined, size: 18),
-              label: const Text('Change city'),
+              label: Text(tr('Change city')),
             ),
         ],
       ),
@@ -499,7 +500,7 @@ class _AllLabsScreenState extends State<AllLabsScreen> {
         future: _future,
         builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done) return const LoadingView();
-          if (snap.hasError) return const ErrorView(message: 'Could not load labs.');
+          if (snap.hasError) return ErrorView(message: tr('Could not load labs.'));
           final q = _q.toLowerCase();
           final list = snap.data!.otherLabs
               .where((l) => q.isEmpty || '${l.lab} ${l.branch} ${l.address}'.toLowerCase().contains(q))
@@ -508,7 +509,7 @@ class _AllLabsScreenState extends State<AllLabsScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
               child: TextField(
-                decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Search lab name or area'),
+                decoration: InputDecoration(prefixIcon: Icon(Icons.search), hintText: tr('Search lab name or area')),
                 onChanged: (v) => setState(() => _q = v),
               ),
             ),
@@ -517,13 +518,13 @@ class _AllLabsScreenState extends State<AllLabsScreen> {
               child: Text('${list.length} labs · registered with the Punjab Healthcare Commission and other sources. '
                   'Where a lab has not published a phone or street address, none is shown. '
                   'To compare test prices, use Lab Test Price Comparison.',
-                  style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                  style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
             ),
             Expanded(
               child: ListView.separated(
                 padding: const EdgeInsets.only(bottom: 24),
                 itemCount: list.length,
-                separatorBuilder: (_, __) => const Divider(height: 1, color: Color(0xFFEDF1F4)),
+                separatorBuilder: (_, __) => Divider(height: 1, color: AppColors.border),
                 itemBuilder: (_, i) => _LabRow(offer: list[i], priceText: ''),
               ),
             ),
