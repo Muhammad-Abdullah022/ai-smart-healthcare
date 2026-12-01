@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -24,9 +26,19 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
   late final Animation<double> _logo = CurvedAnimation(parent: _intro, curve: const Interval(0, 0.7, curve: Curves.easeOutBack));
   late final Animation<double> _text = CurvedAnimation(parent: _intro, curve: const Interval(0.35, 1, curve: Curves.easeOut));
 
+  String? _wait;
+  Timer? _t1;
+  Timer? _t2;
+
   @override
   void initState() {
     super.initState();
+    _t1 = Timer(const Duration(seconds: 6), () {
+      if (mounted) setState(() => _wait = tr('Connecting to the server…'));
+    });
+    _t2 = Timer(const Duration(seconds: 14), () {
+      if (mounted) setState(() => _wait = tr('Waking up the online server. The first open can take up to a minute.'));
+    });
     // Show the splash for a moment, then check the saved login (the router then moves on).
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Future.delayed(const Duration(milliseconds: 1900), () {
@@ -37,6 +49,8 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
 
   @override
   void dispose() {
+    _t1?.cancel();
+    _t2?.cancel();
     _intro.dispose();
     _pulse.dispose();
     super.dispose();
@@ -143,6 +157,12 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
                     ),
                     const Spacer(flex: 6),
                     _Dots(controller: _pulse),
+                    if (_wait != null) ...[
+                      const SizedBox(height: 14),
+                      Text(_wait!,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: Colors.white.withAlpha(230), fontSize: 13.5)),
+                    ],
                     const SizedBox(height: 16),
                     Text(
                       tr('Symptoms  •  Labs  •  Doctors  •  Wellness'),

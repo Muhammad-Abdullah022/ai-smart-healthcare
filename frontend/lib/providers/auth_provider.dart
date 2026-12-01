@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -26,24 +28,45 @@ class AuthProvider extends ChangeNotifier {
   AuthRepository get repository => _repo;
 
   /// Runs once on the splash screen.
+  /// Always ends by leaving the splash screen, whatever goes wrong.
   Future<void> initialize() async {
-    final prefs = await SharedPreferences.getInstance();
-    onboardingSeen = prefs.getBool(_onboardingKey) ?? false;
-    final token = await _repo.api.tokens.readAccessToken();
-    if (token == null) {
-      status = AuthStatus.unauthenticated;
-    } else {
+    try {
       try {
-        user = await _repo.me();
-        status = AuthStatus.authenticated;
-        _startLive();
-      } on ApiException catch (e) {
-        // Offline with saved tokens: keep the user out until the server is reachable.
-        status = AuthStatus.unauthenticated;
-        if (e.code != 'offline') await _repo.api.tokens.clear();
+        final prefs = await SharedPreferences.getInstance();
+        onboardingSeen = prefs.getBool(_onboardingKey) ?? false;
+      } catch (_) {}
+      String? token;
+      try {
+        token = await _repo.api.tokens.readAccessToken();
+      } catch (_) {
+        // Saved login unreadable (e.g. app reinstalled): forget it and log in again.
+        try {
+          await _repo.api.tokens.clear();
+        } catch (_) {}
       }
+      if (token == null) {
+        status = AuthStatus.unauthenticated;
+        // Find / wake the server in the background, so the login button answers quickly.
+        unawaited(_repo.api.pickServer());
+      } else {
+        await _repo.api.pickServer();
+        try {
+          user = await _repo.me();
+          status = AuthStatus.authenticated;
+          _startLive();
+        } on ApiException catch (e) {
+          // Offline with saved tokens: keep the user out until the server is reachable.
+          status = AuthStatus.unauthenticated;
+          if (e.code != 'offline' && e.code != 'timeout') await _repo.api.tokens.clear();
+        }
+      }
+    } catch (e) {
+      debugPrint('Start-up check failed: $e');
+      user = null;
+      status = AuthStatus.unauthenticated;
+    } finally {
+      notifyListeners();
     }
-    notifyListeners();
   }
 
   Future<void> completeOnboarding() async {

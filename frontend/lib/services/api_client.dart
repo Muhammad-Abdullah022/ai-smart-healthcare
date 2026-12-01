@@ -61,13 +61,45 @@ class ApiClient {
   }
 
   /// Is a backend answering at [url]? Used by the "Server address" screen.
-  Future<bool> ping(String url) async {
+  Future<bool> ping(String url, {Duration timeout = const Duration(seconds: 5)}) async {
     try {
-      final r = await _http.get(Uri.parse('$url/health')).timeout(const Duration(seconds: 5));
+      final r = await _http.get(Uri.parse('$url/health')).timeout(timeout);
       return r.statusCode == 200;
     } catch (_) {
       return false;
     }
+  }
+
+  /// At app start: use the first address that answers, so an old saved Wi-Fi address (laptop
+  /// switched off) does not keep the app on the splash screen. The free online server can take
+  /// up to a minute to wake up, so it gets a long second chance. Returns false if none answered.
+  Future<bool> pickServer() async {
+    if (_fixedBaseUrl != null) return true;
+    final list = AppConfig.candidates;
+    final quick = {for (final c in list) c: ping(c, timeout: const Duration(seconds: 6))};
+    for (final c in list) {
+      if (await quick[c]!) {
+        AppConfig.useServer(c);
+        return true;
+      }
+    }
+    // Nothing answered quickly: wait longer for any online (https) server to wake up.
+    final slow = [for (final c in list) if (c.startsWith('https://')) c];
+    if (slow.isEmpty) return false;
+    final done = Completer<bool>();
+    var left = slow.length;
+    for (final c in slow) {
+      ping(c, timeout: const Duration(seconds: 75)).then((ok) {
+        if (done.isCompleted) return;
+        if (ok) {
+          AppConfig.useServer(c);
+          done.complete(true);
+        } else if (--left == 0) {
+          done.complete(false);
+        }
+      });
+    }
+    return done.future;
   }
 
   // ---------------- offline mode
@@ -192,6 +224,9 @@ class ApiClient {
       if (!retried && await _switchServer()) {
         return _send(method, path, body: body, auth: auth, retried: true);
       }
+      return _fromCacheOr(method, path, ApiException(_offlineMessage, code: 'offline'));
+    } on Exception {
+      // e.g. a secure-connection (TLS) or network error the http package does not wrap.
       return _fromCacheOr(method, path, ApiException(_offlineMessage, code: 'offline'));
     }
     offline.value = false;

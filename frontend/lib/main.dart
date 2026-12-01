@@ -12,6 +12,28 @@ import 'services/token_storage.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  try {
+    await _start();
+  } catch (e, st) {
+    debugPrint('$e\n$st');
+    runApp(MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Scaffold(
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: SingleChildScrollView(
+              child: Text('The app could not start. Please send this to the developer:\n\n$e',
+                  style: const TextStyle(fontSize: 15)),
+            ),
+          ),
+        ),
+      ),
+    ));
+  }
+}
+
+Future<void> _start() async {
   await AppConfig.load(); // server address chosen in the app, if any
   await AppLock.instance.load(); // fingerprint / face lock, if turned on
   await ThemeController.instance.load(); // light / dark
