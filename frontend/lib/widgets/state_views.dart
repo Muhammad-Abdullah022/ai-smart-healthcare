@@ -28,13 +28,16 @@ class LoadingView extends StatelessWidget {
 
   Widget _capsule() {
     return Center(
-      child: Column(
+      child: SingleChildScrollView(
+        physics: const NeverScrollableScrollPhysics(),
+        child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           const CapsuleLoader(),
           const SizedBox(height: 10),
           Text(message, style: TextStyle(color: AppColors.textMuted)),
         ],
+      ),
       ),
     );
   }
@@ -120,13 +123,26 @@ class _MessageView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: staggered([
-            FloatingIcon(
-              distance: 6,
-              child: CircleAvatar(
-                radius: 36,
-                backgroundColor: iconBackground,
-                child: Icon(icon, size: 36, color: iconColor),
+            // A friendly little scene: the icon floats while small dots circle it.
+            Orbit(
+              radius: 52,
+              seconds: 10,
+              center: FloatingIcon(
+                distance: 6,
+                child: CircleAvatar(
+                  radius: 36,
+                  backgroundColor: iconBackground,
+                  child: Icon(icon, size: 36, color: iconColor),
+                ),
               ),
+              satellites: [
+                for (final (sz, a) in const [(10.0, 0.9), (7.0, 0.55), (12.0, 0.35)])
+                  Container(
+                    width: sz,
+                    height: sz,
+                    decoration: BoxDecoration(color: iconColor.withValues(alpha: a), shape: BoxShape.circle),
+                  ),
+              ],
             ),
             const SizedBox(height: 16),
             Text(title, style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),

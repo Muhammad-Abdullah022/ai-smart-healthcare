@@ -193,7 +193,7 @@ Future<String?> showConsultRequestSheet(BuildContext context,
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setS) => Padding(
         padding: EdgeInsets.fromLTRB(18, 16, 18, MediaQuery.of(ctx).viewInsets.bottom + 20),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             Icon(Icons.forum_outlined, color: AppColors.green),
             const SizedBox(width: 8),
@@ -263,7 +263,7 @@ Future<String?> showConsultRequestSheet(BuildContext context,
               label: Text(tr('Send request')),
             ),
           ),
-        ]),
+        ])),
       ),
     ),
   );

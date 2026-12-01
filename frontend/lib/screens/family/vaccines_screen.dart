@@ -29,68 +29,23 @@ class _VaccinesScreenState extends State<VaccinesScreen> {
   void _reload() => setState(() => _future = _repo.children());
 
   Future<void> _addChild() async {
-    final name = TextEditingController();
-    DateTime? dob;
-    var gender = '';
-    final ok = await showModalBottomSheet<bool>(
+    final added = await showModalBottomSheet<Child>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setS) => Padding(
-          padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.of(ctx).viewInsets.bottom),
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(tr('Add child'), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.deep)),
-            const SizedBox(height: 12),
-            TextField(
-                controller: name,
-                textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(labelText: "Child's name", prefixIcon: Icon(Icons.child_care))),
-            const SizedBox(height: 12),
-            SegmentedButton<String>(
-              segments: [
-                ButtonSegment(value: 'male', label: Text(tr('Boy'))),
-                ButtonSegment(value: 'female', label: Text(tr('Girl'))),
-              ],
-              emptySelectionAllowed: true,
-              selected: {if (gender.isNotEmpty) gender},
-              onSelectionChanged: (s) => setS(() => gender = s.isEmpty ? '' : s.first),
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50)),
-              icon: const Icon(Icons.cake_outlined),
-              label: Text(dob == null ? 'Date of birth' : 'Born ${_d(dob!)}'),
-              onPressed: () async {
-                final now = DateTime.now();
-                final d = await showDatePicker(
-                    context: ctx, initialDate: dob ?? now, firstDate: DateTime(now.year - 17), lastDate: now);
-                if (d != null) setS(() => dob = d);
-              },
-            ),
-            const SizedBox(height: 16),
-            FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: AppColors.accent, minimumSize: const Size.fromHeight(52)),
-              onPressed: () async {
-                if (name.text.trim().isEmpty || dob == null) {
-                  showMessage(ctx, 'Please enter the name and date of birth.', error: true);
-                  return;
-                }
-                try {
-                  await _repo.addChild(name.text.trim(), dob!, gender);
-                  if (ctx.mounted) Navigator.pop(ctx, true);
-                } on ApiException catch (e) {
-                  if (ctx.mounted) showMessage(ctx, e.message, error: true);
-                }
-              },
-              child: Text(tr('Add child')),
-            ),
-          ]),
-        ),
-      ),
+      useSafeArea: true,
+      builder: (_) => _AddChildSheet(repo: _repo),
     );
-    if (ok == true) _reload();
+    if (added == null || !mounted) return;
+    showMessage(context, '${added.name} added ✓');
+    // Open the new child's schedule (the list is sorted youngest first).
+    setState(() {
+      _selectId = added.id;
+      _future = _repo.children();
+    });
   }
+
+  String? _selectId;
 
   Future<void> _toggle(Child c, VaccineDose d) async {
     try {
@@ -98,12 +53,16 @@ class _VaccinesScreenState extends State<VaccinesScreen> {
         await _repo.unmarkGiven(c.id, d.key);
       } else {
         final now = DateTime.now();
+        final today = DateTime(now.year, now.month, now.day);
+        final first = c.dob.isAfter(today) ? today : c.dob;
+        var initial = d.due.isAfter(today) ? today : d.due;
+        if (initial.isBefore(first)) initial = first;
         final on = await showDatePicker(
             context: context,
             helpText: 'When was ${d.vaccine} given?',
-            initialDate: d.due.isAfter(now) ? now : d.due,
-            firstDate: c.dob,
-            lastDate: now);
+            initialDate: initial,
+            firstDate: first,
+            lastDate: today);
         if (on == null) return;
         await _repo.markGiven(c.id, d.key, on);
         if (mounted) celebrate(context, message: '${d.vaccine} ✓');
@@ -111,6 +70,8 @@ class _VaccinesScreenState extends State<VaccinesScreen> {
       _reload();
     } on ApiException catch (e) {
       if (mounted) showMessage(context, e.message, error: true);
+    } catch (_) {
+      if (mounted) showMessage(context, 'Could not save. Please try again.', error: true);
     }
   }
 
@@ -144,6 +105,11 @@ class _VaccinesScreenState extends State<VaccinesScreen> {
               onAction: _addChild,
             );
           }
+          if (_selectId != null) {
+            final at = kids.indexWhere((k) => k.id == _selectId);
+            if (at >= 0) _selected = at;
+            _selectId = null;
+          }
           final i = _selected.clamp(0, kids.length - 1);
           final c = kids[i];
           final groups = <String, List<VaccineDose>>{};
@@ -159,7 +125,7 @@ class _VaccinesScreenState extends State<VaccinesScreen> {
                     Padding(
                       padding: const EdgeInsets.only(right: 8, bottom: 10),
                       child: ChoiceChip(
-                        label: Text(kids[k].name),
+                        label: Text(kids[k].name, overflow: TextOverflow.ellipsis),
                         selected: k == i,
                         showCheckmark: false,
                         selectedColor: AppColors.accent,
@@ -175,9 +141,8 @@ class _VaccinesScreenState extends State<VaccinesScreen> {
             for (final e in groups.entries) ...[
               Padding(
                 padding: const EdgeInsets.fromLTRB(2, 6, 2, 8),
-                child: Row(children: [
+                child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, children: [
                   Text(e.key, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: AppColors.deep)),
-                  const SizedBox(width: 8),
                   Text('· ${_d(e.value.first.due)}', style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
                 ]),
               ),
@@ -191,9 +156,13 @@ class _VaccinesScreenState extends State<VaccinesScreen> {
                 if (await showConfirmDialog(context,
                     title: 'Remove ${c.name}?', message: tr('The vaccination record will be deleted.'),
                     confirmLabel: tr('Remove'), destructive: true)) {
-                  await _repo.deleteChild(c.id);
-                  _selected = 0;
-                  _reload();
+                  try {
+                    await _repo.deleteChild(c.id);
+                    _selected = 0;
+                    _reload();
+                  } on ApiException catch (e) {
+                    if (context.mounted) showMessage(context, e.message, error: true);
+                  }
                 }
               },
               icon: Icon(Icons.delete_outline, color: AppColors.critical, size: 18),
@@ -208,7 +177,7 @@ class _VaccinesScreenState extends State<VaccinesScreen> {
   Widget _header(Child c) {
     final next = c.next;
     final now = DateTime.now();
-    final ageDays = now.difference(c.dob).inDays;
+    final ageDays = now.difference(c.dob).inDays.clamp(0, 100000);
     final age = ageDays < 60
         ? '$ageDays days'
         : ageDays < 730
@@ -233,7 +202,10 @@ class _VaccinesScreenState extends State<VaccinesScreen> {
         const SizedBox(width: 16),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(c.name, style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800)),
+            Text(c.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800)),
             Text('Age $age', style: const TextStyle(color: Colors.white70, fontSize: 12.5)),
             const SizedBox(height: 6),
             if (c.overdue > 0)
@@ -241,6 +213,8 @@ class _VaccinesScreenState extends State<VaccinesScreen> {
                   style: const TextStyle(color: Color(0xFFFFC9C9), fontWeight: FontWeight.w700))
             else if (next != null)
               Text('Next: ${next.vaccine} · ${_d(next.due)}',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13))
             else
               Text(tr('All routine vaccines done 🎉'), style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
@@ -275,5 +249,137 @@ class _VaccinesScreenState extends State<VaccinesScreen> {
             : Text(tr('Mark given'), style: TextStyle(color: AppColors.accent, fontWeight: FontWeight.w700, fontSize: 12.5)),
       ),
     ));
+  }
+}
+
+/// "Add child" form. Scrolls above the keyboard on small phones, shows errors inside the sheet
+/// (a snackbar would be hidden behind it) and cannot be sent twice.
+class _AddChildSheet extends StatefulWidget {
+  const _AddChildSheet({required this.repo});
+
+  final CareRepository repo;
+
+  @override
+  State<_AddChildSheet> createState() => _AddChildSheetState();
+}
+
+class _AddChildSheetState extends State<_AddChildSheet> {
+  final _name = TextEditingController();
+  DateTime? _dob;
+  String _gender = '';
+  bool _saving = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickDob() async {
+    FocusScope.of(context).unfocus();
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final d = await showDatePicker(
+      context: context,
+      helpText: 'Date of birth',
+      initialDate: _dob ?? today,
+      firstDate: DateTime(today.year - 17, today.month, today.day),
+      lastDate: today,
+    );
+    if (d != null && mounted) setState(() => _dob = d);
+  }
+
+  Future<void> _save() async {
+    final name = _name.text.trim().replaceAll(RegExp(r'\s+'), ' ');
+    if (name.isEmpty) {
+      setState(() => _error = "Please enter the child's name.");
+      return;
+    }
+    if (_dob == null) {
+      setState(() => _error = 'Please choose the date of birth.');
+      return;
+    }
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      final child = await widget.repo.addChild(name, _dob!, _gender);
+      if (mounted) Navigator.pop(context, child);
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    } catch (_) {
+      if (mounted) setState(() => _error = 'Could not add the child. Please try again.');
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(tr('Add child'), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.deep)),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _name,
+            enabled: !_saving,
+            maxLength: 60,
+            textCapitalization: TextCapitalization.words,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => _dob == null ? _pickDob() : _save(),
+            onChanged: (_) {
+              if (_error != null) setState(() => _error = null);
+            },
+            decoration: const InputDecoration(
+                labelText: "Child's name", prefixIcon: Icon(Icons.child_care), counterText: ''),
+          ),
+          const SizedBox(height: 12),
+          SegmentedButton<String>(
+            segments: [
+              ButtonSegment(value: 'male', label: Text(tr('Boy'))),
+              ButtonSegment(value: 'female', label: Text(tr('Girl'))),
+            ],
+            emptySelectionAllowed: true,
+            selected: {if (_gender.isNotEmpty) _gender},
+            onSelectionChanged: _saving ? null : (s) => setState(() => _gender = s.isEmpty ? '' : s.first),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50)),
+            icon: const Icon(Icons.cake_outlined),
+            label: Text(_dob == null ? 'Date of birth' : 'Born ${_d(_dob!)}'),
+            onPressed: _saving ? null : _pickDob,
+          ),
+          if (_error != null) ...[
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                  color: AppColors.critical.withAlpha(22), borderRadius: BorderRadius.circular(12)),
+              child: Row(children: [
+                Icon(Icons.error_outline, color: AppColors.critical, size: 20),
+                const SizedBox(width: 8),
+                Expanded(child: Text(_error!, style: TextStyle(color: AppColors.critical))),
+              ]),
+            ),
+          ],
+          const SizedBox(height: 16),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppColors.accent, minimumSize: const Size.fromHeight(52)),
+            onPressed: _saving ? null : _save,
+            child: _saving
+                ? const SizedBox(
+                    width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
+                : Text(tr('Add child')),
+          ),
+        ]),
+      ),
+    );
   }
 }

@@ -39,34 +39,32 @@ class _WeeklySummaryScreenState extends State<WeeklySummaryScreen> {
           final med = (s['medicines'] as Map?)?.cast<String, dynamic>() ?? {};
           final pct = (med['percent_taken'] as num?)?.toInt();
           return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 32), children: [
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(colors: [AppColors.header, AppColors.primaryDeep]),
-                borderRadius: BorderRadius.circular(24),
-              ),
-              child: Row(children: [
-                AnimatedRing(
-                  size: 84,
+            LivingGradient(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+              colors: [AppColors.header, AppColors.primaryDeep, AppColors.header],
+              borderRadius: BorderRadius.circular(24),
+              child: Column(children: [
+                Text('${s['from']} → ${s['to']}', style: const TextStyle(color: Colors.white70, fontSize: 12.5)),
+                const SizedBox(height: 10),
+                // Speedometer: how many of this week's doses were taken.
+                ScoreDial(
                   value: pct == null ? 0 : pct / 100,
+                  label: pct == null ? 'no doses logged' : '% medicines taken',
                   color: AppColors.softGreen,
                   track: Colors.white24,
-                  child: pct == null
-                      ? const Text('–', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800))
-                      : AnimatedCount(
-                          value: pct,
-                          suffix: '%',
-                          style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)),
+                  labelColor: Colors.white70,
+                  size: 200,
                 ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('${s['from']} → ${s['to']}', style: const TextStyle(color: Colors.white70, fontSize: 12.5)),
-                    const SizedBox(height: 4),
-                    Text(pct == null ? 'No medicine doses logged' : 'Medicines taken on time',
-                        style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800)),
-                  ]),
-                ),
+                const SizedBox(height: 6),
+                Text(
+                    pct == null
+                        ? 'No medicine doses logged'
+                        : pct >= 90
+                            ? 'Excellent week! 🎉'
+                            : pct >= 70
+                                ? 'Good — a few doses were missed'
+                                : 'Many doses were missed — set reminders',
+                    style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800)),
               ]),
             ),
             const SizedBox(height: 16),

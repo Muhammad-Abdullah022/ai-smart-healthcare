@@ -17,6 +17,7 @@ Future<void> showChangePasswordDialog(BuildContext context, {bool forced = false
     barrierDismissible: !forced,
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setS) => AlertDialog(
+        scrollable: true,
         title: Text(forced ? 'Set your own password' : 'Change password'),
         content: Form(
           key: form,

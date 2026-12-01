@@ -18,7 +18,8 @@ class AppConfig {
   static const String _override = String.fromEnvironment('API_BASE_URL');
   static const String _lanServer = String.fromEnvironment('LAN_SERVER');
   static const String _localhost = 'http://localhost:8000';
-  static const Duration requestTimeout = Duration(seconds: 45);
+  // Long enough for the free online server to wake up (it sleeps after 15 idle minutes).
+  static const Duration requestTimeout = Duration(seconds: 90);
   static const _prefsKey = 'server_address';
 
   /// Address saved in the app by the user (null = automatic).

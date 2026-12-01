@@ -511,6 +511,7 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
           child: Text(tr('Health information only, not a diagnosis or prescription. Emergency: 1122'),
               style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
         ),
+        if (_listening) const RecordingStrip(),
         SafeArea(
           top: false,
           child: Padding(
@@ -542,7 +543,7 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
                               ? lang.listening
                               : lang.hint,
                       filled: true,
-                      fillColor: _listening ? AppColors.accentTint : Colors.white,
+                      fillColor: _listening ? AppColors.accentTint : AppColors.card,
                       border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(24), borderSide: BorderSide(color: AppColors.border)),
                       enabledBorder: OutlineInputBorder(
@@ -609,10 +610,10 @@ class _Bubble extends StatelessWidget {
   Widget build(BuildContext context) {
     final user = item.fromUser;
     final bg = user
-        ? AppColors.primary
+        ? AppColors.header
         : item.emergency || item.isError
             ? AppColors.criticalTint
-            : Colors.white;
+            : AppColors.card;
     final rtl = _urduScript.hasMatch(item.text) && !item.text.contains('Which language');
     return Align(
       alignment: user ? Alignment.centerRight : Alignment.centerLeft,

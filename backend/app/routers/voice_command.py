@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field
 
 from app.deps import get_current_user, get_db
 from app.routers.medicines import todays_doses
-from app.routers.vaccines import doses_for
+from app.routers.vaccines import _mine as _mine_children, doses_for
 
 router = APIRouter(prefix="/assistant", tags=["assistant"])
 
@@ -136,7 +136,7 @@ async def voice_command(body: VoiceCommandIn, user: dict = Depends(get_current_u
             f"Aap ka pichla {label} {val} tha ({day}).")}
 
     if _has(t, *VACCINE):
-        kids = [c async for c in db.children.find({"user_id": user["_id"]})]
+        kids = [c async for c in db.children.find(_mine_children(user))]
         if not kids:
             return {"intent": "vaccine", "route": "/vaccines", "reply": _say(
                 lang, "No child is added yet.", "ابھی کوئی بچہ شامل نہیں۔", "Abhi koi bacha shamil nahi.")}

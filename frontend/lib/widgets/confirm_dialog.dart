@@ -40,6 +40,12 @@ Future<bool> showConfirmDialog(
 
 /// Short message at the bottom of the screen.
 void showMessage(BuildContext context, String message, {bool error = false}) {
+  // Inside a bottom sheet or dialog a snackbar is drawn BEHIND it, so the user never sees the error.
+  // There, show the same message on top of everything instead.
+  if (ModalRoute.of(context) is PopupRoute) {
+    _showOnTop(context, message, error);
+    return;
+  }
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
@@ -58,4 +64,46 @@ void showMessage(BuildContext context, String message, {bool error = false}) {
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
     ));
+}
+
+OverlayEntry? _topMessage;
+
+void _showOnTop(BuildContext context, String message, bool error) {
+  final overlay = Overlay.maybeOf(context, rootOverlay: true);
+  if (overlay == null) return;
+  _topMessage?.remove();
+  late final OverlayEntry entry;
+  entry = OverlayEntry(
+    builder: (ctx) => Positioned(
+      left: 16,
+      right: 16,
+      top: MediaQuery.paddingOf(ctx).top + 12,
+      child: Material(
+        color: error ? AppColors.critical : AppColors.header,
+        elevation: 6,
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: () {
+            if (_topMessage == entry) _topMessage = null;
+            if (entry.mounted) entry.remove();
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(children: [
+              Icon(error ? Icons.error_outline : Icons.check_circle_outline, color: Colors.white),
+              const SizedBox(width: 10),
+              Expanded(child: Text(message, style: const TextStyle(color: Colors.white))),
+            ]),
+          ),
+        ),
+      ),
+    ),
+  );
+  _topMessage = entry;
+  overlay.insert(entry);
+  Future.delayed(const Duration(seconds: 3), () {
+    if (_topMessage == entry) _topMessage = null;
+    if (entry.mounted) entry.remove();
+  });
 }

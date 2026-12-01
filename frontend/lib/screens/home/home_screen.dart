@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -150,6 +152,8 @@ class _Hero extends StatelessWidget {
         children: [
           Row(
             children: [
+              const SkyBadge(size: 22),
+              const SizedBox(width: 6),
               Expanded(
                 child: TypewriterText(greeting, style: const TextStyle(color: Color(0xFFB8C6CF), fontSize: 15)),
               ),
@@ -205,7 +209,8 @@ class _Hero extends StatelessWidget {
                       Icon(missed > 0 ? Icons.error_outline : Icons.medication,
                           size: 18, color: missed > 0 ? const Color(0xFFFCA5A5) : AppColors.accent),
                       const SizedBox(width: 8),
-                      Text(text, style: const TextStyle(color: Colors.white, fontSize: 13)),
+                      Flexible(child: Text(text, style: const TextStyle(color: Colors.white, fontSize: 13))),
+                      if (list.isNotEmpty) _NextDoseCountdown(doses: list),
                     ],
                   ),
                 ),
@@ -311,7 +316,7 @@ class _BannerCard extends StatelessWidget {
       child: Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
-        color: dark ? AppColors.deep : AppColors.mint,
+        color: dark ? AppColors.header : AppColors.mint,
         borderRadius: BorderRadius.circular(18),
         child: InkWell(
           borderRadius: BorderRadius.circular(18),
@@ -422,4 +427,98 @@ class _MiniCard extends StatelessWidget {
     ),
     );
   }
+}
+
+
+/// "· next in 1 h 20 min" — counts down to the next dose; a ticking clock icon.
+class _NextDoseCountdown extends StatefulWidget {
+  const _NextDoseCountdown({required this.doses});
+  final List<Dose> doses;
+
+  @override
+  State<_NextDoseCountdown> createState() => _NextDoseCountdownState();
+}
+
+class _NextDoseCountdownState extends State<_NextDoseCountdown> {
+  Timer? _t;
+
+  @override
+  void initState() {
+    super.initState();
+    _t = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _t?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final now = DateTime.now();
+    Duration? next;
+    for (final d in widget.doses.where((d) => d.status == 'upcoming')) {
+      final p = d.time.split(':');
+      final at = DateTime(now.year, now.month, now.day, int.parse(p[0]), int.parse(p[1]));
+      final diff = at.difference(now);
+      if (!diff.isNegative && (next == null || diff < next)) next = diff;
+    }
+    if (next == null) return const SizedBox.shrink();
+    final h = next.inHours, m = next.inMinutes % 60;
+    final label = h > 0 ? '$h h ${m.toString().padLeft(2, '0')} min' : '$m min';
+    return Padding(
+      padding: const EdgeInsets.only(left: 8),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        const _TickingClock(),
+        const SizedBox(width: 4),
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 300),
+          child: Text(label,
+              key: ValueKey(label),
+              style: const TextStyle(color: Color(0xFFFFC857), fontSize: 12.5, fontWeight: FontWeight.w700)),
+        ),
+      ]),
+    );
+  }
+}
+
+class _TickingClock extends StatefulWidget {
+  const _TickingClock();
+
+  @override
+  State<_TickingClock> createState() => _TickingClockState();
+}
+
+class _TickingClockState extends State<_TickingClock> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 4))..repeat();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => RepaintBoundary(
+        child: SizedBox(
+          width: 16,
+          height: 16,
+          child: Stack(alignment: Alignment.center, children: [
+            const Icon(Icons.circle_outlined, size: 16, color: Color(0xFFFFC857)),
+            RotationTransition(
+              turns: _c,
+              child: Align(
+                alignment: Alignment.center,
+                child: Transform.translate(
+                  offset: const Offset(0, -2.5),
+                  child: Container(width: 1.6, height: 5, color: const Color(0xFFFFC857)),
+                ),
+              ),
+            ),
+          ]),
+        ),
+      );
 }

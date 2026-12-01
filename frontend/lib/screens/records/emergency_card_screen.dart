@@ -11,6 +11,7 @@ import '../../widgets/feature_page.dart';
 import '../../widgets/section_card.dart';
 import '../modules/feature_form_screen.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 /// Feature 44: emergency medical passport. The QR holds plain text only
 /// (no link, no login), with exactly the fields the user chose to show.
@@ -77,18 +78,42 @@ class _EmergencyCardScreenState extends State<EmergencyCardScreen> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SectionCard(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    children: [
-                      QrImageView(data: text, size: 220, backgroundColor: Colors.white),
-                      const SizedBox(height: 16),
+                // Tap the card to turn it over: details on the front, QR on the back.
+                FlipCard(
+                  front: _cardFace(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Row(children: [
+                        const Icon(Icons.emergency_rounded, color: Colors.white),
+                        const SizedBox(width: 8),
+                        const Expanded(
+                          child: Text('EMERGENCY MEDICAL CARD',
+                              style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w800, letterSpacing: 1.2, fontSize: 12)),
+                        ),
+                        Icon(Icons.flip_rounded, color: Colors.white.withValues(alpha: 0.7), size: 18),
+                      ]),
+                      const SizedBox(height: 14),
                       Text(profile.fullName,
-                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.primary)),
-                      const SizedBox(height: 4),
-                      Text(tr('Scan with any phone camera'),
-                          style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
-                    ],
+                          style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 10),
+                      Text(text.split('\n').skip(1).take(6).join('\n'),
+                          style: const TextStyle(color: Colors.white, height: 1.55, fontSize: 13.5)),
+                      const SizedBox(height: 10),
+                      Text('Tap to show QR', style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
+                    ]),
+                  ),
+                  back: SectionCard(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      children: [
+                        QrImageView(data: text, size: 220, backgroundColor: Colors.white),
+                        const SizedBox(height: 16),
+                        Text(profile.fullName,
+                            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                        const SizedBox(height: 4),
+                        Text(tr('Scan with any phone camera'),
+                            style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
+                      ],
+                    ),
                   ),
                 ),
                 const SectionTitle('On this card'),
@@ -112,4 +137,16 @@ class _EmergencyCardScreenState extends State<EmergencyCardScreen> {
       ],
     );
   }
+
+  Widget _cardFace({required Widget child}) => Container(
+        constraints: const BoxConstraints(minHeight: 300),
+        padding: const EdgeInsets.all(22),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(22),
+          gradient: const LinearGradient(
+              colors: [Color(0xFFB91C1C), Color(0xFF7F1D1D)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+          boxShadow: AppColors.softShadow,
+        ),
+        child: child,
+      );
 }

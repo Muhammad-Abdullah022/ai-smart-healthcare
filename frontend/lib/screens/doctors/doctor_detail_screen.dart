@@ -6,6 +6,8 @@ import '../../services/doctor_repository.dart';
 import '../consult/doctor_panel_screens.dart';
 import 'doctors_screens.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
+import '../../services/favorite_doctors.dart';
 
 /// Doctor profile: large avatar on soft circles, name, fee, experience, details and "Get Appointment".
 class DoctorDetailScreen extends StatelessWidget {
@@ -38,7 +40,23 @@ class DoctorDetailScreen extends StatelessWidget {
                       decoration:
                           BoxDecoration(shape: BoxShape.circle, color: AppColors.softGreen.withAlpha(alpha)),
                     ),
-                  DoctorAvatar(doctor: d, size: 150),
+                  Hero(tag: 'doctor-${d.id}', child: DoctorAvatar(doctor: d, size: 150)),
+                  Positioned(
+                    right: 12,
+                    top: 8,
+                    child: Material(
+                      color: AppColors.card,
+                      shape: const CircleBorder(),
+                      elevation: 1,
+                      child: ValueListenableBuilder<Set<String>>(
+                        valueListenable: FavoriteDoctors.instance,
+                        builder: (context, favs, _) => HeartToggle(
+                          on: favs.contains(d.id),
+                          onChanged: (v) => FavoriteDoctors.instance.set(d.id, v),
+                        ),
+                      ),
+                    ),
+                  ),
                   Positioned(
                     left: 12,
                     top: 8,

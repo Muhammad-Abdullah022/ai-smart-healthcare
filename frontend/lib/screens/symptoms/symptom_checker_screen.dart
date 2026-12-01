@@ -262,7 +262,7 @@ class _Bubble extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.78),
         decoration: BoxDecoration(
-          color: user ? AppColors.primary : (msg.isError ? AppColors.criticalTint : Colors.white),
+          color: user ? AppColors.header : (msg.isError ? AppColors.criticalTint : AppColors.card),
           borderRadius: BorderRadius.only(
             topLeft: const Radius.circular(18),
             topRight: const Radius.circular(18),

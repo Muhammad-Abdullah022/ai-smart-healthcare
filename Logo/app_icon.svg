@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+ <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#52B788"/><stop offset="0.55" stop-color="#2D6A4F"/><stop offset="1" stop-color="#1B4332"/></linearGradient>
+ <radialGradient id="shine" cx="0.3" cy="0.2" r="0.7"><stop offset="0" stop-color="#ffffff" stop-opacity="0.18"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+ <clipPath id="h"><path d="M512,840 C300,700 160,570 160,405 C160,282 255,190 372,190 C440,190 490,224 512,272 C534,224 584,190 652,190 C769,190 864,282 864,405 C864,570 724,700 512,840 Z"/></clipPath>
+ <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#0F2A1F" flood-opacity="0.35"/></filter>
+</defs>
+<rect width="1024" height="1024" rx="230" fill="url(#g)"/><rect width="1024" height="1024" rx="230" fill="url(#shine)"/>
+<g transform="translate(133.12 133.12) scale(0.74)">
+ <path d="M512,840 C300,700 160,570 160,405 C160,282 255,190 372,190 C440,190 490,224 512,272 C534,224 584,190 652,190 C769,190 864,282 864,405 C864,570 724,700 512,840 Z" fill="#FFFFFF" filter="url(#sh)"/>
+ <path d="M90,500 L345,500 L395,420 L455,640 L525,330 L590,575 L630,500 L934,500" fill="none" stroke="#FFFFFF" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+ <g clip-path="url(#h)"><path d="M90,500 L345,500 L395,420 L455,640 L525,330 L590,575 L630,500 L934,500" fill="none" stroke="#40916C" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/></g>
+</g>
+</svg>

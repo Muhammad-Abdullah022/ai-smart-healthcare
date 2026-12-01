@@ -13,6 +13,7 @@ import '../../widgets/server_address_dialog.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/section_card.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -224,7 +225,12 @@ class _ThemeRow extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            IconBadge(icon: Icons.dark_mode_outlined, size: 38),
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(color: AppColors.accentTint, borderRadius: BorderRadius.circular(11)),
+              child: Center(child: SunMoon(dark: AppColors.dark)), // sun turns into a moon
+            ),
             const SizedBox(width: 14),
             Expanded(child: Text(tr('Theme'), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600))),
           ]),

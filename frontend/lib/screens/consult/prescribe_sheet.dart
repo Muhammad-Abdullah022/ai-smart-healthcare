@@ -222,7 +222,7 @@ Future<({String urgency, String reason, String date})?> showClinicVisitSheet(Bui
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setS) => Padding(
         padding: EdgeInsets.fromLTRB(18, 16, 18, MediaQuery.of(ctx).viewInsets.bottom + 20),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(tr('Ask patient to visit the clinic'),
               style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: AppColors.deep)),
           const SizedBox(height: 4),
@@ -274,7 +274,7 @@ Future<({String urgency, String reason, String date})?> showClinicVisitSheet(Bui
               label: Text(tr('Send to patient')),
             ),
           ),
-        ]),
+        ])),
       ),
     ),
   );

@@ -11,6 +11,7 @@ import '../../widgets/app_button.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/confirm_dialog.dart';
 import 'auth_header.dart';
+import '../../widgets/motion.dart';
 
 /// Forgot password: 1) email -> a 6-digit code is emailed, 2) code + new password.
 class ForgotPasswordScreen extends StatefulWidget {
@@ -133,6 +134,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     isPassword: true,
                     validator: Validators.password,
                   ),
+                PasswordStrength(controller: _password),
                   AppTextField(
                     label: tr('Confirm password'),
                     controller: _confirm,

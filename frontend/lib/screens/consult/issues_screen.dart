@@ -45,7 +45,7 @@ Future<bool> showReportIssueSheet(BuildContext context, {String? consultationId,
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setS) => Padding(
         padding: EdgeInsets.fromLTRB(18, 16, 18, MediaQuery.of(ctx).viewInsets.bottom + 20),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(tr('Report a problem'), style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: AppColors.deep)),
           const SizedBox(height: 4),
           Text(
@@ -97,7 +97,7 @@ Future<bool> showReportIssueSheet(BuildContext context, {String? consultationId,
               label: Text(tr('Send to admin')),
             ),
           ),
-        ]),
+        ])),
       ),
     ),
   );
@@ -286,6 +286,7 @@ class _IssueThreadScreenState extends State<IssueThreadScreen> {
         ],
       ),
       body: Column(children: [
+        if (MediaQuery.viewInsetsOf(context).bottom == 0)
         Container(
           width: double.infinity,
           color: AppColors.card,

@@ -174,7 +174,7 @@ class _DoctorBookingCardState extends State<DoctorBookingCard> {
               )
             : FilledButton(
                 style: FilledButton.styleFrom(
-                  backgroundColor: d.online ? AppColors.green : AppColors.primary,
+                  backgroundColor: d.online ? AppColors.green : AppColors.header,
                   visualDensity: VisualDensity.compact,
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 ),

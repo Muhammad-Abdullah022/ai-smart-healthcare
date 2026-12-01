@@ -12,6 +12,7 @@ import '../../widgets/error_banner.dart';
 import '../consult/doctor_panel_screens.dart' show DoctorJoinScreen;
 import 'auth_header.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -151,6 +152,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   validator: Validators.password,
                   autofillHints: const [AutofillHints.newPassword],
                 ),
+                PasswordStrength(controller: _password),
                 AppTextField(
                   label: tr('Confirm password'),
                   controller: _confirm,

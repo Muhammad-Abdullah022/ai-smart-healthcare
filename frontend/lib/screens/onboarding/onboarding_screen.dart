@@ -5,22 +5,27 @@ import '../../core/theme/app_colors.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/app_button.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 class _Page {
-  const _Page(this.icon, this.title, this.body);
+  const _Page(this.icon, this.title, this.body, this.orbit);
   final IconData icon;
   final String title;
   final String body;
+  final List<IconData> orbit; // small icons circling the picture
 }
 
 const _pages = [
   _Page(Icons.medical_services_outlined, 'Understand your symptoms',
-      'Describe how you feel and get clear, simple health information and next steps.'),
+      'Describe how you feel and get clear, simple health information and next steps.',
+      [Icons.thermostat_rounded, Icons.psychology_alt_rounded, Icons.biotech_rounded, Icons.forum_rounded]),
   _Page(Icons.medication_outlined, 'Manage medicines & records',
-      'Keep prescriptions, reports and reminders together in one secure place.'),
+      'Keep prescriptions, reports and reminders together in one secure place.',
+      [Icons.alarm_rounded, Icons.receipt_long_rounded, Icons.monitor_heart_rounded, Icons.vaccines_rounded]),
   _Page(Icons.health_and_safety_outlined, 'Your safety comes first',
       'This app does not replace a doctor. In an emergency, call 1122 or go to the nearest '
-          'hospital immediately. Your health data stays private and under your control.'),
+          'hospital immediately. Your health data stays private and under your control.',
+      [Icons.lock_rounded, Icons.fingerprint_rounded, Icons.local_hospital_rounded, Icons.favorite_rounded]),
 ];
 
 /// Three intro pages, shown only on the first launch.
@@ -54,8 +59,19 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final tints = [AppColors.accentTint, AppColors.medicineTint, AppColors.recordsTint];
+    final strong = [AppColors.accent, AppColors.medicine, AppColors.records];
     return Scaffold(
-      body: SafeArea(
+      body: AnimatedContainer(
+        duration: const Duration(milliseconds: 500),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [tints[_index].withValues(alpha: 0.9), AppColors.background],
+          ),
+        ),
+        child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
@@ -74,15 +90,36 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   onPageChanged: (i) => setState(() => _index = i),
                   itemBuilder: (context, i) {
                     final page = _pages[i];
-                    return Column(
+                    // Parallax: text moves a little slower than the page while swiping.
+                    return AnimatedBuilder(
+                      animation: _controller,
+                      builder: (context, child) {
+                        final pos = _controller.hasClients && _controller.position.haveDimensions
+                            ? (_controller.page ?? 0) - i
+                            : 0.0;
+                        return Opacity(
+                          opacity: (1 - pos.abs()).clamp(0.0, 1.0),
+                          child: Transform.translate(offset: Offset(pos * 80, 0), child: child),
+                        );
+                      },
+                      child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        CircleAvatar(
-                          radius: 80,
-                          backgroundColor: AppColors.accentTint,
-                          child: Icon(page.icon, size: 80, color: AppColors.accent),
+                        Orbit(
+                          radius: 105,
+                          center: Heartbeat(
+                            amount: 0.05,
+                            child: CircleAvatar(
+                              radius: 72,
+                              backgroundColor: AppColors.card,
+                              child: Icon(page.icon, size: 72, color: strong[i]),
+                            ),
+                          ),
+                          satellites: [
+                            for (final ic in page.orbit) OrbitBadge(ic, color: strong[i], background: AppColors.card),
+                          ],
                         ),
-                        const SizedBox(height: 40),
+                        const SizedBox(height: 28),
                         Text(page.title,
                             textAlign: TextAlign.center,
                             style: textTheme.headlineSmall?.copyWith(
@@ -92,6 +129,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             textAlign: TextAlign.center,
                             style: textTheme.bodyLarge?.copyWith(color: AppColors.textMuted, height: 1.5)),
                       ],
+                    ),
                     );
                   },
                 ),
@@ -106,7 +144,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       width: i == _index ? 24 : 8,
                       height: 8,
                       decoration: BoxDecoration(
-                        color: i == _index ? AppColors.accent : AppColors.border,
+                        color: i == _index ? strong[_index] : AppColors.border,
                         borderRadius: BorderRadius.circular(4),
                       ),
                     ),
@@ -117,6 +155,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ],
           ),
         ),
+      ),
       ),
     );
   }

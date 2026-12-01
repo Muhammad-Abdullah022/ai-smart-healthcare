@@ -208,7 +208,7 @@ class _CompanionChatScreenState extends State<CompanionChatScreen> {
       context: context,
       showDragHandle: true,
       builder: (ctx) => SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(tr('What MindEase remembers'), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
@@ -340,6 +340,7 @@ class _CompanionChatScreenState extends State<CompanionChatScreen> {
           child: Text(tr('MindEase is a support companion, not a therapist. In danger? Call 1122.'),
               style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
         ),
+        if (_listening) RecordingStrip(color: AppColors.mind),
         SafeArea(
           top: false,
           child: Padding(
@@ -356,7 +357,7 @@ class _CompanionChatScreenState extends State<CompanionChatScreen> {
                     decoration: InputDecoration(
                       hintText: _listening ? _lang.listening : _lang.hint,
                       filled: true,
-                      fillColor: _listening ? AppColors.mindTint : Colors.white,
+                      fillColor: _listening ? AppColors.mindTint : AppColors.card,
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(24)),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
                     ),
@@ -381,7 +382,7 @@ class _CompanionChatScreenState extends State<CompanionChatScreen> {
 
   Widget _bubble(_Msg m) {
     final rtl = _urdu.hasMatch(m.text);
-    final bg = m.fromUser ? AppColors.mind : (m.crisis || m.error ? AppColors.criticalTint : Colors.white);
+    final bg = m.fromUser ? AppColors.mind : (m.crisis || m.error ? AppColors.criticalTint : AppColors.card);
     return Align(
       alignment: m.fromUser ? Alignment.centerRight : Alignment.centerLeft,
       child: ConstrainedBox(

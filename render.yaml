@@ -1,0 +1,41 @@
+# Render.com blueprint: runs the FastAPI backend online, so the APK works anywhere (Wi-Fi or mobile data).
+# Secrets are NOT written here - you paste them once in the Render dashboard (sync: false).
+services:
+  - type: web
+    name: ai-smart-healthcare-api
+    runtime: python
+    plan: free
+    region: singapore          # closest Render region to Pakistan
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    # --proxy-headers: Render serves https in front of the app, so share links / QR codes use https.
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: JWT_SECRET
+        generateValue: true    # a new random secret (everyone simply logs in again once)
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DB
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: XAI_API_KEY
+        sync: false
+      - key: UPLIFTAI_API_KEY
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM
+        sync: false

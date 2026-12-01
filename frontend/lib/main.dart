@@ -20,6 +20,8 @@ Future<void> main() async {
   // Build the app's services once and share them.
   final api = ApiClient(tokens: SecureTokenStorage());
   final auth = AuthProvider(AuthRepository(api));
+  // Wake the online server early (free hosting sleeps when idle) while the splash screen shows.
+  api.ping(AppConfig.apiBaseUrl);
 
   runApp(HealthcareApp(auth: auth));
 }

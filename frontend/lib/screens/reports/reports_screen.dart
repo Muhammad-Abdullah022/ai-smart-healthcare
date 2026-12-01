@@ -9,6 +9,7 @@ import '../../widgets/state_views.dart';
 import 'report_compare_screen.dart';
 import 'report_widgets.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 String shortDate(DateTime d) =>
     '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
@@ -83,7 +84,17 @@ class _ReportsScreenState extends State<ReportsScreen> {
             : const Icon(Icons.upload_file_outlined),
         label: Text(_uploading ? 'Reading report…' : 'Upload report'),
       ),
-      body: FutureBuilder<List<ReportSummary>>(
+      body: _uploading
+          ? Center(
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                const ScanningPaper(size: 100),
+                const SizedBox(height: 18),
+                Text('Reading your report…', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.deep)),
+                const SizedBox(height: 6),
+                Text(tr('This takes about 10–20 seconds.'), style: TextStyle(color: AppColors.textMuted)),
+              ]),
+            )
+          : FutureBuilder<List<ReportSummary>>(
         future: _future,
         builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done) return const LoadingView();

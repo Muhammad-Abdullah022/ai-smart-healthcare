@@ -34,6 +34,7 @@ Future<void> showServerAddressDialog(BuildContext context) async {
         }
 
         return AlertDialog(
+          scrollable: true,
           title: Text(tr('Server address')),
           content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(

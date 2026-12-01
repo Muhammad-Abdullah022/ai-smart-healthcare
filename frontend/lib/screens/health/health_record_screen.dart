@@ -38,6 +38,7 @@ class _HealthRecordScreenState extends State<HealthRecordScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setD) => AlertDialog(
+          scrollable: true,
           title: Text(action),
           content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(tr('Enter your login password. The PDF is locked with it — it opens only with this password.'),
@@ -94,7 +95,7 @@ class _HealthRecordScreenState extends State<HealthRecordScreen> {
       showDragHandle: true,
       isScrollControlled: true,
       builder: (ctx) => SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Text(tr('Scan to open my health record'),

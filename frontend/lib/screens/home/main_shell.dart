@@ -40,9 +40,11 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     final shell = widget.navigationShell;
+    // Hide the tabs while typing so the keyboard leaves enough room on small phones.
+    final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
     return Scaffold(
       body: shell,
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: typing ? null : NavigationBar(
         selectedIndex: shell.currentIndex,
         onDestinationSelected: (index) {
           HapticFeedback.selectionClick();

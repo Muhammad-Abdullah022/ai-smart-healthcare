@@ -80,6 +80,8 @@ class _PharmacyFinderScreenState extends State<PharmacyFinderScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(tr('Pharmacies'))),
       body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        // The city card is hidden while typing a pharmacy name (more room on small phones).
+        if (MediaQuery.viewInsetsOf(context).bottom == 0)
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
           child: Material(

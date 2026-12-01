@@ -13,6 +13,7 @@ import 'providers/auth_provider.dart';
 import 'services/app_lock.dart';
 import 'services/live_notifications.dart';
 import 'widgets/lock_screen.dart';
+import 'widgets/motion.dart';
 
 /// The root widget. It owns the router and the theme.
 class HealthcareApp extends StatefulWidget {
@@ -60,8 +61,10 @@ class _HealthcareAppState extends State<HealthcareApp> with WidgetsBindingObserv
     }
 
     (context as Element).visitChildren(rebuild);
-    setState(() {});
+    setState(() => _langFlips++);
   }
+
+  int _langFlips = 0;
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -97,6 +100,13 @@ class _HealthcareAppState extends State<HealthcareApp> with WidgetsBindingObserv
           builder: (context, _) => Stack(children: [
             if (child != null) child,
             if (AppLock.instance.locked && widget.auth.status == AuthStatus.authenticated) const LockScreen(),
+            if (_langFlips > 0)
+              Positioned.fill(
+                child: LanguageFlash(
+                    key: ValueKey(_langFlips),
+                    text: Lang.instance.urdu ? 'اردو' : 'English',
+                    color: AppColors.header),
+              ),
           ]),
         ),
       ),

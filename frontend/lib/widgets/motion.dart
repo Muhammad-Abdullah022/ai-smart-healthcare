@@ -884,3 +884,556 @@ class _CelebrationState extends State<_Celebration> with SingleTickerProviderSta
     );
   }
 }
+
+/// Small icons that slowly circle around a centre picture (onboarding, empty screens).
+class Orbit extends StatefulWidget {
+  const Orbit({super.key, required this.center, required this.satellites, this.radius = 110, this.seconds = 18});
+  final Widget center;
+  final List<Widget> satellites;
+  final double radius;
+  final int seconds;
+
+  @override
+  State<Orbit> createState() => _OrbitState();
+}
+
+class _OrbitState extends State<Orbit> with SingleTickerProviderStateMixin {
+  late final AnimationController _c =
+      AnimationController(vsync: this, duration: Duration(seconds: widget.seconds))..repeat();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final r = widget.radius;
+    return RepaintBoundary(
+      child: SizedBox(
+        width: r * 2 + 48,
+        height: r * 2 + 48,
+        child: AnimatedBuilder(
+          animation: _c,
+          builder: (context, _) => Stack(alignment: Alignment.center, children: [
+            widget.center,
+            for (var i = 0; i < widget.satellites.length; i++)
+              Builder(builder: (context) {
+                final a = 2 * math.pi * (_c.value + i / widget.satellites.length);
+                return Transform.translate(
+                  offset: Offset(math.cos(a) * r, math.sin(a) * r * 0.85),
+                  child: widget.satellites[i],
+                );
+              }),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// A small round badge used as an orbiting satellite.
+class OrbitBadge extends StatelessWidget {
+  const OrbitBadge(this.icon, {super.key, required this.color, required this.background});
+  final IconData icon;
+  final Color color;
+  final Color background;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 44,
+        height: 44,
+        decoration: BoxDecoration(
+          color: background,
+          shape: BoxShape.circle,
+          boxShadow: [BoxShadow(color: color.withValues(alpha: 0.25), blurRadius: 12, offset: const Offset(0, 4))],
+        ),
+        child: Icon(icon, color: color, size: 22),
+      );
+}
+
+/// Turns over in 3D between [front] and [back] when tapped.
+class FlipCard extends StatefulWidget {
+  const FlipCard({super.key, required this.front, required this.back});
+  final Widget front;
+  final Widget back;
+
+  @override
+  State<FlipCard> createState() => _FlipCardState();
+}
+
+class _FlipCardState extends State<FlipCard> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 650));
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  void _flip() {
+    HapticFeedback.selectionClick();
+    _c.isCompleted || _c.velocity > 0 ? _c.reverse() : _c.forward();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: _flip,
+      child: AnimatedBuilder(
+        animation: _c,
+        builder: (context, _) {
+          final t = Curves.easeInOutCubic.transform(_c.value);
+          final angle = t * math.pi;
+          final showBack = angle > math.pi / 2;
+          return Transform(
+            alignment: Alignment.center,
+            transform: Matrix4.identity()
+              ..setEntry(3, 2, 0.0012)
+              ..rotateY(angle),
+            child: showBack
+                ? Transform(
+                    alignment: Alignment.center, transform: Matrix4.identity()..rotateY(math.pi), child: widget.back)
+                : widget.front,
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// A dot that softly "breathes" (online / live).
+class BreathingDot extends StatefulWidget {
+  const BreathingDot({super.key, required this.color, this.size = 9});
+  final Color color;
+  final double size;
+
+  @override
+  State<BreathingDot> createState() => _BreathingDotState();
+}
+
+class _BreathingDotState extends State<BreathingDot> with SingleTickerProviderStateMixin {
+  late final AnimationController _c =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 1500))..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => RepaintBoundary(
+        child: AnimatedBuilder(
+          animation: _c,
+          builder: (context, _) => Container(
+            width: widget.size,
+            height: widget.size,
+            decoration: BoxDecoration(
+              color: widget.color,
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                    color: widget.color.withValues(alpha: 0.6 * (1 - _c.value)),
+                    blurRadius: 2 + 6 * _c.value,
+                    spreadRadius: 3 * _c.value),
+              ],
+            ),
+          ),
+        ),
+      );
+}
+
+/// A bright line that sweeps up and down over [child] — "the AI is reading this".
+class ScannerSweep extends StatefulWidget {
+  const ScannerSweep({super.key, required this.child, this.color = const Color(0xFF52B788)});
+  final Widget child;
+  final Color color;
+
+  @override
+  State<ScannerSweep> createState() => _ScannerSweepState();
+}
+
+class _ScannerSweepState extends State<ScannerSweep> with SingleTickerProviderStateMixin {
+  late final AnimationController _c =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 1600))..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => RepaintBoundary(
+        child: LayoutBuilder(
+          builder: (context, c) => Stack(children: [
+            widget.child,
+            AnimatedBuilder(
+              animation: _c,
+              builder: (context, _) => Positioned(
+                left: 0,
+                right: 0,
+                top: (c.maxHeight.isFinite ? c.maxHeight - 4 : 120) * Curves.easeInOut.transform(_c.value),
+                child: Container(
+                  height: 3,
+                  decoration: BoxDecoration(
+                    color: widget.color,
+                    boxShadow: [BoxShadow(color: widget.color.withValues(alpha: 0.7), blurRadius: 12, spreadRadius: 2)],
+                  ),
+                ),
+              ),
+            ),
+          ]),
+        ),
+      );
+}
+
+/// A speedometer-style dial that sweeps up to [value] (0..1).
+class ScoreDial extends StatelessWidget {
+  const ScoreDial(
+      {super.key, required this.value, required this.label, this.size = 170, this.color, this.track, this.labelColor});
+  final double value;
+  final String label;
+  final double size;
+  final Color? color;
+  final Color? track;
+  final Color? labelColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = color ?? Theme.of(context).colorScheme.secondary;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: value.clamp(0, 1).toDouble()),
+      duration: const Duration(milliseconds: 1400),
+      curve: Curves.easeOutCubic,
+      builder: (context, v, _) => SizedBox(
+        width: size,
+        height: size * 0.62,
+        child: CustomPaint(
+          painter: _DialPainter(v, c, track ?? Theme.of(context).dividerColor),
+          child: Align(
+            alignment: const Alignment(0, 0.75),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Text('${(v * 100).round()}',
+                  style: TextStyle(fontSize: size * 0.2, fontWeight: FontWeight.w900, color: c, height: 1)),
+              Text(label, style: TextStyle(fontSize: size * 0.075, color: labelColor ?? Theme.of(context).hintColor)),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DialPainter extends CustomPainter {
+  _DialPainter(this.v, this.color, this.track);
+  final double v;
+  final Color color;
+  final Color track;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Rect.fromCircle(center: Offset(size.width / 2, size.height * 0.95), radius: size.width / 2 - 10);
+    final base = Paint()
+      ..color = track
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 14
+      ..strokeCap = StrokeCap.round;
+    canvas.drawArc(rect, math.pi, math.pi, false, base);
+    canvas.drawArc(rect, math.pi, math.pi * v, false, base..color = color);
+    // needle
+    final a = math.pi + math.pi * v;
+    final c = rect.center;
+    canvas.drawLine(c, c + Offset(math.cos(a), math.sin(a)) * (rect.width / 2 - 22),
+        Paint()
+          ..color = color
+          ..strokeWidth = 4
+          ..strokeCap = StrokeCap.round);
+    canvas.drawCircle(c, 7, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_DialPainter old) => old.v != v || old.color != color;
+}
+
+/// Heart that pops and fills when switched on.
+class HeartToggle extends StatelessWidget {
+  const HeartToggle({super.key, required this.on, required this.onChanged, this.size = 24});
+  final bool on;
+  final ValueChanged<bool> onChanged;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      tooltip: on ? 'Remove from favourites' : 'Add to favourites',
+      onPressed: () {
+        HapticFeedback.lightImpact();
+        onChanged(!on);
+      },
+      icon: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 380),
+        transitionBuilder: (child, a) => ScaleTransition(
+            scale: Tween(begin: 0.3, end: 1.0).animate(CurvedAnimation(parent: a, curve: Curves.elasticOut)),
+            child: child),
+        child: Icon(on ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+            key: ValueKey(on), size: size, color: on ? const Color(0xFFE11D48) : null),
+      ),
+    );
+  }
+}
+
+/// Sun that turns into a moon (dark mode).
+class SunMoon extends StatelessWidget {
+  const SunMoon({super.key, required this.dark, this.size = 22});
+  final bool dark;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => AnimatedSwitcher(
+        duration: const Duration(milliseconds: 500),
+        transitionBuilder: (child, a) => RotationTransition(
+          turns: Tween(begin: 0.5, end: 1.0).animate(a),
+          child: ScaleTransition(scale: a, child: child),
+        ),
+        child: Icon(dark ? Icons.nightlight_round : Icons.wb_sunny_rounded,
+            key: ValueKey(dark), size: size, color: dark ? const Color(0xFFB9AEFF) : const Color(0xFFF2B33D)),
+      );
+}
+
+/// Sun with slowly turning rays by day; moon with twinkling stars at night.
+class SkyBadge extends StatefulWidget {
+  const SkyBadge({super.key, this.size = 30});
+  final double size;
+
+  @override
+  State<SkyBadge> createState() => _SkyBadgeState();
+}
+
+class _SkyBadgeState extends State<SkyBadge> with SingleTickerProviderStateMixin {
+  late final AnimationController _c =
+      AnimationController(vsync: this, duration: const Duration(seconds: 12))..repeat();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final h = DateTime.now().hour;
+    final night = h < 6 || h >= 19;
+    final s = widget.size;
+    return RepaintBoundary(
+      child: SizedBox(
+        width: s * 1.8,
+        height: s * 1.3,
+        child: AnimatedBuilder(
+          animation: _c,
+          builder: (context, _) => Stack(clipBehavior: Clip.none, alignment: Alignment.center, children: [
+            if (night) ...[
+              for (final (dx, dy, phase) in const [(-0.75, -0.45, 0.0), (0.8, -0.2, 0.33), (0.55, 0.55, 0.66)])
+                Align(
+                  alignment: Alignment(dx, dy),
+                  child: Opacity(
+                    opacity: 0.25 + 0.75 * (0.5 + 0.5 * math.sin(2 * math.pi * (_c.value * 4 + phase))),
+                    child: Icon(Icons.star_rounded, size: s * 0.32, color: const Color(0xFFFFF3C4)),
+                  ),
+                ),
+              Icon(Icons.nightlight_round, size: s, color: const Color(0xFFFFF3C4)),
+            ] else
+              Transform.rotate(
+                angle: 2 * math.pi * _c.value,
+                child: Icon(Icons.wb_sunny_rounded, size: s, color: const Color(0xFFFFC857)),
+              ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// "● 0:07  ||||||" shown while a voice message is being recorded.
+class RecordingStrip extends StatefulWidget {
+  const RecordingStrip({super.key, this.color = const Color(0xFFDC2626)});
+  final Color color;
+
+  @override
+  State<RecordingStrip> createState() => _RecordingStripState();
+}
+
+class _RecordingStripState extends State<RecordingStrip> {
+  final _start = DateTime.now();
+  late final _timer = Stream.periodic(const Duration(seconds: 1));
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+      child: Row(children: [
+        BreathingDot(color: widget.color, size: 10),
+        const SizedBox(width: 8),
+        StreamBuilder(
+          stream: _timer,
+          builder: (context, _) {
+            final s = DateTime.now().difference(_start).inSeconds;
+            return Text('${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}',
+                style: TextStyle(color: widget.color, fontWeight: FontWeight.w700, fontFeatures: const []));
+          },
+        ),
+        const SizedBox(width: 12),
+        Expanded(child: Align(alignment: Alignment.centerLeft, child: WaveBars(color: widget.color, bars: 14, height: 22))),
+      ]),
+    );
+  }
+}
+
+/// Bar under a new password: red → amber → green as it gets stronger.
+class PasswordStrength extends StatelessWidget {
+  const PasswordStrength({super.key, required this.controller});
+  final TextEditingController controller;
+
+  static (double, String, Color) _rate(String p) {
+    var score = 0;
+    if (p.length >= 8) score++;
+    if (p.length >= 12) score++;
+    if (RegExp(r'[A-Z]').hasMatch(p) && RegExp(r'[a-z]').hasMatch(p)) score++;
+    if (RegExp(r'\d').hasMatch(p)) score++;
+    if (RegExp(r'[^A-Za-z0-9]').hasMatch(p)) score++;
+    if (p.isEmpty) return (0.0, '', const Color(0xFFDC2626));
+    if (score <= 2) return (0.33, 'Weak', const Color(0xFFDC2626));
+    if (score == 3) return (0.66, 'Okay', const Color(0xFFF59E0B));
+    return (1.0, 'Strong', const Color(0xFF16A34A));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<TextEditingValue>(
+      valueListenable: controller,
+      builder: (context, v, _) {
+        final (value, label, color) = _rate(v.text);
+        if (v.text.isEmpty) return const SizedBox(height: 8);
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 12, left: 4, right: 4),
+          child: Row(children: [
+            Expanded(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(end: value),
+                  duration: const Duration(milliseconds: 350),
+                  builder: (context, x, _) => TweenAnimationBuilder<Color?>(
+                    tween: ColorTween(end: color),
+                    duration: const Duration(milliseconds: 350),
+                    builder: (context, c, _) => LinearProgressIndicator(
+                      value: x, minHeight: 6, color: c, backgroundColor: c?.withValues(alpha: 0.15)),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 250),
+              child: Text(label, key: ValueKey(label), style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 12)),
+            ),
+          ]),
+        );
+      },
+    );
+  }
+}
+
+/// A sheet of paper with a glowing line scanning it — "the AI is reading your document".
+class ScanningPaper extends StatelessWidget {
+  const ScanningPaper({super.key, this.size = 90, this.color = const Color(0xFF52B788)});
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final line = Theme.of(context).dividerColor;
+    return SizedBox(
+      width: size,
+      height: size * 1.25,
+      child: ScannerSweep(
+        color: color,
+        child: Container(
+          width: size,
+          height: size * 1.25,
+          padding: EdgeInsets.all(size * 0.14),
+          decoration: BoxDecoration(
+            color: Theme.of(context).cardColor,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: line, width: 1.5),
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            for (final w in const [0.9, 0.6, 0.8, 0.5, 0.75, 0.65])
+              Container(
+                margin: EdgeInsets.only(bottom: size * 0.07),
+                width: size * 0.72 * w,
+                height: size * 0.05,
+                decoration: BoxDecoration(color: line, borderRadius: BorderRadius.circular(3)),
+              ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// Full-screen card that flips away after the app language changes ("اردو" / "English").
+class LanguageFlash extends StatefulWidget {
+  const LanguageFlash({super.key, required this.text, required this.color});
+  final String text;
+  final Color color;
+
+  @override
+  State<LanguageFlash> createState() => _LanguageFlashState();
+}
+
+class _LanguageFlashState extends State<LanguageFlash> with SingleTickerProviderStateMixin {
+  late final AnimationController _c =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 800))..forward();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+        child: AnimatedBuilder(
+          animation: _c,
+          builder: (context, _) {
+            if (_c.isCompleted) return const SizedBox.shrink();
+            final t = Curves.easeInCubic.transform(_c.value);
+            return Opacity(
+              opacity: (1 - t).clamp(0.0, 1.0),
+              child: Transform(
+                alignment: Alignment.center,
+                transform: Matrix4.identity()
+                  ..setEntry(3, 2, 0.0015)
+                  ..rotateY(t * math.pi / 2),
+                child: Container(
+                  color: widget.color,
+                  alignment: Alignment.center,
+                  child: Material(
+                    color: Colors.transparent,
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      const Icon(Icons.translate_rounded, color: Colors.white, size: 40),
+                      const SizedBox(width: 14),
+                      Text(widget.text,
+                          style: const TextStyle(color: Colors.white, fontSize: 40, fontWeight: FontWeight.w800)),
+                    ]),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      );
+}

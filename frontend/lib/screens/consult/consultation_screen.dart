@@ -169,6 +169,7 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        scrollable: true,
         title: Text(tr('Send payment screenshot')),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           ClipRRect(
@@ -354,7 +355,7 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
         constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * .72),
         padding: const EdgeInsets.all(6),
         decoration: BoxDecoration(
-          color: mine ? AppColors.deep : Colors.white,
+          color: mine ? AppColors.header : AppColors.card,
           borderRadius: BorderRadius.circular(16),
           boxShadow: const [BoxShadow(color: Color(0x0F000000), blurRadius: 4, offset: Offset(0, 1))],
         ),
@@ -478,6 +479,7 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
     final other = c.isDoctor ? c.summary.patientName : c.summary.doctorName;
     final otherOnline = c.isDoctor ? (c.patient?['online_now'] == true) : (c.doctor['online_now'] == true);
     final closed = !c.summary.open;
+    final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
     return Scaffold(
       backgroundColor: AppColors.primaryTint,
       appBar: AppBar(
@@ -548,8 +550,9 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
         ],
       ),
       body: Column(children: [
-        _Steps(status: c.status),
-        if (c.isDoctor && c.patient != null) _patientCard(c.patient!, c.shareHistory),
+        // While the keyboard is open the chat needs the room: hide the progress strip and patient card.
+        if (!typing) _Steps(status: c.status),
+        if (!typing && c.isDoctor && c.patient != null) _patientCard(c.patient!, c.shareHistory),
         Expanded(
           child: RefreshIndicator(
             onRefresh: _load,
@@ -561,7 +564,11 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
             ),
           ),
         ),
-        _actionBar(c),
+        // Payment details / doctor buttons can be tall: never let them push the chat off a small screen.
+        ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * (typing ? .16 : .42)),
+          child: SingleChildScrollView(child: _actionBar(c)),
+        ),
         if (!closed) _composer() else _closedBar(c),
       ]),
     );
@@ -650,7 +657,7 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
           constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * .78),
           padding: const EdgeInsets.fromLTRB(13, 9, 13, 7),
           decoration: BoxDecoration(
-            color: mine ? AppColors.deep : Colors.white,
+            color: mine ? AppColors.header : AppColors.card,
             borderRadius: BorderRadius.only(
               topLeft: const Radius.circular(16),
               topRight: const Radius.circular(16),
@@ -663,8 +670,14 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
             SelectableText(m.text,
                 style: TextStyle(color: mine ? Colors.white : AppColors.text, fontSize: 14.5, height: 1.35)),
             const SizedBox(height: 3),
-            Text(_time(m.createdAt),
-                style: TextStyle(fontSize: 10.5, color: mine ? Colors.white60 : AppColors.textMuted)),
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              Text(_time(m.createdAt),
+                  style: TextStyle(fontSize: 10.5, color: mine ? Colors.white60 : AppColors.textMuted)),
+              if (mine) ...[
+                const SizedBox(width: 4),
+                const AnimatedCheck(size: 14, color: Colors.white70), // sent ✓
+              ],
+            ]),
           ]),
         ),
       );
@@ -1107,11 +1120,20 @@ class _Steps extends StatelessWidget {
       child: Row(children: [
         for (var i = 0; i < labels.length; i++) ...[
           Column(children: [
-            CircleAvatar(
-              radius: 11,
-              backgroundColor: i <= step ? AppColors.green : AppColors.border,
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 400),
+              width: i == step ? 26 : 22,
+              height: i == step ? 26 : 22,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: i <= step ? AppColors.green : AppColors.border,
+                boxShadow: i == step
+                    ? [BoxShadow(color: AppColors.green.withAlpha(90), blurRadius: 10, spreadRadius: 2)]
+                    : null,
+              ),
+              alignment: Alignment.center,
               child: i < step
-                  ? const Icon(Icons.check, size: 13, color: Colors.white)
+                  ? const AnimatedCheck(size: 16)
                   : Text('${i + 1}',
                       style: TextStyle(fontSize: 11, color: i <= step ? Colors.white : AppColors.textMuted)),
             ),
@@ -1123,11 +1145,22 @@ class _Steps extends StatelessWidget {
                     fontWeight: i == step ? FontWeight.w700 : FontWeight.normal)),
           ]),
           if (i < labels.length - 1)
+            // The line between steps fills up from left to right.
             Expanded(
               child: Container(
-                height: 2,
+                height: 3,
                 margin: const EdgeInsets.only(bottom: 14, left: 4, right: 4),
-                color: i < step ? AppColors.green : AppColors.border,
+                color: AppColors.border,
+                alignment: Alignment.centerLeft,
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 0, end: i < step ? 1 : 0),
+                  duration: const Duration(milliseconds: 700),
+                  curve: Curves.easeOutCubic,
+                  builder: (context, v, _) => FractionallySizedBox(
+                    widthFactor: v,
+                    child: Container(color: AppColors.green),
+                  ),
+                ),
               ),
             ),
         ],

@@ -335,7 +335,7 @@ class _DoseTile extends StatelessWidget {
     final open = dose.status != 'taken' && dose.status != 'skipped';
     final (time, ampm) = _clock(dose.time);
     final faded = dose.status == 'taken' || dose.status == 'skipped';
-    return FadeSlideIn(child: Container(
+    final tile = Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
         color: AppColors.card,
@@ -422,7 +422,32 @@ class _DoseTile extends StatelessWidget {
           ]),
         ],
       ]),
-    ));
+    );
+    if (!open) return FadeSlideIn(child: tile);
+    // Swipe right = taken, swipe left = skip (the card springs back and updates).
+    Widget bg(Color c, IconData icon, String label, Alignment a) => Container(
+          margin: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 22),
+          alignment: a,
+          decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(20)),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(icon, color: Colors.white),
+            const SizedBox(width: 8),
+            Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+          ]),
+        );
+    return FadeSlideIn(
+      child: Dismissible(
+        key: ValueKey('dose-${dose.medicineId}-${dose.time}'),
+        background: bg(AppColors.success, Icons.check_rounded, 'Taken', Alignment.centerLeft),
+        secondaryBackground: bg(AppColors.textMuted, Icons.close_rounded, 'Skip', Alignment.centerRight),
+        confirmDismiss: (dir) async {
+          onLog(dir == DismissDirection.startToEnd ? 'taken' : 'skipped');
+          return false;
+        },
+        child: tile,
+      ),
+    );
   }
 }
 

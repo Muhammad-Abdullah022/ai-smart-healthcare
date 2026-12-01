@@ -12,6 +12,7 @@ import 'doctor_detail_screen.dart';
 import '../labs/lab_options_screen.dart' show CityPickerScreen;
 import '../../core/i18n/lang.dart';
 import '../../widgets/motion.dart';
+import '../../services/favorite_doctors.dart';
 
 Color get _lime => AppColors.softGreen;
 
@@ -220,6 +221,8 @@ class _DoctorListScreenState extends State<DoctorListScreen> {
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          // The greeting row is hidden while typing in the search box (more room on small phones).
+          if (MediaQuery.viewInsetsOf(context).bottom == 0)
           Padding(
             padding: const EdgeInsets.fromLTRB(8, 10, 16, 6),
             child: Row(children: [
@@ -407,7 +410,8 @@ class DoctorCard extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
             child: Row(children: [
-              DoctorAvatar(doctor: d, size: 72),
+              // Flies into the big picture on the doctor's page.
+              Hero(tag: 'doctor-${d.id}', child: DoctorAvatar(doctor: d, size: 72)),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -418,12 +422,21 @@ class DoctorCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.deep)),
                     ),
+                    ValueListenableBuilder<Set<String>>(
+                      valueListenable: FavoriteDoctors.instance,
+                      builder: (context, favs, _) => favs.contains(d.id)
+                          ? const Padding(
+                              padding: EdgeInsets.only(right: 6, top: 2),
+                              child: BounceIn(child: Icon(Icons.favorite_rounded, color: Color(0xFFE11D48), size: 18)),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
                     if (d.online)
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(color: AppColors.green, borderRadius: BorderRadius.circular(20)),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          Icon(Icons.circle, size: 7, color: Colors.white),
+                          const BreathingDot(color: Colors.white, size: 7),
                           SizedBox(width: 4),
                           Text(tr('Online'), style: TextStyle(fontSize: 11, color: Colors.white, fontWeight: FontWeight.w700)),
                         ]),

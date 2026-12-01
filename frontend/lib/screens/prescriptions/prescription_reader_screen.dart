@@ -14,6 +14,7 @@ import '../../widgets/confirm_dialog.dart';
 import '../../widgets/state_views.dart';
 import 'prescription_result_screen.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 /// Feature 26 (and 34): photograph a prescription; the AI reads the doctor's handwriting and explains it.
 class PrescriptionReaderScreen extends StatefulWidget {
@@ -179,7 +180,7 @@ class _PrescriptionReaderScreenState extends State<PrescriptionReaderScreen> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                            color: _language == l.code ? AppColors.deep : Colors.white,
+                            color: _language == l.code ? const Color(0xFF1B4332) : Colors.white,
                             fontWeight: FontWeight.w700,
                             fontSize: 13.5)),
                   ),
@@ -332,7 +333,7 @@ class _ReadingOverlay extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(24, 26, 24, 22),
               decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(24)),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                SizedBox(width: 44, height: 44, child: CircularProgressIndicator(strokeWidth: 3)),
+                const ScanningPaper(size: 80),
                 SizedBox(height: 16),
                 Text(tr('Reading the handwriting…'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                 SizedBox(height: 6),

@@ -6,6 +6,7 @@ the parent marks each one as given, and a reminder comes when a vaccine is due (
 Schedule: Federal EPI Pakistan routine schedule (birth, 6, 10, 14 weeks, 9 and 15 months). The app tells
 parents to confirm dates with their EPI centre / Lady Health Worker; it never replaces their advice.
 """
+import re
 from datetime import date, datetime, timedelta, timezone
 from typing import Literal
 
@@ -49,9 +50,18 @@ class ChildIn(BaseModel):
     date_of_birth: date
     gender: Literal["male", "female", "other", ""] = ""
 
+    @field_validator("name")
+    @classmethod
+    def clean_name(cls, v: str) -> str:
+        v = " ".join(v.split())
+        if not v:
+            raise ValueError("Please enter the child's name.")
+        return v
+
     @field_validator("date_of_birth")
     @classmethod
     def not_future(cls, v: date) -> date:
+        # +1 day: the phone may already be on "tomorrow" (Pakistan is UTC+5) while the server is on UTC.
         if v > date.today() + timedelta(days=1):
             raise ValueError("Date of birth cannot be in the future.")
         if v < date.today() - timedelta(days=365 * 18):
@@ -94,9 +104,19 @@ def _child_out(c: dict) -> dict:
             "overdue": sum(d["status"] == "overdue" for d in doses), "next": nxt, "source": SOURCE}
 
 
+def _owner_id(user: dict):
+    """Children belong to the family's main account, so they show on every family profile."""
+    return user.get("managed_by") or user["_id"]
+
+
+def _mine(user: dict) -> dict:
+    ids = list({_owner_id(user), user["_id"]})
+    return {"user_id": {"$in": ids}}
+
+
 async def _child(db, user, cid: str) -> dict:
     oid = to_object_id(cid)
-    c = await db.children.find_one({"_id": oid, "user_id": user["_id"]}) if oid else None
+    c = await db.children.find_one({"_id": oid, **_mine(user)}) if oid else None
     if c is None:
         raise ApiError(status.HTTP_404_NOT_FOUND, "not_found", "Child not found.")
     return c
@@ -110,15 +130,20 @@ async def schedule(user: dict = Depends(get_current_user)):
 
 @router.get("/children")
 async def list_children(user: dict = Depends(get_current_user), db=Depends(get_db)):
-    return [_child_out(c) async for c in db.children.find({"user_id": user["_id"]}).sort("date_of_birth", -1)]
+    return [_child_out(c) async for c in db.children.find(_mine(user)).sort([("date_of_birth", -1), ("_id", 1)])]
 
 
 @router.post("/children", status_code=status.HTTP_201_CREATED)
 async def add_child(body: ChildIn, user: dict = Depends(get_current_user), db=Depends(get_db)):
-    if await db.children.count_documents({"user_id": user["_id"]}) >= 12:
+    if await db.children.count_documents(_mine(user)) >= 12:
         raise ApiError(status.HTTP_409_CONFLICT, "too_many", "You can add up to 12 children.")
-    c = {"user_id": user["_id"], "name": body.name.strip(), "gender": body.gender,
-         "date_of_birth": body.date_of_birth.isoformat(), "given": {}, "created_at": datetime.now(timezone.utc)}
+    dob = body.date_of_birth.isoformat()
+    same = await db.children.find_one({**_mine(user), "date_of_birth": dob,
+                                       "name": {"$regex": f"^{re.escape(body.name)}$", "$options": "i"}})
+    if same is not None:  # e.g. the "Add" button was tapped twice
+        raise ApiError(status.HTTP_409_CONFLICT, "already_added", f"{same['name']} is already added.")
+    c = {"user_id": _owner_id(user), "name": body.name, "gender": body.gender,
+         "date_of_birth": dob, "given": {}, "created_at": datetime.now(timezone.utc)}
     c["_id"] = (await db.children.insert_one(c)).inserted_id
     return _child_out(c)
 
@@ -135,8 +160,12 @@ async def mark_given(cid: str, key: str, body: GivenIn, user: dict = Depends(get
         raise ApiError(status.HTTP_404_NOT_FOUND, "not_found", "Unknown vaccine.")
     c = await _child(db, user, cid)
     on = body.given_on or date.today()
-    if on > date.today():
+    if on > date.today() + timedelta(days=1):  # +1 day: phone time zone ahead of the server's
         raise ApiError(status.HTTP_422_UNPROCESSABLE_ENTITY, "future_date", "The date cannot be in the future.")
+    dob = c["date_of_birth"]
+    dob = date.fromisoformat(dob) if isinstance(dob, str) else dob
+    if on < dob:
+        raise ApiError(status.HTTP_422_UNPROCESSABLE_ENTITY, "before_birth", "The date cannot be before the date of birth.")
     await db.children.update_one({"_id": c["_id"]}, {"$set": {f"given.{key}": on.isoformat()}})
     c.setdefault("given", {})[key] = on.isoformat()
     return _child_out(c)
@@ -144,6 +173,8 @@ async def mark_given(cid: str, key: str, body: GivenIn, user: dict = Depends(get
 
 @router.delete("/children/{cid}/vaccines/{key}")
 async def unmark_given(cid: str, key: str, user: dict = Depends(get_current_user), db=Depends(get_db)):
+    if key not in KEYS:
+        raise ApiError(status.HTTP_404_NOT_FOUND, "not_found", "Unknown vaccine.")
     c = await _child(db, user, cid)
     await db.children.update_one({"_id": c["_id"]}, {"$unset": {f"given.{key}": ""}})
     (c.get("given") or {}).pop(key, None)
