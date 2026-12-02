@@ -10,6 +10,7 @@ import '../../widgets/app_text_field.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/error_banner.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 /// Edit personal and basic medical details. Returns `true` when saved.
 class EditProfileScreen extends StatefulWidget {
@@ -104,7 +105,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       await auth.repository.updateProfile(changes);
       await auth.refreshUser(); // so the new name shows on Home
       if (!mounted) return;
-      showMessage(context, 'Profile saved');
+      celebrate(context, message: tr('Profile saved'));
       Navigator.of(context).pop(true);
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e.message);
@@ -121,7 +122,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         key: _formKey,
         child: ListView(
           padding: const EdgeInsets.all(16),
-          children: [
+          children: staggered([
             AppTextField(label: tr('Full name'), controller: _name, icon: Icons.person_outline, validator: Validators.fullName),
             AppTextField(
                 label: tr('Phone'), controller: _phone, icon: Icons.phone_outlined, keyboardType: TextInputType.phone),
@@ -170,7 +171,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             if (_error != null) ErrorBanner(_error!),
             const SizedBox(height: 8),
             AppButton(label: tr('Save changes'), loading: _saving, onPressed: _save),
-          ],
+          ]),
         ),
       ),
     );

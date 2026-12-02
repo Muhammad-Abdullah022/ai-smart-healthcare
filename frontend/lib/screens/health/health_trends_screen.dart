@@ -84,7 +84,7 @@ class _HealthTrendsScreenState extends State<HealthTrendsScreen> {
               }
               return RefreshIndicator(
                 onRefresh: () async => _reload(),
-                child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 90), children: [
+                child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 90), children: staggered([
                   for (final v in vitals) _VitalCard(data: v),
                   if (labs.isNotEmpty) _title('Lab values over time'),
                   for (final l in labs) _LabCard(data: l),
@@ -99,7 +99,7 @@ class _HealthTrendsScreenState extends State<HealthTrendsScreen> {
                           TrendPoint(DateTime.parse(m['day'] as String), [(m['score'] as num).toDouble()])
                       ],
                     )),
-                ]),
+                ])),
               );
             },
           ),

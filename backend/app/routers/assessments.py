@@ -20,6 +20,7 @@ from app.ai.prompts import (
     report_review_prompt,
     symptom_user_prompt,
 )
+from app.ai.specialist import choose_specialist
 from app.ai.safety import DISCLAIMER, EMERGENCY_NUMBERS, check_red_flags, filter_otc, remove_dosing
 from app.ai.service import AIService, AIUnavailableError
 from app.core.config import get_settings
@@ -195,9 +196,11 @@ async def assess_symptoms(
         care_path, path_rules = decide_care_path(output.care_path, level, tests, output.specialist_type,
                                                  level == "critical")
         rules += path_rules
-        specialist = output.specialist_type
-        if care_path == "see_doctor" and not specialist:
-            specialist = "General physician"
+        # The doctor comes from the likely disease (checked knowledge base) first, then the AI's choice.
+        pick = choose_specialist([c.model_dump() for c in output.possible_causes], output.specialist_type, body.age)
+        specialist = pick["specialist"]
+        if care_path == "see_doctor":
+            rules.append(f"Doctor type chosen from the {pick['source']}")
         # Show only what fits the path: medicines for self-care, tests for tests-first, a doctor when needed.
         if care_path == "tests_first":
             otc, tests_out, show_specialist = [], tests, None

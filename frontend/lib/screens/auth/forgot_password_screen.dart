@@ -94,7 +94,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
+              children: staggered([
                 AuthHeader(
                   title: tr('Reset your password'),
                   subtitle: _codeSent
@@ -157,7 +157,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 ),
                 if (_codeSent)
                   TextButton(onPressed: _busy ? null : _sendCode, child: const Text('Send a new code')),
-              ],
+              ]),
             ),
           ),
         ),

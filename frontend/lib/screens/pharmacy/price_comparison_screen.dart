@@ -71,11 +71,11 @@ class _PriceComparisonScreenState extends State<PriceComparisonScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(tr('Medicine prices'))),
-      body: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 28), children: [
+      body: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 28), children: staggered([
         _form(),
         const SizedBox(height: 16),
         if (_future == null) _hint() else _results(),
-      ]),
+      ])),
     );
   }
 

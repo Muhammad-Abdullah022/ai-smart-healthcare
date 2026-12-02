@@ -9,6 +9,7 @@ import '../../services/api_client.dart';
 import '../../widgets/section_card.dart';
 import '../../widgets/state_views.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 /// Notification center (B-15): reminders, alerts and updates from the backend.
 class NotificationsScreen extends StatefulWidget {
@@ -76,7 +77,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               separatorBuilder: (_, __) => const SizedBox(height: 8),
               itemBuilder: (context, i) {
                 final n = items[i];
-                return SectionCard(
+                return FadeSlideIn(child: SectionCard(
                   onTap: () => _open(n),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -97,7 +98,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       ),
                     ],
                   ),
-                );
+                ));
               },
             ),
           );

@@ -4,6 +4,7 @@ import '../../models/feature_catalog.dart';
 import '../../widgets/state_views.dart';
 import '../modules/module_screen.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 /// Searches app features. Searching the user's own records is added with feature 38.
 class SearchScreen extends StatefulWidget {
@@ -59,7 +60,7 @@ class _SearchScreenState extends State<SearchScreen> {
                   padding: const EdgeInsets.all(16),
                   itemCount: results.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 10),
-                  itemBuilder: (context, i) => FeatureTile(feature: results[i]),
+                  itemBuilder: (context, i) => FadeSlideIn(child: FeatureTile(feature: results[i])),
                 ),
     );
   }

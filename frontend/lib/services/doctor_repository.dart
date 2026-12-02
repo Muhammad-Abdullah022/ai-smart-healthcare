@@ -21,7 +21,8 @@ class Doctor {
         demo = j['demo'] as bool? ?? false,
         government = j['government'] as bool? ?? false,
         online = j['online'] as bool? ?? false,
-        hasAccount = j['has_account'] as bool? ?? false;
+        hasAccount = j['has_account'] as bool? ?? false,
+        distanceKm = (j['distance_km'] as num?)?.toDouble();
 
   final String id;
   final String name;
@@ -51,6 +52,16 @@ class Doctor {
 
   /// Has a doctor-panel login: a booking reaches the doctor's panel (even when not "Online now").
   final bool hasAccount;
+
+  /// Distance from the user's city (km), when the list was sorted nearest first. 0 = same city.
+  final double? distanceKm;
+
+  /// "Sahiwal · 37 km away" / "Lahore" (same city) / the city alone when the distance is unknown.
+  String get placeLabel {
+    final km = distanceKm;
+    if (km == null || km == 0) return city;
+    return '$city · ${km.round()} km away';
+  }
 
   String get initials {
     final parts = name.replaceAll(RegExp(r'^(Dr\.?|Prof\.?)\s+', caseSensitive: false), '').split(' ');
@@ -85,6 +96,7 @@ class DoctorRepository {
 
   /// Only doctors of the specialty the AI recommended (user's city first), ready to book.
   Future<RecommendedDoctors> recommended(String specialty, {String? city, int limit = 3}) async {
+    List<Doctor> list(Object? x) => [for (final d in (x as List?) ?? const []) Doctor.fromJson(d as Map<String, dynamic>)];
     final q = [
       'specialty=${Uri.encodeQueryComponent(specialty)}',
       if (city != null) 'city=${Uri.encodeQueryComponent(city)}',
@@ -96,7 +108,9 @@ class DoctorRepository {
       city: data['city'] as String?,
       backup: data['backup'] as bool? ?? false,
       totalInCity: data['total_in_city'] as int? ?? 0,
-      doctors: [for (final d in data['doctors'] as List) Doctor.fromJson(d as Map<String, dynamic>)],
+      nearestKm: (data['nearest_km'] as num?)?.toDouble(),
+      doctors: list(data['doctors']),
+      localBackup: list(data['local_backup']),
       otherCity: {
         for (final d in data['doctors'] as List)
           if ((d as Map)['other_city'] == true) '${d['id']}'
@@ -104,9 +118,11 @@ class DoctorRepository {
     );
   }
 
-  Future<List<Doctor>> doctors({String? city, String? specialty, String? search}) async {
+  /// [nearby]: the city's doctors first, then the nearest cities (needs [city]).
+  Future<List<Doctor>> doctors({String? city, String? specialty, String? search, bool nearby = false}) async {
     final q = [
       if (city != null) 'city=${Uri.encodeQueryComponent(city)}',
+      if (nearby && city != null) 'nearby=true',
       if (specialty != null) 'specialty=${Uri.encodeQueryComponent(specialty)}',
       if (search != null && search.trim().isNotEmpty) 'q=${Uri.encodeQueryComponent(search.trim())}',
       'limit=300',
@@ -145,7 +161,15 @@ class RecommendedDoctors {
     required this.totalInCity,
     required this.doctors,
     required this.otherCity,
+    this.nearestKm,
+    this.localBackup = const [],
   });
+
+  /// Distance to the nearest doctor of this specialty (0 when there is one in the user's city).
+  final double? nearestKm;
+
+  /// When the user's city has no doctor of this specialty: a General Physician (or the backup) in the city.
+  final List<Doctor> localBackup;
 
   final String specialty;
   final String? city;

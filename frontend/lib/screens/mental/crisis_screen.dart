@@ -6,6 +6,7 @@ import '../../providers/auth_provider.dart';
 import '../../services/mental_repository.dart';
 import '../../widgets/section_card.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 /// Feature 25: crisis support and professional referral.
 /// Always shows something, even offline (falls back to built-in emergency numbers).
@@ -34,7 +35,7 @@ class _CrisisScreenState extends State<CrisisScreen> {
           final r = snap.data ?? CrisisResources.offline;
           return ListView(
             padding: const EdgeInsets.all(16),
-            children: [
+            children: staggered([
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
@@ -75,7 +76,7 @@ class _CrisisScreenState extends State<CrisisScreen> {
               const SizedBox(height: 12),
               Text('Numbers last checked: ${r.checked}',
                   style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
-            ],
+            ]),
           );
         },
       ),

@@ -100,7 +100,7 @@ class _FamilyScreenState extends State<FamilyScreen> {
             return ErrorView(message: e is ApiException ? e.message : 'Could not load family.', onRetry: _reload);
           }
           final data = snap.data!;
-          return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 100), children: [
+          return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 100), children: staggered([
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
@@ -126,7 +126,7 @@ class _FamilyScreenState extends State<FamilyScreen> {
                 child: Text(tr('Switch back to the main account to add or remove family members.'),
                     style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
               ),
-          ]);
+          ]));
         },
       ),
       floatingActionButton: FutureBuilder(

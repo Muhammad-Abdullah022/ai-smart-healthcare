@@ -11,6 +11,7 @@ import '../../widgets/error_banner.dart';
 import '../../widgets/server_address_dialog.dart';
 import 'auth_header.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -61,7 +62,7 @@ class _LoginScreenState extends State<LoginScreen> {
             child: AutofillGroup(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
+                children: staggered([
                   AuthHeader(title: tr('Welcome back'), subtitle: tr('Log in to continue to your health dashboard.')),
                   AppTextField(
                     label: tr('Email'),
@@ -107,7 +108,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       label: Text(tr('Server address')),
                     ),
                   ),
-                ],
+                ]),
               ),
             ),
           ),

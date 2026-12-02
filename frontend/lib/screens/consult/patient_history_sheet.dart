@@ -63,7 +63,7 @@ class _HistoryBody extends StatelessWidget {
         final conditions = (p['conditions'] as List? ?? const []).join(', ');
         final totalAdh = (adh['taken'] ?? 0) + (adh['skipped'] ?? 0) + (adh['missed'] ?? 0);
 
-        return ListView(controller: scroll, padding: const EdgeInsets.fromLTRB(16, 0, 16, 32), children: [
+        return ListView(controller: scroll, padding: const EdgeInsets.fromLTRB(16, 0, 16, 32), children: staggered([
           Text('${p['name'] ?? 'Patient'}',
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.deep)),
           Text(
@@ -141,7 +141,7 @@ class _HistoryBody extends StatelessWidget {
             _title('Past medicines', Icons.inventory_2_outlined),
             for (final m in past) _line('${m['name']} ${m['strength'] ?? ''}'.trim(), '${m['start'] ?? ''} → ${m['end'] ?? ''}'),
           ],
-        ]);
+        ]));
       },
     );
   }

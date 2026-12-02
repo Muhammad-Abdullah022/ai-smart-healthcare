@@ -150,7 +150,9 @@ class _DoctorListScreenState extends State<DoctorListScreen> {
   }
 
   void _reload() => setState(() {
-        _future = _repo.doctors(city: _city, specialty: _specialty, search: _search.text);
+        // With a specialty chosen, a small city may have none: show the nearest cities' doctors too.
+        _future = _repo.doctors(
+            city: _city, specialty: _specialty, search: _search.text, nearby: _specialty != null && _city != null);
       });
 
   Future<void> _pickCity() async {
@@ -352,7 +354,10 @@ class _DoctorListScreenState extends State<DoctorListScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.only(left: 4, bottom: 10),
-              child: Text('${list.length} doctor${list.length == 1 ? '' : 's'} in $_city',
+              child: Text(
+                  _specialty != null && list.any((d) => (d.distanceKm ?? 0) > 0)
+                      ? '${list.where((d) => d.distanceKm == 0).length} in $_city · nearest cities after them'
+                      : '${list.length} doctor${list.length == 1 ? '' : 's'} in $_city',
                   style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
             ),
             for (final (i, d) in list.indexed)
@@ -446,7 +451,9 @@ class DoctorCard extends StatelessWidget {
                           style: TextStyle(fontSize: 11.5, color: AppColors.green, fontWeight: FontWeight.w600)),
                   ]),
                   const SizedBox(height: 2),
-                  Text(d.specialty,
+                  Text(d.distanceKm != null && d.distanceKm! > 0 ? '${d.specialty} · ${d.placeLabel}' : d.specialty,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(color: AppColors.textMuted, fontWeight: FontWeight.w500, fontSize: 13.5)),
                   const SizedBox(height: 8),
                   Row(children: [

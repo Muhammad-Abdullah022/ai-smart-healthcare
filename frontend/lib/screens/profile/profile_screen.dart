@@ -9,6 +9,7 @@ import '../../services/api_client.dart';
 import '../../widgets/section_card.dart';
 import '../../widgets/state_views.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 /// Shows the user's profile loaded from the backend.
 class ProfileScreen extends StatefulWidget {
@@ -67,7 +68,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             onRefresh: () async => _reload(),
             child: ListView(
               padding: const EdgeInsets.all(16),
-              children: [
+              children: staggered([
                 _Header(profile: profile),
                 const SizedBox(height: 20),
                 _InfoCard(title: tr('Personal details'), rows: [
@@ -100,7 +101,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     if (changed == true) _reload();
                   },
                 ),
-              ],
+              ]),
             ),
           );
         },

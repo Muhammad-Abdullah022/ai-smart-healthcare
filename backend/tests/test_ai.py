@@ -194,3 +194,21 @@ def test_gemini_uses_next_model_when_rate_limited():
     provider = GeminiProvider("KEY", "gemini-2.5-flash", 5, client=_client(handler))
     assert run(provider.generate_json("s", "p")) == "{}"
     assert seen == ["gemini-2.5-flash", "gemini-3.5-flash-lite"]
+
+
+def test_red_flags_ignore_negated_signs():
+    assert check_red_flags("No chest pain, no bleeding") is None
+    assert check_red_flags("seene mein dard nahi") is None
+    assert check_red_flags("sneezing fits every morning") is None
+    assert check_red_flags("I am pregnant, no bleeding, no pain") is None
+    assert check_red_flags("no fever but chest pain") is not None
+    assert check_red_flags("saans nahi aa rahi") is not None
+
+
+def test_red_flags_new_danger_signs():
+    for text in ["lips and tongue are swelling after a bee sting", "Achanak chehra tedha ho gaya",
+                 "high fever and very stiff neck", "dengue day 5, bleeding from gums",
+                 "my baby is not passing urine and has sunken eyes", "7 months pregnant with blurred vision",
+                 "worked in the sun, now confused and very hot skin", "khud ko khatam karna chahta hoon",
+                 "swallowed many tablets", "pressure in the centre of my chest"]:
+        assert check_red_flags(text) is not None, text

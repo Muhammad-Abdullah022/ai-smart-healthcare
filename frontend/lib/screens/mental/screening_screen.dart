@@ -12,6 +12,7 @@ import '../../widgets/section_card.dart';
 import '../../widgets/state_views.dart';
 import '../doctors/doctor_booking_card.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 /// Features 16 and 18: PHQ-9 (mood) and GAD-7 (anxiety), scored by fixed published rules.
 class ScreeningScreen extends StatefulWidget {
@@ -81,7 +82,7 @@ class _ScreeningScreenState extends State<ScreeningScreen> {
           final inst = snap.data![_instrument]!;
           return ListView(
             padding: const EdgeInsets.all(16),
-            children: [
+            children: staggered([
               SegmentedButton<String>(
                 segments: [
                   ButtonSegment(value: 'phq9', label: Text(tr('Mood (PHQ-9)'))),
@@ -136,7 +137,7 @@ class _ScreeningScreenState extends State<ScreeningScreen> {
                 onPressed: () => context.push('/feature/25'),
                 child: Text(tr('Need help right now? Get crisis support')),
               ),
-            ],
+            ]),
           );
         },
       ),
@@ -154,7 +155,7 @@ class _ResultView extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView(
       padding: const EdgeInsets.all(16),
-      children: [
+      children: staggered([
         if (result.crisis) ...[
           Container(
             padding: const EdgeInsets.all(16),
@@ -231,7 +232,7 @@ class _ResultView extends StatelessWidget {
         Text(result.note, style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
         const SizedBox(height: 16),
         AppButton(label: tr('Take another check'), outlined: true, onPressed: onAgain),
-      ],
+      ]),
     );
   }
 }

@@ -11,6 +11,7 @@ import '../../services/health_repository.dart';
 import '../../services/medicine_repository.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 /// Feature 42: connect a smartwatch / fitness band over Bluetooth (BLE).
 /// * Reads live heart rate (standard Heart Rate service 0x180D) and battery (0x180F) and saves
@@ -183,11 +184,11 @@ class _SmartwatchScreenState extends State<SmartwatchScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(tr('Smartwatch'))),
-      body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 28), children: [
+      body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 28), children: staggered([
         if (_supported == false) _unsupported() else if (_device != null) _connected() else _scanner(),
         const SizedBox(height: 16),
         _howItWorks(),
-      ]),
+      ])),
     );
   }
 

@@ -95,7 +95,7 @@ class _PrescriptionReaderScreenState extends State<PrescriptionReaderScreen> {
       body: Stack(children: [
         RefreshIndicator(
           onRefresh: () async => _reload(),
-          child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 28), children: [
+          child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 28), children: staggered([
             _hero(),
             const SizedBox(height: 14),
             _tips(),
@@ -121,7 +121,7 @@ class _PrescriptionReaderScreenState extends State<PrescriptionReaderScreen> {
                 return Column(children: [for (final s in list) _SummaryTile(summary: s, onTap: () => _open(s))]);
               },
             ),
-          ]),
+          ])),
         ),
         if (_reading) const _ReadingOverlay(),
       ]),

@@ -7,6 +7,7 @@ import '../../core/config/app_config.dart';
 import '../../core/theme/app_colors.dart';
 import '../../providers/auth_provider.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/app_logo.dart';
 import '../../widgets/motion.dart';
 
 /// First screen: brand gradient, centred animated logo and a small loading indicator.
@@ -117,13 +118,15 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
                           ),
                           child: Heartbeat(
                             amount: 0.12,
-                            child: Stack(alignment: Alignment.center, children: [
-                              Icon(Icons.favorite_rounded, size: 64, color: AppColors.green),
-                              Padding(
-                                padding: EdgeInsets.only(bottom: 6),
-                                child: Icon(Icons.add_rounded, size: 30, color: Colors.white),
+                            // Same heart + heartbeat line as the app icon.
+                            child: Center(
+                              // Flies into place on the login screen (same "app-logo" Hero).
+                              child: Hero(
+                                tag: 'app-logo',
+                                child: AppLogo.mark(
+                                    size: 78, heart: AppColors.green, line: Colors.white, lineOutside: AppColors.green),
                               ),
-                            ]),
+                            ),
                           ),
                         ),
                       ),

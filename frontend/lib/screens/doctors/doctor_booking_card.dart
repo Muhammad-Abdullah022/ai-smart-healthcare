@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_colors.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/doctor_repository.dart';
+import '../../services/lab_repository.dart';
+import '../labs/lab_options_screen.dart' show CityPickerScreen;
 import '../consult/doctor_panel_screens.dart' show showConsultRequestSheet;
 import 'doctor_detail_screen.dart';
 import 'doctors_screens.dart';
@@ -27,6 +29,27 @@ class _DoctorBookingCardState extends State<DoctorBookingCard> {
   late Future<RecommendedDoctors> _future = _repo.recommended(widget.specialty);
   bool _dismissed = false;
   String? _bookedId;
+
+  /// Choose / change the city: saved in the profile, then the nearest doctors are loaded again.
+  Future<void> _changeCity() async {
+    final labs = LabRepository(context.read<AuthProvider>().repository.api);
+    final c = await Navigator.of(context)
+        .push<String>(MaterialPageRoute(builder: (_) => CityPickerScreen(repository: labs)));
+    if (c == null || !mounted) return;
+    try {
+      await labs.saveCity(c);
+    } catch (_) {}
+    if (mounted) setState(() => _future = _repo.recommended(widget.specialty, city: c));
+  }
+
+  String _subtitle(RecommendedDoctors r) {
+    final spec = '${r.specialty}s';
+    if (r.city == null) return 'Add your city to see the nearest $spec';
+    if (r.doctors.isEmpty) return 'No $spec listed yet';
+    if (r.totalInCity > 0) return '$spec in ${r.city} for this problem';
+    final km = r.nearestKm;
+    return 'No ${r.specialty} in ${r.city} yet — nearest${km != null ? ' ${km.round()} km away' : ''}';
+  }
 
   Future<void> _book(Doctor d) async {
     if (d.online || d.hasAccount) {
@@ -70,11 +93,29 @@ class _DoctorBookingCardState extends State<DoctorBookingCard> {
                     const SizedBox(height: 2),
                     Text(
                         r == null
-                            ? 'Finding doctors for this problem…'
+                            ? 'Finding the right doctors near you…'
                             : r.backup
-                                ? 'No ${widget.specialty} listed yet — showing the backup the AI advised.'
-                                : 'Only ${r.specialty}s${r.city != null ? ' in ${r.city}' : ''} for this problem',
+                                ? 'No ${widget.specialty.split('/').first.trim()} listed yet — showing the backup doctor.'
+                                : _subtitle(r),
                         style: const TextStyle(color: Color(0xFFCBD7E6), fontSize: 12.5)),
+                    if (r != null) ...[
+                      const SizedBox(height: 6),
+                      InkWell(
+                        onTap: _changeCity,
+                        borderRadius: BorderRadius.circular(20),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                              color: Colors.white.withAlpha(30), borderRadius: BorderRadius.circular(20)),
+                          child: Row(mainAxisSize: MainAxisSize.min, children: [
+                            const Icon(Icons.location_on_outlined, color: Colors.white, size: 14),
+                            const SizedBox(width: 3),
+                            Text(r.city == null ? tr('Choose your city') : '${r.city} · ${tr('Change')}',
+                                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+                          ]),
+                        ),
+                      ),
+                    ],
                   ]),
                 ),
                 IconButton(
@@ -105,8 +146,18 @@ class _DoctorBookingCardState extends State<DoctorBookingCard> {
                 child: Text(tr('No doctor of this specialty is listed yet. Use "See all doctors" to search other cities.'),
                     style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
               )
-            else
+            else ...[
               for (final d in r.doctors) _doctorRow(d, r.otherCity.contains(d.id)),
+              if (r.localBackup.isNotEmpty) ...[
+                Container(
+                  color: AppColors.mint,
+                  padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+                  child: Text('Closer to you: ${r.localBackup.first.specialty} in ${r.city}',
+                      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.deep)),
+                ),
+                for (final d in r.localBackup) _doctorRow(d, false),
+              ],
+            ],
             InkWell(
               onTap: () => Navigator.of(context).push(MaterialPageRoute(
                 builder: (_) => DoctorListScreen(
@@ -152,7 +203,7 @@ class _DoctorBookingCardState extends State<DoctorBookingCard> {
                 style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5, color: AppColors.text)),
             Text(
                 [
-                  d.city + (otherCity ? ' (other city)' : ''),
+                  otherCity && d.distanceKm == null ? '${d.city} (other city)' : d.placeLabel,
                   if (d.fee != null) 'Rs ${d.fee!.toStringAsFixed(0)}',
                 ].join(' · '),
                 maxLines: 1,

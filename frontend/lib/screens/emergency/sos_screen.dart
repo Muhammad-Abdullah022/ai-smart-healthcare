@@ -82,7 +82,7 @@ class _SosScreenState extends State<SosScreen> {
       appBar: AppBar(backgroundColor: const Color(0xFFFFF5F5), title: Text(tr('Emergency'))),
       body: ListView(
         padding: const EdgeInsets.all(20),
-        children: [
+        children: staggered([
           Center(
             child: GestureDetector(
               onTap: _sending ? null : _press,
@@ -210,7 +210,7 @@ class _SosScreenState extends State<SosScreen> {
               ),
             ),
           ],
-        ],
+        ]),
       ),
     );
   }

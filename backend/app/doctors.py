@@ -41,6 +41,34 @@ SPECIALTIES: dict[str, list[str]] = {
 }
 
 
+# Everyday words: they must be whole words ("heart" must not match "heartburn", "ear" not "early").
+# Medical word stems ("cardio", "gastro", "derma"...) may start a longer word ("cardiologist").
+_WHOLE_WORDS = {"heart", "skin", "ear", "nose", "throat", "sinus", "tonsil", "stomach", "liver", "women", "brain",
+                "headache", "bone", "joint", "fracture", "child", "chest", "lung", "kidney", "bladder", "kidney stone",
+                "thyroid", "hormone", "eye", "teeth", "tooth", "burn", "plastic", "surgeon", "surgery", "cancer",
+                "arthritis", "family", "physician", "gp", "ent", "mental health", "bypass", "respiratory"}
+# A surgeon of a named kind: "General Surgeon" is not added just because the word "surgeon" appears.
+_SURGEONS = {"Neurosurgeon", "Orthopedic Surgeon", "Pediatric Surgeon", "Plastic Surgeon", "Cardiac Surgeon"}
+
+
+def _pattern(word: str) -> str:
+    end = r"(?:s|es|ren)?(?![a-z])" if word in _WHOLE_WORDS or len(word) <= 3 else ""
+    return r"(?<![a-z])" + re.escape(word) + end
+
+
+def exact_specialties(text: str | None) -> list[str] | None:
+    """ "Gastroenterologist / General Physician" written with directory names -> that list, in that order.
+
+    The app writes this form itself (from the disease knowledge base), so its order is kept as it is."""
+    if not text:
+        return None
+    parts = [p.strip() for p in text.split("/") if p.strip()]
+    lookup = {n.lower(): n for n in SPECIALTIES}
+    if parts and all(p.lower() in lookup for p in parts):
+        return [lookup[p.lower()] for p in parts]
+    return None
+
+
 def specialties_for(text: str | None) -> list[str]:
     """All directory specialties named in a doctor-type text, in the order they appear.
 
@@ -57,16 +85,20 @@ def specialties_for(text: str | None) -> list[str]:
     found: list[tuple[int, str]] = []
     for name, words in SPECIALTIES.items():
         # Short words ("ent", "gp", "ear", "eye") must be whole words; longer ones may be word starts.
-        positions = [m.start() for w in [name.lower(), *words]
-                     for m in [re.search(r"(?<![a-z])" + re.escape(w) + (r"(?![a-z])" if len(w) <= 3 else ""), low)]
-                     if m]
+        positions = [m.start() for w in [name.lower(), *words] for m in [re.search(_pattern(w), low)] if m]
         if positions:
             found.append((min(positions), name))
     found.sort()
     names = [n for _, n in found]
     # "Neurosurgeon" also contains "neuro"/"surgeon": keep the most specific one only.
     if "Neurosurgeon" in names:
-        names = [n for n in names if n not in ("Neurologist", "General Surgeon")]
+        names = [n for n in names if n != "Neurologist"]
+    if any(n in _SURGEONS for n in names):
+        names = [n for n in names if n != "General Surgeon"]
+    if "Cardiac Surgeon" in names:
+        names = [n for n in names if n != "Cardiologist"]
+    if "Pediatric Surgeon" in names:
+        names = [n for n in names if n != "Pediatrician"]
     # Prefer a named specialist over a general physician, but keep GP as the backup.
     specific = [n for n in names if n != "General Physician"]
     return specific + (["General Physician"] if "General Physician" in names else [])

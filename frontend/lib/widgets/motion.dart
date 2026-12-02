@@ -42,22 +42,18 @@ class _FadeSlideInState extends State<FadeSlideIn> with SingleTickerProviderStat
     return _frameCount++;
   }
 
-  late final AnimationController _c =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 420));
-  late final Animation<double> _t = CurvedAnimation(parent: _c, curve: Curves.easeOutCubic);
+  late final AnimationController _c;
+  late final Animation<double> _t;
 
   @override
   void initState() {
     super.initState();
     // Short, capped delays so a long list never feels slow; the animation runs on the GPU layer only.
-    final delay = Duration(milliseconds: math.min(widget.index ?? _autoIndex(), 8) * widget.step);
-    if (delay == Duration.zero) {
-      _c.forward();
-    } else {
-      Future.delayed(delay, () {
-        if (mounted) _c.forward();
-      });
-    }
+    // The delay is part of the animation itself (no timer), so tests and fast screen changes stay clean.
+    final delay = math.min(widget.index ?? _autoIndex(), 8) * widget.step;
+    _c = AnimationController(vsync: this, duration: Duration(milliseconds: 420 + delay));
+    _t = CurvedAnimation(parent: _c, curve: Interval(delay / (420 + delay), 1, curve: Curves.easeOutCubic));
+    _c.forward();
   }
 
   @override
@@ -65,6 +61,9 @@ class _FadeSlideInState extends State<FadeSlideIn> with SingleTickerProviderStat
     super.didChangeDependencies();
     // Phone setting "Remove animations": show straight away.
     if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) _c.value = 1;
+    // Inside a card or list item that is itself still gliding in: move with it, don't animate twice.
+    final outer = context.getElementForInheritedWidgetOfExactType<_FadeScope>()?.widget as _FadeScope?;
+    if (outer != null && outer.state._c.value < 1) _c.value = 1;
   }
 
   @override
@@ -79,10 +78,67 @@ class _FadeSlideInState extends State<FadeSlideIn> with SingleTickerProviderStat
       opacity: _t,
       child: AnimatedBuilder(
         animation: _t,
-        child: widget.child,
+        child: _FadeScope(state: this, child: widget.child),
         builder: (context, child) => _t.value == 1
             ? child!
             : Transform.translate(offset: Offset(0, (1 - _t.value) * widget.offset), child: child),
+      ),
+    );
+  }
+}
+
+/// Lets a [FadeSlideIn] know that a parent is already animating it in.
+class _FadeScope extends InheritedWidget {
+  const _FadeScope({required this.state, required super.child});
+  final _FadeSlideInState state;
+
+  @override
+  bool updateShouldNotify(_FadeScope old) => false;
+}
+
+/// Switching bottom tabs: the new tab fades and slides in from the side it was tapped on.
+class TabFade extends StatefulWidget {
+  const TabFade({super.key, required this.index, required this.child});
+
+  final int index;
+  final Widget child;
+
+  @override
+  State<TabFade> createState() => _TabFadeState();
+}
+
+class _TabFadeState extends State<TabFade> with SingleTickerProviderStateMixin {
+  late final AnimationController _c =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 280), value: 1);
+  late final Animation<double> _t = CurvedAnimation(parent: _c, curve: Curves.easeOutCubic);
+  double _dir = 1;
+
+  @override
+  void didUpdateWidget(TabFade old) {
+    super.didUpdateWidget(old);
+    if (old.index == widget.index) return;
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    _dir = (widget.index > old.index ? 1.0 : -1.0) * (rtl ? -1 : 1);
+    _c.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeTransition(
+      opacity: Tween<double>(begin: 0.25, end: 1).animate(_t),
+      child: AnimatedBuilder(
+        animation: _t,
+        child: widget.child,
+        builder: (context, child) => _t.value == 1
+            ? child!
+            : Transform.translate(offset: Offset(_dir * 28 * (1 - _t.value), 0), child: child),
       ),
     );
   }

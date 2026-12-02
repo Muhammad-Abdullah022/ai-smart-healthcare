@@ -203,4 +203,4 @@ def test_urgent_never_self_care(registered):
     client, tokens = registered
     _use_ai(client, _ready(care_path="self_care", triage_level="urgent"))
     body = client.post("/assessments/symptoms", headers=auth_header(tokens), json=REQUEST).json()
-    assert body["care_path"] == "see_doctor" and body["specialist_type"] == "General physician"
+    assert body["care_path"] == "see_doctor" and body["specialist_type"] == "General Physician"

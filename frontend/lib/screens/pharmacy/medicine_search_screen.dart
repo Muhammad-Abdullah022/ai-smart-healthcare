@@ -191,7 +191,7 @@ class _MedicineSearchScreenState extends State<MedicineSearchScreen> {
     );
   }
 
-  Widget _intro() => ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
+  Widget _intro() => ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: staggered([
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(color: AppColors.mint, borderRadius: BorderRadius.circular(20)),
@@ -213,11 +213,11 @@ class _MedicineSearchScreenState extends State<MedicineSearchScreen> {
         Wrap(spacing: 8, runSpacing: 8, children: [
           for (final p in _popular) ActionChip(label: Text(p), onPressed: () => _open(p)),
         ]),
-      ]);
+      ]));
 
   Widget _list(String q) {
     if (_error != null) return ErrorView(message: _error!, onRetry: () => _run(q));
-    return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
+    return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: staggered([
       for (final b in _results) _BrandTile(brand: b, onTap: () => _open(b.brand)),
       if (!_loading)
         Card(
@@ -231,7 +231,7 @@ class _MedicineSearchScreenState extends State<MedicineSearchScreen> {
             onTap: q.length >= 2 ? () => _open(q) : null,
           ),
         ),
-    ]);
+    ]));
   }
 }
 
@@ -296,7 +296,7 @@ class _MedicineDetailScreenState extends State<MedicineDetailScreen> {
           final d = snap.data!;
           final m = d.medicine;
           final g = d.generic;
-          return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 28), children: [
+          return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 28), children: staggered([
             Container(
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
@@ -388,7 +388,7 @@ class _MedicineDetailScreenState extends State<MedicineDetailScreen> {
               onPressed: () => Navigator.of(context)
                   .push(MaterialPageRoute(builder: (_) => const PharmacyFinderScreen())),
             ),
-          ]);
+          ]));
         },
       ),
     );

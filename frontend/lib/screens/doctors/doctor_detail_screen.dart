@@ -28,7 +28,7 @@ class DoctorDetailScreen extends StatelessWidget {
       body: SafeArea(
         child: Column(children: [
           Expanded(
-            child: ListView(padding: EdgeInsets.zero, children: [
+            child: ListView(padding: EdgeInsets.zero, children: staggered([
               // Header: soft concentric circles behind the doctor's avatar.
               SizedBox(
                 height: 290,
@@ -138,7 +138,7 @@ class DoctorDetailScreen extends StatelessWidget {
                   ],
                 ]),
               ),
-            ]),
+            ])),
           ),
           // Big "Get Appointment" button, like the design.
           Padding(

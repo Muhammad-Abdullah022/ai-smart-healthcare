@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme/theme_controller.dart';
 import '../../services/app_lock.dart';
+import '../../services/wake_word.dart';
 
 import '../../core/config/app_config.dart';
 import '../../core/theme/app_colors.dart';
@@ -37,7 +38,7 @@ class SettingsScreen extends StatelessWidget {
       appBar: AppBar(title: Text(tr('Settings'), style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-        children: [
+        children: staggered([
           const SectionTitle('Account'),
           GroupedList(children: [
             ListRow(
@@ -101,6 +102,10 @@ class SettingsScreen extends StatelessWidget {
           ]),
           SectionTitle(tr('Appearance')),
           const GroupedList(children: [_ThemeRow(), _LanguageRow()]),
+          if (WakeWord.supported) ...[
+            SectionTitle(tr('Voice')),
+            const GroupedList(children: [_WakeWordRow()]),
+          ],
           SectionTitle(tr('Security')),
           const GroupedList(children: [_AppLockRow()]),
           SectionTitle(tr('Lab prices')),
@@ -121,7 +126,7 @@ class SettingsScreen extends StatelessWidget {
             child: Text('${AppConfig.appName} · version 0.1.0',
                 style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
           ),
-        ],
+        ]),
       ),
     );
   }
@@ -212,6 +217,51 @@ class _AppLockRowState extends State<_AppLockRow> {
   }
 }
 
+
+/// "Hey Health" hands-free voice assistant.
+class _WakeWordRow extends StatefulWidget {
+  const _WakeWordRow();
+
+  @override
+  State<_WakeWordRow> createState() => _WakeWordRowState();
+}
+
+class _WakeWordRowState extends State<_WakeWordRow> {
+  @override
+  void initState() {
+    super.initState();
+    WakeWord.instance.load().then((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<bool>(
+      valueListenable: WakeWord.instance.enabled,
+      builder: (context, on, _) => ListRow(
+        icon: Icons.record_voice_over_outlined,
+        title: tr('"Hey Health" hands-free'),
+        subtitle: tr('Say "Hey Health" on the home screen to ask without touching the phone. '
+            'Works while the app is open; uses more battery.'),
+        color: AppColors.accent,
+        tint: AppColors.accentTint,
+        trailing: Switch(
+          value: on,
+          onChanged: (v) async {
+            final ok = await WakeWord.instance.setEnabled(v);
+            if (!context.mounted) return;
+            if (!ok) {
+              showMessage(context, 'Allow the microphone for this app to use "Hey Health".', error: true);
+            } else if (v) {
+              showMessage(context, 'Go to the home screen and say "Hey Health".');
+            }
+          },
+        ),
+      ),
+    );
+  }
+}
 
 /// Light / dark / follow the phone.
 class _ThemeRow extends StatelessWidget {

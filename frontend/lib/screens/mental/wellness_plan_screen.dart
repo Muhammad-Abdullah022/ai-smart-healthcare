@@ -242,7 +242,7 @@ class _WellnessPlanScreenState extends State<WellnessPlanScreen> {
           ),
         ],
       ),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
+      body: ListView(padding: const EdgeInsets.all(16), children: staggered([
         Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
@@ -291,7 +291,7 @@ class _WellnessPlanScreenState extends State<WellnessPlanScreen> {
           'yourself, please talk to a doctor or call 1122.',
           style: TextStyle(fontSize: 12, color: AppColors.textMuted),
         ),
-      ]),
+      ])),
     );
   }
 

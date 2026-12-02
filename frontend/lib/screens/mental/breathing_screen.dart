@@ -117,7 +117,7 @@ class _BreathingScreenState extends State<BreathingScreen> {
       appBar: AppBar(title: Text(tr('Breathing exercise'))),
       body: ListView(
         padding: const EdgeInsets.all(16),
-        children: [
+        children: staggered([
           DropdownButtonFormField<String>(
             value: _pattern,
             decoration: InputDecoration(labelText: tr('Pattern')),
@@ -200,7 +200,7 @@ class _BreathingScreenState extends State<BreathingScreen> {
             tr('Stop if you feel dizzy or unwell, and breathe normally.'),
             style: TextStyle(color: AppColors.textMuted, fontSize: 12),
           ),
-        ],
+        ]),
       ),
     );
   }

@@ -4,6 +4,7 @@ import '../../core/theme/app_colors.dart';
 import '../../models/chat_language.dart';
 import '../../services/voice_service.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 /// Bottom sheet: read aloud on/off, female/male voice, choose any installed voice, pitch and speed.
 Future<void> showVoiceSettings(BuildContext context,
@@ -55,7 +56,7 @@ Future<void> showVoiceSettings(BuildContext context,
           child: ListView(
             shrinkWrap: true,
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            children: [
+            children: staggered([
               Text(tr('Voice'), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
               const SizedBox(height: 4),
               SwitchListTile(
@@ -142,7 +143,7 @@ Future<void> showVoiceSettings(BuildContext context,
                       'Settings → Text-to-speech (e.g. Urdu in Google Speech Services).',
                       style: TextStyle(color: AppColors.textMuted)),
                 ),
-            ],
+            ]),
           ),
         ),
       ),

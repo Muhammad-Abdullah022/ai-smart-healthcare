@@ -121,7 +121,7 @@ class _MoodCheckInScreenState extends State<MoodCheckInScreen> {
     return ListView(
       key: const ValueKey('grid'),
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-      children: [
+      children: staggered([
         _languageChips(),
         const SizedBox(height: 16),
         Text(title,
@@ -174,7 +174,7 @@ class _MoodCheckInScreenState extends State<MoodCheckInScreen> {
           ],
         ),
         if (_saving) const Padding(padding: EdgeInsets.only(top: 16), child: LinearProgressIndicator()),
-      ],
+      ]),
     );
   }
 
@@ -184,7 +184,7 @@ class _MoodCheckInScreenState extends State<MoodCheckInScreen> {
     return ListView(
       key: const ValueKey('affirmation'),
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-      children: [
+      children: staggered([
         Align(
           alignment: Alignment.centerLeft,
           child: TextButton.icon(
@@ -239,7 +239,7 @@ class _MoodCheckInScreenState extends State<MoodCheckInScreen> {
           label: Text(tr('Guided breathing')),
           onPressed: () => context.push('/feature/22'),
         ),
-      ],
+      ]),
     );
   }
 }

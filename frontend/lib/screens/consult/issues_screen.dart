@@ -199,7 +199,7 @@ class _MyIssuesScreenState extends State<MyIssuesScreen> {
           }
           return RefreshIndicator(
             onRefresh: _reload,
-            child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 90), children: [
+            child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 90), children: staggered([
               for (final i in list)
                 IssueTile(
                   issue: (i as Map).cast<String, dynamic>(),
@@ -209,7 +209,7 @@ class _MyIssuesScreenState extends State<MyIssuesScreen> {
                     _reload();
                   },
                 ),
-            ]),
+            ])),
           );
         },
       ),
@@ -317,7 +317,7 @@ class _IssueThreadScreenState extends State<IssueThreadScreen> {
           ]),
         ),
         Expanded(
-          child: ListView(padding: const EdgeInsets.all(12), children: [
+          child: ListView(padding: const EdgeInsets.all(12), children: staggered([
             for (final m in msgs)
               Align(
                 alignment: (m['from'] == 'admin') == widget.adminView ? Alignment.centerRight : Alignment.centerLeft,
@@ -338,7 +338,7 @@ class _IssueThreadScreenState extends State<IssueThreadScreen> {
                   ]),
                 ),
               ),
-          ]),
+          ])),
         ),
         SafeArea(
           top: false,

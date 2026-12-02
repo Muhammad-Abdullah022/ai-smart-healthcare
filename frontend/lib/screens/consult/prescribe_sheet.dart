@@ -103,7 +103,7 @@ class _PrescribeSheetState extends State<_PrescribeSheet> {
         expand: false,
         initialChildSize: .92,
         maxChildSize: .95,
-        builder: (_, scroll) => ListView(controller: scroll, padding: const EdgeInsets.fromLTRB(18, 10, 18, 24), children: [
+        builder: (_, scroll) => ListView(controller: scroll, padding: const EdgeInsets.fromLTRB(18, 10, 18, 24), children: staggered([
           Center(
               child: Container(
                   width: 40, height: 4, decoration: BoxDecoration(color: Colors.black12, borderRadius: BorderRadius.circular(4)))),
@@ -135,7 +135,7 @@ class _PrescribeSheetState extends State<_PrescribeSheet> {
               label: Text(tr('Send to patient')),
             ),
           ),
-        ]),
+        ])),
       ),
     );
   }

@@ -7,6 +7,7 @@ import '../../widgets/state_views.dart';
 import 'report_widgets.dart';
 import 'reports_screen.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 /// Feature 9: pick an older and a newer report and see how each value changed.
 class ReportCompareScreen extends StatefulWidget {
@@ -87,7 +88,7 @@ class _ReportCompareScreenState extends State<ReportCompareScreen> {
           }
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-            children: [
+            children: staggered([
               Text(tr('Choose two reports of the same test'), style: TextStyle(color: AppColors.textMuted)),
               const SizedBox(height: 10),
               for (final r in _all)
@@ -115,7 +116,7 @@ class _ReportCompareScreenState extends State<ReportCompareScreen> {
                 const SizedBox(height: 10),
                 Text(_result!.note, style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
               ],
-            ],
+            ]),
           );
         },
       ),

@@ -264,7 +264,7 @@ class _CompanionChatScreenState extends State<CompanionChatScreen> {
       builder: (ctx) => SafeArea(
         child: chats.isEmpty
             ? Padding(padding: EdgeInsets.all(24), child: Text(tr('No past chats yet.')))
-            : ListView(shrinkWrap: true, children: [
+            : ListView(shrinkWrap: true, children: staggered([
                 for (final c in chats)
                   ListTile(
                     leading: Icon(Icons.chat_bubble_outline, color: AppColors.mind),
@@ -272,7 +272,7 @@ class _CompanionChatScreenState extends State<CompanionChatScreen> {
                     subtitle: Text([if (c.mood != null) c.mood!, ChatLanguage.byCode(c.language).label].join(' · ')),
                     onTap: () => Navigator.pop(ctx, c.id),
                   ),
-              ]),
+              ])),
       ),
     );
     if (id == null || !mounted) return;

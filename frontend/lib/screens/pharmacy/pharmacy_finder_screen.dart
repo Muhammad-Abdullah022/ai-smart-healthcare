@@ -192,7 +192,7 @@ class _PharmacyFinderScreenState extends State<PharmacyFinderScreen> {
               title: tr('No pharmacy found'),
               message: _filter == 'all' ? 'Try another search or city.' : 'None with this filter in $_city.');
         }
-        return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
+        return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: staggered([
           Padding(
             padding: const EdgeInsets.only(bottom: 8, left: 2),
             child: Text('${list.length} pharmac${list.length == 1 ? 'y' : 'ies'} in $_city',
@@ -205,7 +205,7 @@ class _PharmacyFinderScreenState extends State<PharmacyFinderScreen> {
                 tr('Stock is not shown live — call the pharmacy to check your medicine.'),
                 style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
           ),
-        ]);
+        ]));
       },
     );
   }

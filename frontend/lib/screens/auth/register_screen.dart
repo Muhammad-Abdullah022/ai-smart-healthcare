@@ -106,7 +106,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
+              children: staggered([
                 AuthHeader(title: tr('Create your account'), subtitle: tr('It takes less than a minute.')),
                 Padding(
                   padding: const EdgeInsets.only(bottom: 16),
@@ -184,7 +184,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     TextButton(onPressed: () => context.go('/login'), child: Text(tr('Log in'))),
                   ],
                 ),
-              ],
+              ]),
             ),
           ),
         ),

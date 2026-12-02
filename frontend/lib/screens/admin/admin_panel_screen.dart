@@ -251,7 +251,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
     };
     return RefreshIndicator(
       onRefresh: _load,
-      child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 90), children: [
+      child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 90), children: staggered([
         GridView.count(
           crossAxisCount: MediaQuery.of(context).size.width > 700 ? 4 : 2,
           shrinkWrap: true,
@@ -291,7 +291,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
         const SizedBox(height: 12),
         Text(tr('Admins see totals only — never patients\' health data or chats.'),
             style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
-      ]),
+      ])),
     );
   }
 
@@ -372,9 +372,9 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                 message: tr('Doctors sign up from the register screen ("I am a doctor"). They appear here for approval.'))
             : RefreshIndicator(
                 onRefresh: _load,
-                child: ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 30), children: [
+                child: ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 30), children: staggered([
                   for (final d in list) _doctorTile(d),
-                ]),
+                ])),
               ),
       ),
     ]);
@@ -543,7 +543,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
     }
     return RefreshIndicator(
       onRefresh: _load,
-      child: ListView(padding: const EdgeInsets.fromLTRB(16, 14, 16, 30), children: [
+      child: ListView(padding: const EdgeInsets.fromLTRB(16, 14, 16, 30), children: staggered([
         for (final i in list)
           IssueTile(
             issue: i,
@@ -554,7 +554,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
               _load();
             },
           ),
-      ]),
+      ])),
     );
   }
 }

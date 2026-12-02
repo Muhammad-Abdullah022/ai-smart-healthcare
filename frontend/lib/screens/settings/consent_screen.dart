@@ -9,6 +9,7 @@ import '../../widgets/confirm_dialog.dart';
 import '../../widgets/section_card.dart';
 import '../../widgets/state_views.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 /// Privacy & consent (C-15, feature 48). Everything is OFF until the user turns it on.
 class ConsentScreen extends StatefulWidget {
@@ -54,7 +55,7 @@ class _ConsentScreenState extends State<ConsentScreen> {
           }
           return ListView(
             padding: const EdgeInsets.all(16),
-            children: [
+            children: staggered([
               Text(
                 'You decide what the app may use. You can change these at any time; '
                 'every change is recorded with the date.',
@@ -75,7 +76,7 @@ class _ConsentScreenState extends State<ConsentScreen> {
                     ),
                   ),
                 ),
-            ],
+            ]),
           );
         },
       ),

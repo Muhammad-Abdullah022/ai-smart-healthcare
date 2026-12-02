@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../widgets/app_logo.dart';
 import '../../widgets/motion.dart';
 
 /// Logo + title shown at the top of login / register / reset screens.
@@ -16,13 +17,7 @@ class AuthHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Heartbeat(
-          child: CircleAvatar(
-            radius: 28,
-            backgroundColor: AppColors.header,
-            child: Icon(Icons.favorite_rounded, color: AppColors.accent, size: 30),
-          ),
-        ),
+        const Hero(tag: 'app-logo', child: Heartbeat(child: AppLogo.badge(size: 58))),
         const SizedBox(height: 24),
         Text(title,
             style: textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700, color: AppColors.primary)),

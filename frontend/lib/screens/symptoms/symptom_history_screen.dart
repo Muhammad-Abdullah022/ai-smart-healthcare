@@ -8,6 +8,7 @@ import '../../widgets/state_views.dart';
 import 'symptom_result_screen.dart';
 import 'triage_style.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 /// The user's own past symptom checks.
 class SymptomHistoryScreen extends StatefulWidget {
@@ -66,7 +67,7 @@ class _SymptomHistoryScreenState extends State<SymptomHistoryScreen> {
             itemBuilder: (context, i) {
               final item = items[i];
               final style = TriageStyle.of(item.triageLevel);
-              return SectionCard(
+              return FadeSlideIn(child: SectionCard(
                 onTap: () => _open(item.id),
                 child: Row(
                   children: [
@@ -89,7 +90,7 @@ class _SymptomHistoryScreenState extends State<SymptomHistoryScreen> {
                     const Icon(Icons.chevron_right),
                   ],
                 ),
-              );
+              ));
             },
           );
         },

@@ -134,7 +134,7 @@ class _LabOptionsScreenState extends State<LabOptionsScreen> {
   Widget _body(LabOptions o) {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-      children: [
+      children: staggered([
         for (final t in o.tests) _TestCard(test: t, city: o.city, rs: _rs),
         if (o.otherLabs.isNotEmpty) ...[
           const SizedBox(height: 4),
@@ -184,7 +184,7 @@ class _LabOptionsScreenState extends State<LabOptionsScreen> {
                 style: TextStyle(fontSize: 12, height: 1.4, color: AppColors.textMuted)),
           ),
         ]),
-      ],
+      ]),
     );
   }
 }
@@ -448,13 +448,13 @@ class _CityPickerScreenState extends State<CityPickerScreen> {
                 itemCount: list.length,
                 itemBuilder: (_, i) {
                   final c = list[i];
-                  return ListTile(
+                  return FadeSlideIn(child: ListTile(
                     title: Text(c.city),
                     subtitle: Text(c.district),
                     trailing: Text(c.labs == 0 ? 'no labs yet' : '${c.labs} labs',
                         style: TextStyle(color: c.labs == 0 ? AppColors.textMuted : AppColors.accent, fontSize: 12)),
                     onTap: () => Navigator.of(context).pop(c.city),
-                  );
+                  ));
                 },
               ),
             ),
@@ -526,7 +526,7 @@ class _AllLabsScreenState extends State<AllLabsScreen> {
                 padding: const EdgeInsets.only(bottom: 24),
                 itemCount: list.length,
                 separatorBuilder: (_, __) => Divider(height: 1, color: AppColors.border),
-                itemBuilder: (_, i) => _LabRow(offer: list[i], priceText: ''),
+                itemBuilder: (_, i) => FadeSlideIn(child: _LabRow(offer: list[i], priceText: '')),
               ),
             ),
           ]);

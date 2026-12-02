@@ -7,6 +7,7 @@ import '../../widgets/section_card.dart';
 import '../../widgets/state_views.dart';
 import 'module_screen.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 /// Detail page for one feature.
 ///
@@ -35,7 +36,7 @@ class FeatureScreen extends StatelessWidget {
       appBar: AppBar(title: Text(tr(feature.title))),
       body: ListView(
         padding: const EdgeInsets.all(16),
-        children: [
+        children: staggered([
           if (number == 12) ...[const EmergencyNumbersCard(), const SizedBox(height: 16)],
           SectionCard(
             child: Column(
@@ -69,7 +70,7 @@ class FeatureScreen extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           const MedicalDisclaimer(),
-        ],
+        ]),
       ),
     );
   }

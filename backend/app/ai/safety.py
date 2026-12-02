@@ -14,33 +14,106 @@ EMERGENCY_NUMBERS = [
 ]
 
 # (phrase variants in English and Roman Urdu, human-readable reason, level)
+# A phrase starting with "re:" is a regular expression (for word order like "lips and tongue are swelling").
+# Based on standard danger signs (WHO IMCI for children, stroke FAST, dengue warning signs, pre-eclampsia).
 _RED_FLAGS: list[tuple[list[str], str, str]] = [
-    (["chest pain", "chest pressure", "chest tightness", "seene mein dard", "seene me dard", "sine me dard",
-      "seenay mein dard"], "Chest pain can be a sign of a heart attack.", "critical"),
+    (["chest pain", "chest pressure", "chest tightness", "chest heaviness", "crushing chest", "seene mein dard",
+      "seene me dard", "sine me dard", "seenay mein dard", "seene mein dabao", "seene par dabao", "seene mein bojh",
+      r"re:pressure in the (centre|center|middle) of (my |the )?chest",
+      r"re:pain (spreading|going|radiating) (to|into|down) (my |the )?(left )?(arm|jaw)",
+      r"re:(seene|chest).{0,40}(baazu|bazu|left arm|jaw)"],
+     "Chest pain can be a sign of a heart attack.", "critical"),
     (["difficulty breathing", "can't breathe", "cannot breathe", "shortness of breath", "struggling to breathe",
-      "saans lene mein takleef", "sans lene me takleef", "saans nahi", "sans nahi aa"],
+      "hard to breathe", "gasping", "can't finish a sentence", "cannot finish a sentence",
+      "saans lene mein takleef", "sans lene me takleef", "saans nahi", "sans nahi aa", "saans bilkul nahi",
+      "blue lips", "lips turning blue", "hont neele", "honth neele", r"re:lips (are |turning |look )?blue"],
      "Serious breathing difficulty needs emergency care.", "critical"),
-    (["unconscious", "fainted", "passed out", "not waking", "behosh", "be hosh"],
+    (["unconscious", "fainted", "passed out", "not waking", "not responding", "behosh", "be hosh", "behoshi",
+      "hosh nahi", "hosh mein nahi"],
      "Loss of consciousness is an emergency.", "critical"),
-    (["seizure", "fits", "convulsion", "dora", "mirgi"], "Seizures need urgent medical help.", "critical"),
-    (["face drooping", "slurred speech", "weakness on one side", "one side numb", "sudden confusion",
-      "can't speak", "zuban larkhara"], "These can be signs of a stroke.", "critical"),
-    (["severe bleeding", "bleeding heavily", "won't stop bleeding", "bohat khoon", "khoon nahi ruk"],
+    (["seizure", r"re:(?<!sneezing )(?<!coughing )(?<!laughing )\bfits\b", "convulsion", "dora para", "mirgi",
+      "jhatke", "jhatkay"],
+     "Seizures need urgent medical help.", "critical"),
+    (["face drooping", "face droop", "slurred speech", "weakness on one side", "one side numb", "sudden confusion",
+      "can't speak", "zuban larkhara", "chehra tedha", "munh tedha", "bolne mein mushkil", "sudden weakness",
+      "sudden loss of vision", "achanak nazar", "achanak dikhna band",
+      r"re:(left|right|one) side (of (his|her|my|the) (body|face) )?(is |became |went )?(weak|numb|paraly)",
+      r"re:ek taraf (ka|ki|se) .{0,20}(kamzor|sun|be ?jaan)"],
+     "These can be signs of a stroke.", "critical"),
+    (["severe bleeding", "bleeding heavily", "heavy bleeding", "heavy vaginal bleeding", "won't stop bleeding",
+      "bohat khoon", "khoon nahi ruk"],
      "Heavy bleeding needs emergency care.", "critical"),
     (["vomiting blood", "coughing blood", "blood in vomit", "khoon ki ulti", "khoon ki ultee"],
      "Vomiting or coughing blood needs urgent care.", "critical"),
-    (["swelling of throat", "throat swelling", "tongue swelling", "lips swelling", "anaphylaxis"],
+    (["black stool", "black tarry", "kala paakhana", "kala pakhana", "kaala paakhana"],
+     "Black stool can mean bleeding inside the stomach or gut.", "urgent"),
+    (["swelling of throat", "throat swelling", "tongue swelling", "lips swelling", "anaphylaxis", "gala band",
+      "throat closing", "throat is closing",
+      r"re:(lips?|tongue|throat)( and (lips?|tongue|throat|face))? (is |are )?(swelling|swollen)",
+      r"re:swelling of (the )?(lips?|tongue|throat)"],
      "Throat or tongue swelling can block breathing (severe allergic reaction).", "critical"),
-    (["suicide", "kill myself", "end my life", "want to die", "self harm", "khudkushi", "khud kushi",
-      "marna chahta", "marna chahti"], "You deserve support right now.", "critical"),
+    (["suicide", "kill myself", "end my life", "want to die", "self harm", "no reason to live", "end it all",
+      "khudkushi", "khud kushi", "marna chahta", "marna chahti", "khud ko khatam", "khatam karna chahta",
+      "khatam karna chahti", "jeene ka koi faida nahi", "jeena nahi chahta", "jeena nahi chahti"],
+     "You deserve support right now.", "critical"),
     (["worst headache", "sudden severe headache", "thunderclap headache"],
      "A sudden, very severe headache needs urgent checking.", "urgent"),
-    (["stiff neck and fever", "fever and stiff neck", "neck stiffness"],
-     "Fever with a stiff neck can be meningitis.", "urgent"),
+    (["purple spots", "rash that doesn't fade", "rash that does not fade", r"re:spots? that (don't|do not) fade"],
+     "A rash that does not fade can be a sign of a serious blood infection.", "critical"),
     (["pregnant and bleeding", "bleeding during pregnancy", "pregnancy bleeding"],
      "Bleeding in pregnancy needs urgent care.", "urgent"),
-    (["poison", "overdose", "swallowed bleach", "zeher"], "Possible poisoning or overdose.", "critical"),
+    (["poison", "overdose", "swallowed bleach", "zeher", "zehar", "keeray maar", "keere maar", "pesticide",
+      "tezab pee", r"re:swallowed (many|a lot of|all|several|lots of) .{0,30}(tablets|pills|medicines?|goliyan)"],
+     "Possible poisoning or overdose.", "critical"),
 ]
+
+# Signs that are only an emergency together: every group must match (any word in the group).
+_CHILD = ["baby", "infant", "child", "my son", "my daughter", "bacha", "bachay", "bachi", "bache", "bachey",
+          "toddler", "newborn"]
+_COMBO_FLAGS: list[tuple[list[list[str]], str, str]] = [
+    ([["fever", "bukhar", "temperature"],
+      ["stiff neck", "neck stiffness", "neck is stiff", "gardan akri", "gardan akar", "gardan sakht", "neck stiff"]],
+     "Fever with a stiff neck can be meningitis.", "critical"),
+    ([["dengue", "dengi", "platelet"],
+      ["bleeding", "khoon", "black stool", "kala paakhana", "severe stomach pain", "severe abdominal pain",
+       "severe tummy pain", "vomiting again", "repeated vomiting", "cold hands", "haath thande", "clammy",
+       "drowsy", "very weak", "bohat kamzori"]],
+     "Dengue warning signs: needs hospital care now.", "critical"),
+    ([_CHILD,
+      ["not passing urine", "no urine", "peshab nahi", "sunken eyes", "aankhein dhansi", "not drinking",
+       "kuch pee nahi", "very sleepy", "bohat susti", "hard to wake", "floppy"]],
+     "A sick child with these signs may be badly dehydrated or seriously ill.", "critical"),
+    ([["pregnant", "pregnancy", "hamla", "umeed se", "hamal"],
+      ["bleeding", "khoon", "severe headache", "blurred vision", "nazar dhundli", "swelling of face",
+       "face and hands", "fits", "jhatke", "severe abdominal pain", "severe stomach pain", "severe cramps",
+       "water broke", "baby not moving", "bacha hil nahi"]],
+     "These signs in pregnancy need emergency care.", "critical"),
+    ([["sun", "dhoop", "heat", "garmi", "loo lag"],
+      ["confused", "confusion", "fainted", "behosh", "stopped sweating", "not making sense", "bol nahi",
+       "very hot skin", "jism bohat garam"]],
+     "This can be heat stroke: cool the person and get emergency care.", "critical"),
+]
+
+# Words that make a breathing phrase mild (asthma with "mild shortness of breath" is not an emergency).
+_MILD = re.compile(r"(mild|slight|slightly|a bit|little|thora|thoda|halka|halki)\s+(\w+\s+){0,1}$")
+
+
+# "no chest pain", "without bleeding", "not vomiting" / Roman Urdu "khoon nahi" (the "no" comes after).
+_NEG_BEFORE = re.compile(
+    r"(\bno|\bnot|\bwithout|\bdenies|\bnever|\bnor|\bkoi)\s+((?!but\b|and\b|lekin\b|par\b|magar\b)\w+\s+)?$")
+_NEG_AFTER = re.compile(r"^\s*(nahi|nahin|nhi|nai)\b")
+
+
+def _find(phrase: str, clean: str) -> re.Match | None:
+    """First match of the phrase that is not negated ("no chest pain" is not chest pain)."""
+    pattern = phrase[3:] if phrase.startswith("re:") else r"(?<!\w)" + re.escape(phrase) + r"(?!\w)"
+    for m in re.finditer(pattern, clean):
+        negated = _NEG_BEFORE.search(clean[max(0, m.start() - 40):m.start()])
+        if not negated and "nahi" not in m.group(0) and _NEG_AFTER.search(clean[m.end():m.end() + 8]):
+            negated = True
+        if not negated:
+            return m
+    return None
 
 
 @dataclass
@@ -59,15 +132,28 @@ def check_red_flags(text: str) -> RedFlagResult | None:
     """Return a result if the text contains an emergency sign, otherwise None."""
     clean = _normalise(text)
     reasons, matched, level = [], [], None
+
+    def add(hit: str, reason: str, flag_level: str) -> None:
+        nonlocal level
+        matched.append(hit)
+        if reason not in reasons:
+            reasons.append(reason)
+        if level != "critical":
+            level = flag_level
+
     for phrases, reason, flag_level in _RED_FLAGS:
-        # Whole words only, so "fits" does not match "benefits".
-        hit = next((p for p in phrases if re.search(r"(?<!\w)" + re.escape(p) + r"(?!\w)", clean)), None)
-        if hit:
-            matched.append(hit)
-            if reason not in reasons:
-                reasons.append(reason)
-            if level != "critical":
-                level = flag_level
+        for p in phrases:
+            m = _find(p, clean)
+            if not m:
+                continue
+            if reason.startswith("Serious breathing") and _MILD.search(clean[:m.start()]):
+                continue  # "mild shortness of breath"
+            add(m.group(0), reason, flag_level)
+            break
+    for groups, reason, flag_level in _COMBO_FLAGS:
+        hits = [next((m.group(0) for w in g for m in [_find(w, clean)] if m), None) for g in groups]
+        if all(hits):
+            add(" + ".join(hits), reason, flag_level)
     if not matched:
         return None
     return RedFlagResult(level=level, reasons=reasons, matched=matched)

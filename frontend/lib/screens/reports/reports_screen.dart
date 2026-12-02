@@ -114,7 +114,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
             itemCount: items.length,
             separatorBuilder: (_, __) => const SizedBox(height: 10),
-            itemBuilder: (_, i) => ReportTile(report: items[i], onTap: () => _open(items[i].id)),
+            itemBuilder: (_, i) => FadeSlideIn(child: ReportTile(report: items[i], onTap: () => _open(items[i].id))),
           );
         },
       ),
@@ -207,7 +207,7 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
       appBar: AppBar(title: Text(_report.analysis?.reportType ?? 'Report')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        children: [
+        children: staggered([
           ReportAnalysisCard(
             report: _report,
             showAllValues: true,
@@ -222,7 +222,7 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
               icon: const Icon(Icons.refresh),
               label: Text(_busy ? 'Reading…' : 'Try reading again'),
             ),
-        ],
+        ]),
       ),
     );
   }

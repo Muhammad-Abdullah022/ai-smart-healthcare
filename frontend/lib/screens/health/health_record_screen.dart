@@ -14,6 +14,7 @@ import '../doctors/doctors_screens.dart';
 import '../modules/feature_form_screen.dart';
 import '../pharmacy/medicine_search_screen.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 /// Feature 38 (with 39 and 50): one health record built automatically from everything in the app —
 /// symptom checks, reports, prescriptions, medicines, vitals, history — plus a locked PDF and a QR code.
@@ -156,7 +157,7 @@ class _HealthRecordScreenState extends State<HealthRecordScreen> {
         final r = snap.data!;
         return RefreshIndicator(
           onRefresh: () async => _reload(),
-          child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 32), children: [
+          child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 32), children: staggered([
             _patientCard(r['patient'] as Map<String, dynamic>),
             const SizedBox(height: 14),
             Row(children: [
@@ -210,7 +211,7 @@ class _HealthRecordScreenState extends State<HealthRecordScreen> {
             if ((r['appointments'] as List).isNotEmpty)
               _section(Icons.event_available_outlined, 'Appointment requests', AppColors.records,
                   [for (final x in r['appointments'] as List) _simple('${x['doctor']} (${x['specialty']})', '${_d(x['date'])} · ${x['status']}')]),
-          ]),
+          ])),
         );
       },
     );

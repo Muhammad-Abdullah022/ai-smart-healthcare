@@ -19,6 +19,7 @@ import 'symptom_result_screen.dart';
 import 'triage_style.dart';
 import '../../core/i18n/lang.dart';
 import '../../widgets/motion.dart';
+import 'body_map_sheet.dart';
 
 /// One chat message on screen.
 class _Msg {
@@ -77,6 +78,15 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
             duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
       }
     });
+  }
+
+  Future<void> _openBodyMap() async {
+    final text = await showBodyMapSheet(context);
+    if (text == null || !mounted) return;
+    final now = _input.text.trim();
+    _input.text = now.isEmpty ? text : '$now. $text';
+    _input.selection = TextSelection.collapsed(offset: _input.text.length);
+    setState(() {});
   }
 
   Future<void> _send() async {
@@ -201,6 +211,16 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
               child: Row(
                 children: [
+                  // Body map: tap where it hurts instead of typing (first message only).
+                  if (_symptoms == null && !_finished) ...[
+                    IconButton.filledTonal(
+                      tooltip: tr('Show where it hurts'),
+                      style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
+                      onPressed: _busy ? null : _openBodyMap,
+                      icon: Icon(Icons.accessibility_new_rounded, color: AppColors.header),
+                    ),
+                    const SizedBox(width: 6),
+                  ],
                   Expanded(
                     child: CallbackShortcuts(
                       bindings: {

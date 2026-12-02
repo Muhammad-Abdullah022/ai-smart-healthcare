@@ -297,9 +297,9 @@ class _RequestsTabState extends State<_RequestsTab> {
         }
         return RefreshIndicator(
           onRefresh: () async => _reload(),
-          child: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 32), children: [
+          child: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 32), children: staggered([
             for (final r in list) _card(r),
-          ]),
+          ])),
         );
       },
     );
@@ -458,7 +458,7 @@ class _DonorTabState extends State<_DonorTab> {
   @override
   Widget build(BuildContext context) {
     if (_loading) return const LoadingView();
-    return ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 32), children: [
+    return ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 32), children: staggered([
       Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(color: _bloodTint, borderRadius: BorderRadius.circular(16)),
@@ -531,6 +531,6 @@ class _DonorTabState extends State<_DonorTab> {
           },
           child: Text(tr('Remove me from donors'), style: TextStyle(color: AppColors.critical)),
         ),
-    ]);
+    ]));
   }
 }

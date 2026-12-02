@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../widgets/motion.dart';
+import '../i18n/lang.dart';
 import 'app_colors.dart';
 
 /// Spacing values so every screen uses the same gaps.
@@ -18,6 +19,26 @@ class AppSpacing {
 class AppTheme {
   AppTheme._();
 
+  /// English: Poppins. Urdu: Noto Nastaliq Urdu (the script Urdu readers expect) for reading text, and the
+  /// compact Noto Naskh for small labels (buttons, tabs, chips), whose heights are fixed. The fonts are
+  /// downloaded once and kept on the phone; until then the phone's own font is used.
+  static TextTheme _fonts(TextTheme base) {
+    final poppins = GoogleFonts.poppinsTextTheme(base);
+    if (!Lang.instance.urdu) return poppins;
+    try {
+      final nastaliq = GoogleFonts.getTextTheme('Noto Nastaliq Urdu', base);
+      final naskh = GoogleFonts.getTextTheme('Noto Naskh Arabic', base);
+      return nastaliq.copyWith(
+        labelLarge: naskh.labelLarge,
+        labelMedium: naskh.labelMedium,
+        labelSmall: naskh.labelSmall,
+        bodySmall: naskh.bodySmall,
+      );
+    } catch (_) {
+      return poppins; // font not available in this version: keep the normal font
+    }
+  }
+
   static ThemeData light() {
     final base = ThemeData(
       useMaterial3: true,
@@ -33,7 +54,7 @@ class AppTheme {
       scaffoldBackgroundColor: AppColors.background,
     );
 
-    final textTheme = GoogleFonts.poppinsTextTheme(base.textTheme).apply(
+    final textTheme = _fonts(base.textTheme).apply(
       bodyColor: AppColors.text,
       displayColor: AppColors.text,
     );

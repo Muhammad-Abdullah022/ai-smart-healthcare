@@ -43,7 +43,7 @@ class _MainShellState extends State<MainShell> {
     // Hide the tabs while typing so the keyboard leaves enough room on small phones.
     final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
     return Scaffold(
-      body: shell,
+      body: TabFade(index: shell.currentIndex, child: shell),
       bottomNavigationBar: typing ? null : NavigationBar(
         selectedIndex: shell.currentIndex,
         onDestinationSelected: (index) {

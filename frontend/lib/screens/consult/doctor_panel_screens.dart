@@ -873,7 +873,7 @@ class _DoctorJoinScreenState extends State<DoctorJoinScreen> {
       appBar: AppBar(title: Text(widget.existing?['id'] == null ? 'Doctor details' : 'Doctor profile')),
       body: Form(
         key: _form,
-        child: ListView(padding: const EdgeInsets.all(16), children: [
+        child: ListView(padding: const EdgeInsets.all(16), children: staggered([
           if (widget.askLogin) ...[
             _heading('Login'),
             Padding(
@@ -982,7 +982,7 @@ class _DoctorJoinScreenState extends State<DoctorJoinScreen> {
                 : const Icon(Icons.check),
             label: Text(widget.existing?['id'] == null ? 'Send for approval' : 'Save'),
           ),
-        ]),
+        ])),
       ),
     );
   }

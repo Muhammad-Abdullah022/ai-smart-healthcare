@@ -9,6 +9,7 @@ import '../../widgets/error_banner.dart';
 import '../../widgets/section_card.dart';
 import 'triage_style.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 /// What the user typed, kept so follow-up answers can be sent with it.
 class SymptomRequestData {
@@ -106,7 +107,7 @@ class _SymptomResultScreenState extends State<SymptomResultScreen> {
       appBar: AppBar(title: Text(tr('Your result'))),
       body: ListView(
         padding: const EdgeInsets.all(16),
-        children: [
+        children: staggered([
           _TriageCard(style: style, reason: _a.triageReason),
           if (_a.emergencyNumbers.isNotEmpty && _a.triageLevel == 'critical') ...[
             const SizedBox(height: 12),
@@ -182,7 +183,7 @@ class _SymptomResultScreenState extends State<SymptomResultScreen> {
             decoration: BoxDecoration(color: AppColors.warningTint, borderRadius: BorderRadius.circular(12)),
             child: Text(_a.disclaimer, style: const TextStyle(fontSize: 13, height: 1.4)),
           ),
-        ],
+        ]),
       ),
     );
   }

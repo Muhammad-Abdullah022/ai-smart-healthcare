@@ -8,6 +8,7 @@ import '../../core/theme/app_colors.dart';
 import '../../models/feature_catalog.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/medicine_repository.dart';
+import '../../services/wake_word.dart';
 import '../../widgets/motion.dart';
 import '../../widgets/offline_banner.dart';
 import '../assistant/voice_command_sheet.dart';
@@ -26,6 +27,33 @@ class _HomeScreenState extends State<HomeScreen> {
   late final Future<List<Dose>> _doses =
       MedicineRepository(context.read<AuthProvider>().repository.api).today().catchError((_) => <Dose>[]);
 
+  @override
+  void initState() {
+    super.initState();
+    // "Hey Health": listen for the wake phrase while this screen is on top (if turned on in Settings).
+    WakeWord.instance.load().then((_) {
+      if (!mounted) return;
+      WakeWord.instance.attach(
+        onWake: () => showVoiceCommandSheet(context),
+        // Only on the home tab, with no page, sheet or dialog on top (other screens use the mic themselves).
+        canListen: () {
+          if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? false)) return false;
+          try {
+            return GoRouter.of(context).routerDelegate.currentConfiguration.uri.path == '/home';
+          } catch (_) {
+            return false;
+          }
+        },
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    WakeWord.instance.detach();
+    super.dispose();
+  }
+
   String get _greeting {
     final h = DateTime.now().hour;
     if (h < 12) return tr('Good morning');
@@ -37,12 +65,25 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final user = context.watch<AuthProvider>().user;
     return Scaffold(
-      floatingActionButton: FloatingActionButton(
-        tooltip: 'Ask by voice',
-        backgroundColor: AppColors.accent,
-        foregroundColor: Colors.white,
-        onPressed: () => showVoiceCommandSheet(context),
-        child: const Icon(Icons.mic_rounded),
+      floatingActionButton: ValueListenableBuilder<bool>(
+        valueListenable: WakeWord.instance.waiting,
+        builder: (context, waiting, _) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
+          if (waiting)
+            Container(
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(color: AppColors.header, borderRadius: BorderRadius.circular(14)),
+              child: Text(tr('Say "Hey Health"'),
+                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+            ),
+          FloatingActionButton(
+            tooltip: 'Ask by voice',
+            backgroundColor: AppColors.accent,
+            foregroundColor: Colors.white,
+            onPressed: () => showVoiceCommandSheet(context),
+            child: Icon(waiting ? Icons.hearing_rounded : Icons.mic_rounded),
+          ),
+        ]),
       ),
       body: ListView(
         padding: EdgeInsets.zero,

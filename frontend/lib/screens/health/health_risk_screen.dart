@@ -54,7 +54,7 @@ class _HealthRiskScreenState extends State<HealthRiskScreen> {
           final risks = (d['risks'] as List).cast<Map<String, dynamic>>();
           final missing = (d['missing'] as List).cast<String>();
           final overall = d['overall'] as String;
-          return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 32), children: [
+          return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 32), children: staggered([
             Container(
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
@@ -104,7 +104,7 @@ class _HealthRiskScreenState extends State<HealthRiskScreen> {
               ),
             const SizedBox(height: 14),
             for (final r in risks) _RiskCard(risk: r, color: _color(r['level'] as String)),
-          ]);
+          ]));
         },
       ),
     );

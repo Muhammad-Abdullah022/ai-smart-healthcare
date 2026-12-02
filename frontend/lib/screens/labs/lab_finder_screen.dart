@@ -8,6 +8,7 @@ import '../../services/lab_repository.dart';
 import '../../widgets/state_views.dart';
 import 'lab_options_screen.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 /// Feature 6 — Nearby Laboratory Finder: the user's city, then every lab there with address and phone.
 /// (Test prices are compared in feature 7, Lab Test Price Comparison.)
@@ -174,7 +175,7 @@ class _TestPickerScreenState extends State<TestPickerScreen> {
               separatorBuilder: (_, __) => Divider(height: 1, color: AppColors.border),
               itemBuilder: (_, i) {
                 final t = list[i];
-                return ListTile(
+                return FadeSlideIn(child: ListTile(
                   leading: Icon(Icons.biotech_outlined, color: AppColors.accent),
                   title: Text(t.name, style: const TextStyle(fontWeight: FontWeight.w600)),
                   subtitle: Text(
@@ -186,7 +187,7 @@ class _TestPickerScreenState extends State<TestPickerScreen> {
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(
                       builder: (_) => LabOptionsScreen(tests: [t.name], city: _city, repository: _repo))),
-                );
+                ));
               },
             ),
           ),

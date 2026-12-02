@@ -11,6 +11,7 @@ import '../../widgets/confirm_dialog.dart';
 import '../../widgets/section_card.dart';
 import '../../widgets/state_views.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 const _moodEmoji = ['😞', '🙁', '😐', '🙂', '😄'];
 const _moodLabel = ['Very bad', 'Bad', 'Okay', 'Good', 'Very good'];
@@ -45,7 +46,7 @@ class _MoodScreenState extends State<MoodScreen> {
     try {
       await _repo.saveMood(_selected! + 1, _note.text.trim());
       if (!mounted) return;
-      showMessage(context, 'Mood saved for today');
+      celebrate(context, message: tr('Mood saved for today'));
       setState(() => _future = _repo.moods(days: 14));
     } on ApiException catch (e) {
       if (!mounted) return;
@@ -62,7 +63,7 @@ class _MoodScreenState extends State<MoodScreen> {
       appBar: AppBar(title: Text(tr('Daily mood'))),
       body: ListView(
         padding: const EdgeInsets.all(16),
-        children: [
+        children: staggered([
           Text(tr('How are you feeling today?'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
           const SizedBox(height: 12),
           Row(
@@ -113,7 +114,7 @@ class _MoodScreenState extends State<MoodScreen> {
               return SectionCard(child: MoodChart(entries: snap.data!));
             },
           ),
-        ],
+        ]),
       ),
     );
   }

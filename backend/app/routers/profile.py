@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends
 from app.deps import get_current_user, get_repo
 from app.models.user import ProfileOut, ProfileUpdate
 from app.repositories.user_repository import UserRepository
+from app.geo import resolve_city
 
 router = APIRouter(prefix="/profile", tags=["profile"])
 
@@ -39,6 +40,8 @@ async def update_profile(
     repo: UserRepository = Depends(get_repo),
 ):
     changes = body.model_dump(exclude_unset=True, mode="json")  # dates become "YYYY-MM-DD"
+    if changes.get("city"):
+        changes["city"] = resolve_city(changes["city"])  # "lhr", "Lahore, Pakistan" -> "Lahore"
     full_name = changes.pop("full_name", None)
     if full_name:
         await repo.update_name(user["_id"], full_name.strip())

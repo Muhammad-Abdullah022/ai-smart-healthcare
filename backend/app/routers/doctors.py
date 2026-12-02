@@ -16,7 +16,8 @@ from app.core.errors import ApiError
 from app.core.mailer import MailNotConfigured, send_mail
 from app.core.rate_limit import limit_by_user
 from app.deps import get_current_user, get_db
-from app.doctors import SPECIALTIES, normalize_specialty, specialties_for
+from app.doctors import SPECIALTIES, exact_specialties, normalize_specialty, specialties_for
+from app.geo import distance_km, resolve_city
 from app.repositories.user_repository import to_object_id
 
 router = APIRouter(tags=["doctors"])
@@ -62,10 +63,12 @@ async def doctor_cities(user: dict = Depends(get_current_user), db=Depends(get_d
 
 @router.get("/doctors")
 async def list_doctors(city: str | None = None, specialty: str | None = None, q: str | None = None,
-                       limit: int = Query(100, ge=1, le=500), user: dict = Depends(get_current_user),
-                       db=Depends(get_db)):
+                       nearby: bool = False, limit: int = Query(100, ge=1, le=500),
+                       user: dict = Depends(get_current_user), db=Depends(get_db)):
+    """nearby=true: do not stop at the city's border — the city's doctors first, then the nearest cities."""
+    city = resolve_city(city)
     query: dict = {}
-    if city:
+    if city and not nearby:
         query["city_key"] = _key(city)
     spec = normalize_specialty(specialty)
     if spec:
@@ -75,10 +78,12 @@ async def list_doctors(city: str | None = None, specialty: str | None = None, q:
         query["$or"] = [{"name": rx}, {"clinic": rx}, {"address": rx}]
     # Sort first, then cut: otherwise an online doctor could fall outside the first `limit` rows.
     docs = [d async for d in db.doctors.find(query)]
-    # Real (government list) doctors first, then demo profiles; within each, lower fee first.
+    if nearby and city:
+        return {"specialty": spec, "city": city,
+                "doctors": [_with_distance(d, km, city) for d, km in _near_first(docs, city)[:limit]]}
     # Doctors on the app (online consultation) first, then real (government list), then demo profiles.
     docs.sort(key=_rank)
-    return {"specialty": spec, "doctors": [_doctor_out(d) for d in docs[:limit]]}
+    return {"specialty": spec, "city": city, "doctors": [_doctor_out(d) for d in docs[:limit]]}
 
 
 def _rank(d: dict) -> tuple:
@@ -88,34 +93,60 @@ def _rank(d: dict) -> tuple:
             bool(d.get("demo")), d["fee_pkr"] is None, d["fee_pkr"] or 0, d["name"])
 
 
-@router.get("/doctors/recommended")
-async def recommended_doctors(specialty: str, city: str | None = None, limit: int = Query(3, ge=1, le=10),
-                              user: dict = Depends(get_current_user), db=Depends(get_db)):
-    """Only doctors of the specialty the AI recommended for this problem, ready to book.
-
-    Order: the user's city, then other cities (marked). If no doctor of the main specialty exists at all,
-    the backup specialty named by the AI (e.g. "/ General physician") is used and that is said clearly.
-    """
+async def _user_city(db, user: dict, city: str | None) -> str | None:
     if not city:
         profile = await db.profiles.find_one({"user_id": user["_id"]}) or {}
         city = profile.get("city") or None
-    wanted = specialties_for(specialty) or [normalize_specialty(specialty) or "General Physician"]
+    return resolve_city(city)
+
+
+def _near_first(docs: list[dict], city: str | None) -> list[tuple[dict, float | None]]:
+    """Same city first, then the nearest cities, then cities with unknown distance; app doctors first within."""
+    out = [(d, 0.0 if city and _key(d["city"]) == _key(city) else distance_km(city, d["city"])) for d in docs]
+    out.sort(key=lambda x: (x[1] is None, x[1] if x[1] is not None else 0, _rank(x[0])))
+    return out
+
+
+def _with_distance(d: dict, km: float | None, city: str | None) -> dict:
+    return {**_doctor_out(d), "distance_km": km,
+            "other_city": bool(city) and _key(d["city"]) != _key(city)}
+
+
+@router.get("/doctors/recommended")
+async def recommended_doctors(specialty: str, city: str | None = None, limit: int = Query(3, ge=1, le=10),
+                              user: dict = Depends(get_current_user), db=Depends(get_db)):
+    """Doctors of the specialty this problem needs, nearest to the user first, ready to book.
+
+    1. The main specialty in the user's own city.
+    2. If the city has none: the nearest cities that have one (with the distance in km), and up to two
+       doctors of the backup specialty (usually a General Physician) in the user's own city.
+    """
+    city = await _user_city(db, user, city)
+    wanted = exact_specialties(specialty) or specialties_for(specialty) or \
+        [normalize_specialty(specialty) or "General Physician"]
+    main = wanted[0]
     for spec in wanted:
-        local = [d async for d in db.doctors.find({"specialty": spec, **({"city_key": _key(city)} if city else {})})]
-        local.sort(key=_rank)
-        picked = local[:limit]
-        if len(picked) < limit:
-            others = [d async for d in db.doctors.find(
-                {"specialty": spec, **({"city_key": {"$ne": _key(city)}} if city else {})}).limit(300)]
-            others.sort(key=_rank)
-            picked += others[:limit - len(picked)]
-        if picked:
-            return {"specialty": spec, "asked": specialty, "city": city, "backup": spec != wanted[0],
-                    "total_in_city": len(local),
-                    "doctors": [{**_doctor_out(d), "other_city": bool(city) and _key(d["city"]) != _key(city)}
-                                for d in picked]}
-    return {"specialty": wanted[0], "asked": specialty, "city": city, "backup": False, "total_in_city": 0,
-            "doctors": []}
+        docs = [d async for d in db.doctors.find({"specialty": spec})]
+        if not docs:
+            continue
+        ranked = _near_first(docs, city)
+        local = [x for x in ranked if x[1] == 0.0]
+        picked = ranked[:limit]
+        local_backup: list[dict] = []
+        if city and not local:
+            for b in [w for w in wanted if w != spec] + (["General Physician"] if spec != "General Physician" else []):
+                near = [x for x in _near_first([d async for d in db.doctors.find(
+                    {"specialty": b, "city_key": _key(city)})], city)][:2]
+                if near:
+                    local_backup = [_with_distance(d, km, city) for d, km in near]
+                    break
+        nearest = next((km for _, km in ranked if km is not None), None)
+        return {"specialty": spec, "asked": specialty, "city": city, "backup": spec != main,
+                "total_in_city": len(local), "nearest_km": nearest,
+                "doctors": [_with_distance(d, km, city) for d, km in picked],
+                "local_backup": local_backup}
+    return {"specialty": main, "asked": specialty, "city": city, "backup": False, "total_in_city": 0,
+            "nearest_km": None, "doctors": [], "local_backup": []}
 
 
 class AppointmentRequest(BaseModel):

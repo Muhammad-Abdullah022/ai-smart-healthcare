@@ -91,7 +91,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   itemBuilder: (context, i) {
                     final page = _pages[i];
                     // Parallax: text moves a little slower than the page while swiping.
-                    return AnimatedBuilder(
+                    return FadeSlideIn(child: AnimatedBuilder(
                       animation: _controller,
                       builder: (context, child) {
                         final pos = _controller.hasClients && _controller.position.haveDimensions
@@ -130,7 +130,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             style: textTheme.bodyLarge?.copyWith(color: AppColors.textMuted, height: 1.5)),
                       ],
                     ),
-                    );
+                    ));
                   },
                 ),
               ),

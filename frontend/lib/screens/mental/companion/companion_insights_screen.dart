@@ -55,7 +55,7 @@ class _CompanionInsightsScreenState extends State<CompanionInsightsScreen> {
               if (x.mood != null) TrendPoint(x.day, [x.mood!])
           ];
           final maxTone = d.tones.isEmpty ? 1 : d.tones.first.count;
-          return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
+          return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: staggered([
             SegmentedButton<int>(
               segments: [
                 ButtonSegment(value: 7, label: Text(tr('7 days'))),
@@ -103,7 +103,7 @@ class _CompanionInsightsScreenState extends State<CompanionInsightsScreen> {
                 ]),
               ),
             Text(d.note, style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
-          ]);
+          ]));
         },
       ),
     );

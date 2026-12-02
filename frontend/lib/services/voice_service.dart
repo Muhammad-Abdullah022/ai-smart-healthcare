@@ -25,9 +25,13 @@ final _devanagariScript = RegExp(r'[ऀ-ॿ]');
 ///     Hindi voice (e.g. Chrome's "Google हिन्दी");
 ///  3. otherwise fall back to an English (India) voice.
 /// The screen always shows the original Urdu / Roman Urdu text.
+/// One speech recogniser for the whole app (voice chats, voice commands and "Hey Health" share it).
+final SpeechToText sharedSpeech = SpeechToText();
+
 class VoiceService {
   late final FlutterTts _tts = FlutterTts();
-  late final SpeechToText _speech = SpeechToText();
+  final SpeechToText _speech = sharedSpeech;
+  Timer? _doneWatch;
   bool _speechReady = false;
   Future<void> _queue = Future.value();
   int _generation = 0; // bumped on stop, so queued messages are dropped
@@ -325,6 +329,7 @@ class VoiceService {
         );
       }
       if (!_speechReady) return false;
+      _doneWatch?.cancel();
       await _speech.listen(
         localeId: locale,
         listenFor: const Duration(seconds: 30),
@@ -332,6 +337,18 @@ class VoiceService {
         listenOptions: SpeechListenOptions(partialResults: true, cancelOnError: true),
         onResult: (SpeechRecognitionResult r) => onText(r.recognizedWords, r.finalResult),
       );
+      // The recogniser is shared, so its "done" callback may belong to another screen: also watch it here.
+      if (onDone != null) {
+        var started = false;
+        _doneWatch = Timer.periodic(const Duration(milliseconds: 400), (t) {
+          if (_speech.isListening) {
+            started = true;
+          } else if (started || t.tick > 10) {
+            t.cancel();
+            onDone();
+          }
+        });
+      }
       return true;
     } catch (_) {
       return false;
@@ -339,6 +356,7 @@ class VoiceService {
   }
 
   Future<void> stopListening() async {
+    _doneWatch?.cancel();
     try {
       await _speech.stop();
     } catch (_) {}

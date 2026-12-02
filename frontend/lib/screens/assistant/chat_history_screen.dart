@@ -8,6 +8,7 @@ import '../../services/report_repository.dart';
 import '../../widgets/state_views.dart';
 import 'assistant_chat_screen.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 /// The user's saved health-assistant chats.
 class ChatHistoryScreen extends StatefulWidget {
@@ -56,7 +57,7 @@ class _ChatHistoryScreenState extends State<ChatHistoryScreen> {
             separatorBuilder: (_, __) => const SizedBox(height: 10),
             itemBuilder: (_, i) {
               final c = items[i];
-              return Material(
+              return FadeSlideIn(child: Material(
                 color: AppColors.card,
                 borderRadius: BorderRadius.circular(16),
                 child: ListTile(
@@ -75,7 +76,7 @@ class _ChatHistoryScreenState extends State<ChatHistoryScreen> {
                         AssistantChatScreen(chatId: c.id, repository: widget.repository, reports: widget.reports),
                   )),
                 ),
-              );
+              ));
             },
           );
         },

@@ -132,7 +132,7 @@ class _PrescriptionResultScreenState extends State<PrescriptionResultScreen> {
       body: Stack(children: [
         Directionality(
           textDirection: lang.rtl ? TextDirection.rtl : TextDirection.ltr,
-          child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 120), children: [
+          child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 120), children: staggered([
             if (_image != null) _photo(),
             _statusBanner(),
             if (failed) _failed() else ...[
@@ -153,7 +153,7 @@ class _PrescriptionResultScreenState extends State<PrescriptionResultScreen> {
                     style: TextStyle(fontSize: 11.5, color: AppColors.textMuted)),
               ),
             ],
-          ]),
+          ])),
         ),
         if (_busy)
           Positioned.fill(
@@ -440,7 +440,7 @@ class _ConfirmPrescriptionScreenState extends State<ConfirmPrescriptionScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(tr('Check & confirm'))),
-      body: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
+      body: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: staggered([
         Text(tr('Look at the paper and correct anything that is wrong. Do not change what the doctor wrote.'),
             style: TextStyle(color: AppColors.textMuted, height: 1.4)),
         const SizedBox(height: 12),
@@ -462,7 +462,7 @@ class _ConfirmPrescriptionScreenState extends State<ConfirmPrescriptionScreen> {
           label: Text(tr('Confirm')),
           onPressed: _checked && !_saving ? _save : null,
         ),
-      ]),
+      ])),
     );
   }
 
