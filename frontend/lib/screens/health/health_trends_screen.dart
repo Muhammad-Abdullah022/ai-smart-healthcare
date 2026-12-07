@@ -276,6 +276,10 @@ class _AddReadingSheetState extends State<_AddReadingSheet> {
       showMessage(context, _kind == 'bp' ? 'Enter both numbers, e.g. 120 and 80.' : 'Enter a number.', error: true);
       return;
     }
+    if (_kind == 'bp' && b! >= a) {
+      showMessage(context, tr('The top number must be bigger than the bottom number, e.g. 120 / 80.'), error: true);
+      return;
+    }
     setState(() => _saving = true);
     try {
       await widget.repository.addVital(_kind, a, value2: _kind == 'bp' ? b : null, at: _at);

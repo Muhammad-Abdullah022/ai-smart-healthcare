@@ -13,6 +13,8 @@ import '../labs/lab_options_screen.dart' show CityPickerScreen;
 import '../../core/i18n/lang.dart';
 import '../../widgets/motion.dart';
 import '../../services/favorite_doctors.dart';
+import '../../widgets/confirm_dialog.dart';
+import 'sheet_parts.dart';
 
 Color get _lime => AppColors.softGreen;
 
@@ -157,7 +159,7 @@ class _DoctorListScreenState extends State<DoctorListScreen> {
 
   Future<void> _pickCity() async {
     final c = await Navigator.of(context)
-        .push<String>(MaterialPageRoute(builder: (_) => CityPickerScreen(repository: _labs)));
+        .push<String>(MaterialPageRoute(builder: (_) => CityPickerScreen(repository: _labs, current: _city)));
     if (c == null || !mounted) return;
     _city = c;
     _labs.saveCity(c).catchError((_) {});
@@ -540,96 +542,202 @@ Future<bool> showDoctorBookingSheet(BuildContext context,
   var sending = false;
   String nice(DateTime d) => '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
 
+  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  final today = DateTime.now();
+  final next14 = [for (var i = 0; i < 14; i++) DateTime(today.year, today.month, today.day + i)];
+  bool sameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
+
   final result = await showModalBottomSheet<BookingResult>(
     context: context,
     isScrollControlled: true,
+    useSafeArea: true,
     showDragHandle: true,
+    backgroundColor: AppColors.background,
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
     builder: (ctx) => StatefulBuilder(
-      builder: (ctx, setSheet) => Padding(
-        padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(ctx).viewInsets.bottom + 20),
-        child: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('Book ${doctor.name}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-            Text([doctor.specialty, if (doctor.clinic.isNotEmpty) doctor.clinic, doctor.city].join(' · '),
-                style: TextStyle(color: AppColors.textMuted)),
-            const SizedBox(height: 16),
-            OutlinedButton.icon(
-              icon: const Icon(Icons.event_outlined),
-              label: Text('Date: ${nice(date)}'),
-              onPressed: () async {
-                final d = await showDatePicker(
-                    context: ctx,
-                    initialDate: date,
-                    firstDate: DateTime.now(),
-                    lastDate: DateTime.now().add(const Duration(days: 60)));
-                if (d != null) setSheet(() => date = d);
-              },
+      builder: (ctx, setSheet) {
+        Future<void> save() async {
+          if (reasonCtrl.text.trim().length < 3) {
+            showMessage(ctx, tr('Please add a short reason.'), error: true);
+            return;
+          }
+          setSheet(() => sending = true);
+          try {
+            final r = await repository.book(
+              doctorId: doctor.id,
+              date: date,
+              timeOfDay: time,
+              reason: reasonCtrl.text.trim(),
+              phone: phoneCtrl.text,
+              source: fromChat ? 'chat' : 'doctor_list',
+            );
+            if (ctx.mounted) Navigator.pop(ctx, r);
+          } on ApiException catch (e) {
+            setSheet(() => sending = false);
+            if (ctx.mounted) showMessage(ctx, e.message, error: true);
+          }
+        }
+
+        Widget dayChip(DateTime d) {
+          final on = sameDay(d, date);
+          return Padding(
+            padding: const EdgeInsetsDirectional.only(end: 8),
+            child: Pressable(
+              onTap: () => setSheet(() => date = d),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOutCubic,
+                width: 58,
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                decoration: BoxDecoration(
+                  gradient: on ? LinearGradient(colors: [AppColors.green, AppColors.header]) : null,
+                  color: on ? null : AppColors.card,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: on ? Colors.transparent : AppColors.border),
+                  boxShadow: on
+                      ? [BoxShadow(color: AppColors.green.withAlpha(60), blurRadius: 10, offset: const Offset(0, 4))]
+                      : null,
+                ),
+                child: Column(children: [
+                  Text(sameDay(d, today) ? 'Today' : days[d.weekday - 1],
+                      style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          color: on ? Colors.white.withAlpha(220) : AppColors.textMuted)),
+                  const SizedBox(height: 2),
+                  Text('${d.day}',
+                      style: TextStyle(
+                          fontSize: 19, fontWeight: FontWeight.w800, color: on ? Colors.white : AppColors.deep)),
+                  Text(months[d.month - 1],
+                      style: TextStyle(fontSize: 11, color: on ? Colors.white.withAlpha(220) : AppColors.textMuted)),
+                ]),
+              ),
             ),
-            const SizedBox(height: 10),
-            SegmentedButton<String>(
-              segments: [
-                ButtonSegment(value: 'morning', label: Text(tr('Morning'))),
-                ButtonSegment(value: 'evening', label: Text(tr('Evening'))),
-                ButtonSegment(value: 'any', label: Text(tr('Any time'))),
+          );
+        }
+
+        Widget timeCard(String value, IconData icon, String label, String hint) {
+          final on = time == value;
+          return Expanded(
+            child: Pressable(
+              onTap: () => setSheet(() => time = value),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 220),
+                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+                decoration: BoxDecoration(
+                  color: on ? AppColors.mint : AppColors.card,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: on ? AppColors.green : AppColors.border, width: on ? 1.6 : 1),
+                ),
+                child: Column(children: [
+                  Icon(icon, color: on ? AppColors.green : AppColors.textMuted),
+                  const SizedBox(height: 4),
+                  Text(label,
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.deep)),
+                  Text(hint, style: TextStyle(fontSize: 10.5, color: AppColors.textMuted)),
+                ]),
+              ),
+            ),
+          );
+        }
+
+        final custom = !next14.any((d) => sameDay(d, date));
+        return Padding(
+          padding: EdgeInsets.fromLTRB(18, 0, 18, MediaQuery.of(ctx).viewInsets.bottom + 18),
+          child: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              SheetDoctorHeader(doctor: doctor, title: tr('Clinic appointment with')),
+              if (doctor.clinic.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Row(children: [
+                  Icon(Icons.local_hospital_outlined, size: 16, color: AppColors.textMuted),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(doctor.clinic,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
+                  ),
+                ]),
               ],
-              selected: {time},
-              onSelectionChanged: (v) => setSheet(() => time = v.first),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: reasonCtrl,
-              minLines: 2,
-              maxLines: 4,
-              decoration: InputDecoration(labelText: tr('Reason for visit')),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: phoneCtrl,
-              keyboardType: TextInputType.phone,
-              decoration: InputDecoration(labelText: tr('Your phone (optional, shared with the clinic)')),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              doctor.canEmail
-                  ? 'Your name, email${phoneCtrl.text.isEmpty ? '' : ', phone'} and reason will be emailed to the '
-                      'clinic. They will reply to your email to confirm the time.'
-                  : 'This clinic has no email on file: your request is saved and you can call them to confirm.',
-              style: TextStyle(fontSize: 12, color: AppColors.textMuted),
-            ),
-            const SizedBox(height: 14),
-            FilledButton.icon(
-              style: FilledButton.styleFrom(backgroundColor: AppColors.header, minimumSize: const Size.fromHeight(50), shape: const StadiumBorder()),
-              icon: sending
-                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : const Icon(Icons.send_outlined),
-              label: Text(doctor.canEmail ? 'Send request to doctor' : 'Save request'),
-              onPressed: sending
-                  ? null
-                  : () async {
-                      if (reasonCtrl.text.trim().length < 3) {
-                        ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text(tr('Please add a short reason.'))));
-                        return;
-                      }
-                      setSheet(() => sending = true);
-                      try {
-                        final r = await repository.book(
-                          doctorId: doctor.id,
-                          date: date,
-                          timeOfDay: time,
-                          reason: reasonCtrl.text.trim(),
-                          phone: phoneCtrl.text,
-                          source: fromChat ? 'chat' : 'doctor_list',
-                        );
-                        if (ctx.mounted) Navigator.pop(ctx, r);
-                      } on ApiException catch (e) {
-                        setSheet(() => sending = false);
-                        if (ctx.mounted) ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text(e.message)));
-                      }
-                    },
-            ),
-          ]),
-        ),
-      ),
+              const SizedBox(height: 14),
+              Row(children: [
+                Expanded(child: SheetLabel(tr('Choose a day'), icon: Icons.event_rounded)),
+                TextButton.icon(
+                  style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+                  icon: const Icon(Icons.calendar_month_outlined, size: 18),
+                  label: Text(custom ? nice(date) : tr('Other date')),
+                  onPressed: () async {
+                    final d = await showDatePicker(
+                        context: ctx,
+                        initialDate: date,
+                        firstDate: DateTime(today.year, today.month, today.day),
+                        lastDate: today.add(const Duration(days: 60)));
+                    if (d != null) setSheet(() => date = d);
+                  },
+                ),
+              ]),
+              SizedBox(
+                height: 82,
+                child: ListView(scrollDirection: Axis.horizontal, children: [
+                  for (final (i, d) in next14.indexed) FadeSlideIn(index: i, offset: 10, child: dayChip(d)),
+                ]),
+              ),
+              const SizedBox(height: 14),
+              SheetLabel(tr('Time'), icon: Icons.schedule_rounded),
+              Row(children: [
+                timeCard('morning', Icons.wb_sunny_outlined, tr('Morning'), '8 am – 2 pm'),
+                const SizedBox(width: 8),
+                timeCard('evening', Icons.nights_stay_outlined, tr('Evening'), '4 pm – 9 pm'),
+                const SizedBox(width: 8),
+                timeCard('any', Icons.all_inclusive_rounded, tr('Any time'), tr('Clinic decides')),
+              ]),
+              const SizedBox(height: 14),
+              SheetLabel(tr('Reason for visit'), icon: Icons.edit_note_rounded),
+              TextField(
+                controller: reasonCtrl,
+                minLines: 2,
+                maxLines: 4,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: sheetField(tr('e.g. Check-up for back pain')),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: phoneCtrl,
+                keyboardType: TextInputType.phone,
+                decoration: sheetField(tr('Your phone (optional, shared with the clinic)'), icon: Icons.call_outlined),
+              ),
+              const SizedBox(height: 10),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(color: AppColors.primaryTint, borderRadius: BorderRadius.circular(12)),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Icon(doctor.canEmail ? Icons.mark_email_unread_outlined : Icons.info_outline_rounded,
+                      size: 18, color: AppColors.primary),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      doctor.canEmail
+                          ? 'Your name, email${phoneCtrl.text.isEmpty ? '' : ', phone'} and reason will be emailed to '
+                              'the clinic. They will reply to your email to confirm the time.'
+                          : 'This clinic has no email on file: your request is saved and you can call them to confirm.',
+                      style: TextStyle(fontSize: 12, color: AppColors.text, height: 1.35),
+                    ),
+                  ),
+                ]),
+              ),
+              const SizedBox(height: 14),
+              SheetButton(
+                label: doctor.canEmail ? tr('Send request to doctor') : tr('Save request'),
+                icon: Icons.event_available_rounded,
+                busy: sending,
+                onTap: save,
+              ),
+            ]),
+          ),
+        );
+      },
     ),
   );
   reasonCtrl.dispose();

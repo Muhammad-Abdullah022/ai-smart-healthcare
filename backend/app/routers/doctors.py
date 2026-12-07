@@ -9,7 +9,7 @@ from datetime import date, datetime, timezone
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Query, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 
 from app.core.config import get_settings
 from app.core.errors import ApiError
@@ -150,6 +150,7 @@ async def recommended_doctors(specialty: str, city: str | None = None, limit: in
 
 
 class AppointmentRequest(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
     doctor_id: str
     preferred_date: date
     time_of_day: Literal["morning", "afternoon", "evening", "any"] = "any"
@@ -167,6 +168,8 @@ async def request_appointment(body: AppointmentRequest, user: dict = Depends(get
         raise ApiError(status.HTTP_404_NOT_FOUND, "not_found", "Doctor not found.")
     if body.preferred_date < date.today():
         raise ApiError(status.HTTP_422_UNPROCESSABLE_ENTITY, "past_date", "Please choose today or a later date.")
+    if (body.preferred_date - date.today()).days > 180:
+        raise ApiError(status.HTTP_422_UNPROCESSABLE_ENTITY, "too_far", "Please choose a date within the next 6 months.")
     now = datetime.now(timezone.utc)
     profile = await db.profiles.find_one({"user_id": user["_id"]}) or {}
     phone = body.phone or profile.get("phone") or ""

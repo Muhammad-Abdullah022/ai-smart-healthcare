@@ -65,7 +65,7 @@ class _PharmacyFinderScreenState extends State<PharmacyFinderScreen> {
 
   Future<void> _pickCity() async {
     final c = await Navigator.of(context)
-        .push<String>(MaterialPageRoute(builder: (_) => CityPickerScreen(repository: _labs)));
+        .push<String>(MaterialPageRoute(builder: (_) => CityPickerScreen(repository: _labs, current: _city)));
     if (c == null || !mounted) return;
     setState(() {
       _city = c;

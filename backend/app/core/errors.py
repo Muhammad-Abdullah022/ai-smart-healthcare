@@ -22,6 +22,44 @@ def _body(code: str, message: str, details=None) -> dict:
     return {"error": error}
 
 
+def _label(loc) -> str:
+    """("emergency_contacts", 0, "phone") -> "Emergency contact phone"."""
+    words = [str(p) for p in loc if not isinstance(p, int)]
+    if not words:
+        return ""
+    if len(words) > 1:
+        words = [words[0].rstrip("s"), words[-1]]
+    text = " ".join(w.replace("_", " ") for w in words).replace(" pkr", " (Rs)").replace(" cm", " (cm)")
+    return text[:1].upper() + text[1:]
+
+
+def _friendly(err: dict) -> str:
+    """Turn pydantic's wording into short plain English for the app."""
+    msg, ctx = err.get("msg", ""), err.get("ctx") or {}
+    kind = err.get("type", "")
+    if msg.startswith("Value error, "):
+        return msg[len("Value error, "):]
+    if kind == "missing":
+        return "This is required."
+    if kind == "string_too_short":
+        return "This cannot be empty." if ctx.get("min_length", 1) <= 1 else f"Too short (at least {ctx['min_length']} characters)."
+    if kind == "string_too_long":
+        return f"Too long (at most {ctx.get('max_length')} characters)."
+    if kind in ("greater_than_equal", "greater_than"):
+        return f"Must be at least {ctx.get('ge', ctx.get('gt'))}."
+    if kind in ("less_than_equal", "less_than"):
+        return f"Must be at most {ctx.get('le', ctx.get('lt'))}."
+    if kind == "string_pattern_mismatch":
+        return "This doesn't look right. Please check it."
+    if kind == "too_short":
+        return "Please add at least one."
+    if kind == "too_long":
+        return f"Too many items (at most {ctx.get('max_length')})."
+    if kind.startswith("date") or kind.startswith("datetime"):
+        return "Please pick a valid date."
+    return msg
+
+
 def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(ApiError)
     async def handle_api_error(_: Request, exc: ApiError):
@@ -30,12 +68,15 @@ def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(RequestValidationError)
     async def handle_validation_error(_: Request, exc: RequestValidationError):
         details = [
-            {"field": ".".join(str(p) for p in err["loc"][1:]), "message": err["msg"]}
+            {"field": ".".join(str(p) for p in err["loc"][1:]), "label": _label(err["loc"][1:]),
+             "message": _friendly(err)}
             for err in exc.errors()
         ]
+        first = details[0] if details else None
+        message = f"{first['label']}: {first['message']}" if first and first["label"] else "Some fields are invalid."
         return JSONResponse(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            content=_body("validation_error", "Some fields are invalid.", details),
+            content=_body("validation_error", message, details),
         )
 
     @app.exception_handler(Exception)

@@ -114,6 +114,11 @@ async def add_vital(body: VitalIn, user: dict = Depends(get_current_user), db=De
         raise ApiError(status.HTTP_422_UNPROCESSABLE_ENTITY, "out_of_range",
                        "That value looks wrong. Please check the reading." if body.kind != "bp"
                        else "Enter both numbers of the blood pressure, e.g. 120 / 80.")
+    if body.kind == "bp" and body.value2 >= body.value:
+        raise ApiError(status.HTTP_422_UNPROCESSABLE_ENTITY, "out_of_range",
+                       "The top number (systolic) must be bigger than the bottom number, e.g. 120 / 80.")
+    if body.at and body.at > datetime.now(timezone.utc) + timedelta(hours=14):
+        raise ApiError(status.HTTP_422_UNPROCESSABLE_ENTITY, "future_time", "The reading time can't be in the future.")
     doc = {"user_id": user["_id"], **body.model_dump(exclude={"at"}), "at": body.at or datetime.now(timezone.utc)}
     doc["_id"] = (await db.vitals.insert_one(doc)).inserted_id
     return _vital_out(doc)
@@ -127,7 +132,8 @@ class VitalsBatch(BaseModel):
 async def add_vitals_batch(body: VitalsBatch, user: dict = Depends(get_current_user), db=Depends(get_db)):
     """Readings synced from a smartwatch (values outside the safe limits are skipped)."""
     docs = [{"user_id": user["_id"], **r.model_dump(exclude={"at"}), "at": r.at or datetime.now(timezone.utc)}
-            for r in body.readings if LIMITS[r.kind][0] <= r.value <= LIMITS[r.kind][1]]
+            for r in body.readings if LIMITS[r.kind][0] <= r.value <= LIMITS[r.kind][1]
+            and not (r.at and r.at > datetime.now(timezone.utc) + timedelta(hours=14))]
     if docs:
         await db.vitals.insert_many(docs)
     return {"saved": len(docs)}

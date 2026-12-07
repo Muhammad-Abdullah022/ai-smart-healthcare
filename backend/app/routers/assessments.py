@@ -166,7 +166,7 @@ async def assess_symptoms(
         # 2. Ask the AI for a structured answer.
         prompt = symptom_user_prompt(
             body.symptoms, body.age, body.sex, body.duration, body.severity,
-            profile.get("conditions", []), profile.get("allergies", []),
+            (profile.get("conditions") or []), (profile.get("allergies") or []),
             [a.model_dump() for a in body.answers],
         )
         try:
@@ -188,7 +188,7 @@ async def assess_symptoms(
         # Still interviewing? (The AI decides; after 8 answers it must finish.)
         ready = output.ready or not output.follow_up_questions or len(body.answers) >= 8
         otc = filter_otc([o.model_dump() for o in output.otc_options], level, body.age,
-                         profile.get("allergies", []), profile.get("conditions", []), all_text) if ready else []
+                         (profile.get("allergies") or []), (profile.get("conditions") or []), all_text) if ready else []
         if len(otc) < len(output.otc_options) and ready:
             rules.append("Over-the-counter suggestions limited by safety rules")
 
@@ -304,8 +304,8 @@ async def review_report(assessment_id: str, body: ReportReviewRequest, user: dic
     specialist = review.specialist_type or doc.get("planned_specialist") or analysis.get("doctor_type") \
         or "General physician"
     all_text = " ".join([doc["symptoms"]] + [a["answer"] for a in doc.get("answers", [])])
-    otc = filter_otc([o.model_dump() for o in review.otc_options], level, None, profile.get("allergies", []),
-                     profile.get("conditions", []), all_text) if path == "self_care" else []
+    otc = filter_otc([o.model_dump() for o in review.otc_options], level, None, (profile.get("allergies") or []),
+                     (profile.get("conditions") or []), all_text) if path == "self_care" else []
     now = datetime.now(timezone.utc)
     changes = {
         "care_path": path,

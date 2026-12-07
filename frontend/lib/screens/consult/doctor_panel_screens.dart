@@ -15,6 +15,7 @@ import '../../widgets/state_views.dart';
 import 'consultation_screen.dart';
 import '../../core/i18n/lang.dart';
 import '../../widgets/motion.dart';
+import '../doctors/sheet_parts.dart';
 
 Color statusColor(String s) => switch (s) {
       'requested' => AppColors.records,
@@ -189,82 +190,74 @@ Future<String?> showConsultRequestSheet(BuildContext context,
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+    showDragHandle: true,
+    backgroundColor: AppColors.background,
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
     builder: (ctx) => StatefulBuilder(
-      builder: (ctx, setS) => Padding(
-        padding: EdgeInsets.fromLTRB(18, 16, 18, MediaQuery.of(ctx).viewInsets.bottom + 20),
-        child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            Icon(Icons.forum_outlined, color: AppColors.green),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text('Consult ${doctor.name} online',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.deep)),
-            ),
-          ]),
-          const SizedBox(height: 6),
-          Text(
-              'Chat live with the doctor. After the doctor accepts, pay '
-              '${doctor.fee != null ? 'Rs ${doctor.fee!.toStringAsFixed(0)}' : 'the fee'} and upload the screenshot. '
-              'The doctor then sends your prescription, or asks you to visit the clinic.',
-              style: TextStyle(fontSize: 12.5, color: AppColors.textMuted, height: 1.4)),
-          const SizedBox(height: 14),
-          TextField(
-            controller: ctrl,
-            maxLines: 4,
-            decoration: InputDecoration(
-                labelText: tr('Your problem'), hintText: tr('Fever for 3 days with body ache …'), border: OutlineInputBorder()),
+      builder: (ctx, setS) {
+        Future<void> send() async {
+          if (ctrl.text.trim().length < 3) {
+            showMessage(ctx, 'Please describe your problem.', error: true);
+            return;
+          }
+          setS(() => busy = true);
+          try {
+            final c = await repo.request(
+                doctorId: doctor.id,
+                reason: ctrl.text.trim(),
+                shareAssessment: share,
+                shareHistory: shareHistory,
+                source: fromChat ? 'chat' : 'doctor_list');
+            if (ctx.mounted) Navigator.pop(ctx, c.id);
+          } catch (e) {
+            setS(() => busy = false);
+            if (ctx.mounted) showMessage(ctx, '$e', error: true);
+          }
+        }
+
+        final fee = doctor.fee != null ? 'Rs ${doctor.fee!.toStringAsFixed(0)}' : 'the fee';
+        return Padding(
+          padding: EdgeInsets.fromLTRB(18, 0, 18, MediaQuery.of(ctx).viewInsets.bottom + 18),
+          child: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              SheetDoctorHeader(doctor: doctor, title: tr('Chat with'), online: doctor.online),
+              const SizedBox(height: 16),
+              // How it works, in three steps.
+              ConsultSteps(steps: [
+                (Icons.send_rounded, tr('Send your problem')),
+                (Icons.receipt_long_rounded, 'Pay $fee & upload screenshot'),
+                (Icons.medication_rounded, tr('Get prescription or advice')),
+              ]),
+              const SizedBox(height: 16),
+              SheetLabel(tr('Your problem'), icon: Icons.edit_note_rounded),
+              TextField(
+                controller: ctrl,
+                minLines: 3,
+                maxLines: 5,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: sheetField(tr('Fever for 3 days with body ache …')),
+              ),
+              const SizedBox(height: 12),
+              SheetToggle(
+                icon: Icons.psychology_alt_outlined,
+                title: tr('Share my latest AI symptom check'),
+                subtitle: tr('Symptoms, urgency and possible causes'),
+                value: share,
+                onChanged: (v) => setS(() => share = v),
+              ),
+              SheetToggle(
+                icon: Icons.folder_shared_outlined,
+                title: tr('Share my health history'),
+                subtitle: 'Medicines, prescriptions, lab results and symptom checks. You can stop sharing any time.',
+                value: shareHistory,
+                onChanged: (v) => setS(() => shareHistory = v),
+              ),
+              const SizedBox(height: 8),
+              SheetButton(label: tr('Send request'), icon: Icons.chat_rounded, busy: busy, onTap: send),
+            ]),
           ),
-          const SizedBox(height: 6),
-          CheckboxListTile(
-            contentPadding: EdgeInsets.zero,
-            value: share,
-            onChanged: (v) => setS(() => share = v ?? false),
-            title: Text(tr('Share my latest AI symptom check with the doctor'), style: TextStyle(fontSize: 13.5)),
-            subtitle: Text(tr('Symptoms, urgency and possible causes'), style: TextStyle(fontSize: 12)),
-          ),
-          CheckboxListTile(
-            contentPadding: EdgeInsets.zero,
-            value: shareHistory,
-            onChanged: (v) => setS(() => shareHistory = v ?? false),
-            title: Text(tr('Share my health history with this doctor'), style: TextStyle(fontSize: 13.5)),
-            subtitle: const Text('Current medicines, past prescriptions, lab results and symptom checks. '
-                'You can stop sharing any time.', style: TextStyle(fontSize: 12)),
-          ),
-          const SizedBox(height: 8),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton.icon(
-              style: FilledButton.styleFrom(backgroundColor: AppColors.green, padding: const EdgeInsets.symmetric(vertical: 14)),
-              onPressed: busy
-                  ? null
-                  : () async {
-                      if (ctrl.text.trim().length < 3) {
-                        showMessage(ctx, 'Please describe your problem.', error: true);
-                        return;
-                      }
-                      setS(() => busy = true);
-                      try {
-                        final c = await repo.request(
-                            doctorId: doctor.id,
-                            reason: ctrl.text.trim(),
-                            shareAssessment: share,
-                            shareHistory: shareHistory,
-                            source: fromChat ? 'chat' : 'doctor_list');
-                        if (ctx.mounted) Navigator.pop(ctx, c.id);
-                      } catch (e) {
-                        setS(() => busy = false);
-                        if (ctx.mounted) showMessage(ctx, '$e', error: true);
-                      }
-                    },
-              icon: busy
-                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : const Icon(Icons.send_rounded),
-              label: Text(tr('Send request')),
-            ),
-          ),
-        ])),
-      ),
+        );
+      },
     ),
   );
   ctrl.dispose();

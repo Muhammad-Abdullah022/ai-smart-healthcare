@@ -109,16 +109,36 @@ class CityOption {
   final int labs;
 }
 
+/// Answers kept in memory for a few minutes, shared by every screen that uses the same server connection.
+/// Opening "Labs", "Compare prices" or the city list again is then instant.
+class _Memo {
+  final Map<String, (DateTime, Object?)> _m = {};
+
+  Future<T> get<T>(String key, Duration ttl, Future<T> Function() load) async {
+    final hit = _m[key];
+    if (hit != null && hit.$1.isAfter(DateTime.now())) return hit.$2 as T;
+    final v = await load();
+    _m[key] = (DateTime.now().add(ttl), v);
+    return v;
+  }
+
+  void put(String key, Object? value, Duration ttl) => _m[key] = (DateTime.now().add(ttl), value);
+}
+
+final Expando<_Memo> _memos = Expando('lab-memo');
+
 /// Labs, published test prices and the user's city (features 5–7).
 class LabRepository {
   LabRepository(this.api);
 
   final ApiClient api;
 
-  Future<List<CityOption>> cities() async {
-    final data = await api.get('/labs/cities') as List<dynamic>;
-    return data.map((c) => CityOption.fromJson(c as Map<String, dynamic>)).toList();
-  }
+  _Memo get _memo => _memos[api] ??= _Memo();
+
+  Future<List<CityOption>> cities() => _memo.get('cities', const Duration(minutes: 30), () async {
+        final data = await api.get('/labs/cities') as List<dynamic>;
+        return data.map((c) => CityOption.fromJson(c as Map<String, dynamic>)).toList();
+      });
 
   Future<LabOptions> options(String city, List<String> tests, {int otherLimit = 8}) async {
     final q = [
@@ -127,24 +147,30 @@ class LabRepository {
       'demo=${await DemoPrices.enabled()}',
       for (final t in tests) 'tests=${Uri.encodeQueryComponent(t)}',
     ].join('&');
-    return LabOptions.fromJson(await api.get('/labs/options?$q') as Map<String, dynamic>);
+    return _memo.get('options?$q', const Duration(minutes: 5),
+        () async => LabOptions.fromJson(await api.get('/labs/options?$q') as Map<String, dynamic>));
   }
 
   /// Standard tests (English names) and how many labs in the city publish a price for each.
   Future<List<({String key, String name, int labsWithPrice})>> tests(String city) async {
     final demo = await DemoPrices.enabled();
-    final data = await api.get('/labs/tests?city=${Uri.encodeQueryComponent(city)}&demo=$demo') as List<dynamic>;
-    return [
-      for (final t in data.cast<Map<String, dynamic>>())
-        (key: t['key'] as String, name: t['name'] as String, labsWithPrice: t['labs_with_price'] as int? ?? 0)
-    ];
+    return _memo.get('tests:$city:$demo', const Duration(minutes: 10), () async {
+      final data = await api.get('/labs/tests?city=${Uri.encodeQueryComponent(city)}&demo=$demo') as List<dynamic>;
+      return [
+        for (final t in data.cast<Map<String, dynamic>>())
+          (key: t['key'] as String, name: t['name'] as String, labsWithPrice: t['labs_with_price'] as int? ?? 0)
+      ];
+    });
   }
 
-  Future<String?> myCity() async {
-    final p = await api.get('/profile') as Map<String, dynamic>;
-    final c = p['city'] as String?;
-    return c == null || c.isEmpty ? null : c;
-  }
+  Future<String?> myCity() => _memo.get('my-city', const Duration(minutes: 2), () async {
+        final p = await api.get('/profile') as Map<String, dynamic>;
+        final c = p['city'] as String?;
+        return c == null || c.isEmpty ? null : c;
+      });
 
-  Future<void> saveCity(String city) => api.patch('/profile', body: {'city': city});
+  Future<void> saveCity(String city) async {
+    _memo.put('my-city', city, const Duration(minutes: 2));
+    await api.patch('/profile', body: {'city': city});
+  }
 }

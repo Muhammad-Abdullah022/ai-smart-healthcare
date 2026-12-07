@@ -11,6 +11,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, Query, status
 from pydantic import BaseModel, Field, model_validator
 
+from app.core.errors import ApiError
 from app.deps import get_current_user, get_db
 from app.routers.consents import require_consent
 
@@ -174,6 +175,11 @@ async def list_screenings(user: dict = Depends(get_current_user), db=Depends(get
 
 # ---------- Daily mood (feature 24) ----------
 
+def _pk_today() -> date:
+    """Users are in Pakistan (UTC+5): a mood saved at 1 am belongs to that day, not yesterday."""
+    return (datetime.now(timezone.utc) + timedelta(hours=5)).date()
+
+
 class MoodRequest(BaseModel):
     mood: int = Field(ge=1, le=5, description="1 = very bad … 5 = very good")
     note: str = Field(default="", max_length=300)
@@ -190,7 +196,10 @@ class MoodOut(BaseModel):
 async def save_mood(body: MoodRequest, user: dict = Depends(get_current_user), db=Depends(get_db)):
     """One entry per day: saving again on the same day replaces it."""
     await require_consent(db, user["_id"], "mental_health")
-    day = (body.day or datetime.now(timezone.utc).date()).isoformat()
+    today = _pk_today()
+    if body.day and body.day > today:
+        raise ApiError(status.HTTP_422_UNPROCESSABLE_ENTITY, "future_day", "You can't save a mood for a future day.")
+    day = (body.day or today).isoformat()
     await db.mood_entries.update_one(
         {"user_id": user["_id"], "day": day},
         {"$set": {"mood": body.mood, "note": body.note, "updated_at": datetime.now(timezone.utc)}},
@@ -202,7 +211,7 @@ async def save_mood(body: MoodRequest, user: dict = Depends(get_current_user), d
 @router.get("/moods", response_model=list[MoodOut])
 async def list_moods(days: int = Query(default=30, ge=1, le=365), user: dict = Depends(get_current_user),
                      db=Depends(get_db)):
-    since = (datetime.now(timezone.utc).date() - timedelta(days=days - 1)).isoformat()
+    since = (_pk_today() - timedelta(days=days - 1)).isoformat()
     cursor = db.mood_entries.find({"user_id": user["_id"], "day": {"$gte": since}}).sort("day", 1)
     return [MoodOut(day=d["day"], mood=d["mood"], note=d.get("note", "")) async for d in cursor]
 

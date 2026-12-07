@@ -10,7 +10,7 @@ from datetime import date, datetime, timedelta, timezone
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Query, status
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, ConfigDict
 
 from app.core.errors import ApiError
 from app.core.rate_limit import limit_by_user
@@ -33,6 +33,7 @@ _PHONE = r"^[0-9+\-\s]{10,16}$"
 
 
 class DonorIn(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
     available: bool = True
     blood_group: Group
     city: str = Field(min_length=2, max_length=60)
@@ -48,6 +49,7 @@ class DonorIn(BaseModel):
 
 
 class BloodRequestIn(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
     blood_group: Group
     city: str = Field(min_length=2, max_length=60)
     hospital: str = Field(min_length=2, max_length=120)

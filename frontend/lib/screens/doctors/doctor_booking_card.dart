@@ -10,6 +10,7 @@ import '../consult/doctor_panel_screens.dart' show showConsultRequestSheet;
 import 'doctor_detail_screen.dart';
 import 'doctors_screens.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 /// When a doctor visit is advised: "Book an appointment?" Yes -> choose a doctor -> request is emailed.
 /// Right after the AI names a specialist: only doctors of that specialty (user's city first),
@@ -63,7 +64,9 @@ class _DoctorBookingCardState extends State<DoctorBookingCard> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FadeSlideIn(child: _card(context));
+
+  Widget _card(BuildContext context) {
     if (_dismissed) return const SizedBox.shrink();
     return Container(
       margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
@@ -147,7 +150,8 @@ class _DoctorBookingCardState extends State<DoctorBookingCard> {
                     style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
               )
             else ...[
-              for (final d in r.doctors) _doctorRow(d, r.otherCity.contains(d.id)),
+              for (final (i, d) in r.doctors.indexed)
+                FadeSlideIn(index: i, offset: 14, child: _doctorRow(d, r.otherCity.contains(d.id))),
               if (r.localBackup.isNotEmpty) ...[
                 Container(
                   color: AppColors.mint,
@@ -155,7 +159,8 @@ class _DoctorBookingCardState extends State<DoctorBookingCard> {
                   child: Text('Closer to you: ${r.localBackup.first.specialty} in ${r.city}',
                       style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.deep)),
                 ),
-                for (final d in r.localBackup) _doctorRow(d, false),
+                for (final (i, d) in r.localBackup.indexed)
+                  FadeSlideIn(index: i + 1, offset: 14, child: _doctorRow(d, false)),
               ],
             ],
             InkWell(

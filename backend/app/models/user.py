@@ -7,6 +7,47 @@ from pydantic import BaseModel, EmailStr, Field, field_validator
 
 from app.models.doctor import DoctorJoin
 
+def clean_phone(value: str | None) -> str | None:
+    """Phone numbers: digits with optional + - ( ) and spaces, 7-15 digits."""
+    if value is None or not value.strip():
+        return None if value is None else ""
+    value = value.strip()
+    if not re.fullmatch(r"[+\d][\d\s\-()]*", value) or not 7 <= len(re.sub(r"\D", "", value)) <= 15:
+        raise ValueError("Enter a valid phone number, e.g. 0300-1234567")
+    return value
+
+
+def clean_person_name(value: str | None) -> str | None:
+    if value is None:
+        return None
+    value = " ".join(value.split())
+    if len(value) < 2:
+        raise ValueError("Name must have at least 2 letters")
+    return value
+
+
+def check_birth_date(value: date | None) -> date | None:
+    if value is not None:
+        if value > date.today():
+            raise ValueError("This date can't be in the future.")
+        if value.year < date.today().year - 120:
+            raise ValueError("Please check the year.")
+    return value
+
+
+def clean_list(values: list[str] | None) -> list[str] | None:
+    """Trim, drop blanks and case-insensitive duplicates: ["Dust", "dust", " "] -> ["Dust"]."""
+    if values is None:
+        return None
+    out, seen = [], set()
+    for v in values:
+        v = " ".join(str(v).split())[:80]
+        if v and v.lower() not in seen:
+            seen.add(v.lower())
+            out.append(v)
+    return out
+
+
 BloodGroup = Literal["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-", "Unknown"]
 
 
@@ -33,7 +74,7 @@ class RegisterRequest(BaseModel):
     @field_validator("full_name")
     @classmethod
     def clean_name(cls, value: str) -> str:
-        return value.strip()
+        return clean_person_name(value)
 
 
 class LoginRequest(BaseModel):
@@ -66,6 +107,16 @@ class EmergencyContact(BaseModel):
     phone: str = Field(min_length=5, max_length=20)
     relation: str = Field(default="", max_length=40)
 
+    @field_validator("name")
+    @classmethod
+    def _name(cls, value: str) -> str:
+        return clean_person_name(value)
+
+    @field_validator("phone")
+    @classmethod
+    def _phone(cls, value: str) -> str:
+        return clean_phone(value)
+
 
 class NotificationPrefs(BaseModel):
     medicine_reminders: bool = True
@@ -86,6 +137,11 @@ class ProfileUpdate(BaseModel):
     language: Literal["en", "ur", "roman_ur"] | None = None
     city: str | None = Field(default=None, max_length=60)
     notification_prefs: NotificationPrefs | None = None
+
+    _name = field_validator("full_name")(classmethod(lambda cls, v: clean_person_name(v)))
+    _dob = field_validator("date_of_birth")(classmethod(lambda cls, v: check_birth_date(v)))
+    _phone = field_validator("phone")(classmethod(lambda cls, v: clean_phone(v)))
+    _lists = field_validator("allergies", "conditions")(classmethod(lambda cls, v: clean_list(v)))
 
 
 class ProfileOut(BaseModel):

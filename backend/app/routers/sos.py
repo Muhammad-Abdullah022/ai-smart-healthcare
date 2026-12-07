@@ -63,7 +63,7 @@ async def trigger_sos(body: SosRequest, user: dict = Depends(get_current_user), 
                                       "details": {"location": use_location}, "created_at": now})
     return SosOut(
         id=str(doc["_id"]), created_at=now, emergency_numbers=EMERGENCY_NUMBERS,
-        contacts=profile.get("emergency_contacts", []), message=message, location_included=use_location,
+        contacts=profile.get("emergency_contacts") or [], message=message, location_included=use_location,
         limitation="Messages are not sent automatically yet. Call or send the message to your contacts yourself.",
     )
 

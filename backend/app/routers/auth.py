@@ -113,6 +113,8 @@ async def change_password(body: ChangePasswordRequest, user: dict = Depends(get_
     """Change the password (doctors must do this after the admin gives them a temporary one)."""
     if not verify_password(body.current_password, user["password_hash"]):
         raise ApiError(status.HTTP_403_FORBIDDEN, "wrong_password", "Your current password is not correct.")
+    if body.new_password == body.current_password:
+        raise ApiError(status.HTTP_422_UNPROCESSABLE_ENTITY, "same_password", "The new password must be different from the old one.")
     await repo.db.users.update_one({"_id": user["_id"]}, {"$set": {
         "password_hash": hash_password(body.new_password), "must_change_password": False}})
     await repo.audit(user["_id"], "user.change_password")

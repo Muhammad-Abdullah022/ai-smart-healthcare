@@ -13,7 +13,7 @@ from datetime import date, datetime, time, timedelta, timezone
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Query, status
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, ConfigDict
 
 from app.core.errors import ApiError
 from app.deps import get_current_user, get_db
@@ -31,6 +31,7 @@ ALLERGY_LIMITATION = ("This check only compares names with the allergies saved i
 
 
 class MedicineIn(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
     name: str = Field(min_length=2, max_length=80)
     salt: str = Field(default="", max_length=120, description="Active ingredient, e.g. Paracetamol")
     strength: str = Field(default="", max_length=40, description='As written on the pack, e.g. "500 mg"')
@@ -100,9 +101,40 @@ def _words(text: str) -> set[str]:
     return {w for w in re.split(r"[^a-z0-9]+", text.lower()) if len(w) >= 3}
 
 
+# Allergy to one drug usually means allergy to its whole family (and common
+# Pakistani brand names), e.g. "penicillin" -> amoxicillin / Augmentin.
+_DRUG_FAMILIES = {
+    "penicillin": {"penicillin", "amoxicillin", "ampicillin", "cloxacillin", "flucloxacillin", "piperacillin",
+                   "amoxil", "augmentin", "amoclan", "velosef", "amoxiclav", "coamoxiclav", "ampiclox"},
+    "sulfa": {"sulfa", "sulpha", "sulfamethoxazole", "cotrimoxazole", "co-trimoxazole", "septran", "bactrim",
+              "sulfonamide", "sulphonamide"},
+    "nsaid": {"nsaid", "nsaids", "aspirin", "ibuprofen", "diclofenac", "naproxen", "mefenamic", "ketorolac",
+              "brufen", "ponstan", "voltral", "dicloran", "disprin", "arinac", "naprosyn", "caflam"},
+    "cephalosporin": {"cephalosporin", "cefixime", "ceftriaxone", "cefuroxime", "cephalexin", "cefaclor",
+                      "cefspan", "rocephin", "zinacef", "velosef"},
+    "quinolone": {"quinolone", "fluoroquinolone", "ciprofloxacin", "levofloxacin", "moxifloxacin",
+                  "ofloxacin", "ciproxin", "leflox", "tavanic"},
+    "macrolide": {"macrolide", "azithromycin", "clarithromycin", "erythromycin", "azomax", "klaricid"},
+}
+
+
+def _family_words(words: set[str]) -> set[str]:
+    out = set(words)
+    for members in _DRUG_FAMILIES.values():
+        if words & members:
+            out |= members
+    return out
+
+
 def allergy_match(allergies: list[str], name: str, salt: str) -> str | None:
     """Return the allergy that matches this medicine's name or salt, if any."""
     med_words = _words(f"{name} {salt}")
+    for allergy in allergies:
+        if _words(allergy) and (_family_words(_words(allergy)) & med_words):
+            return allergy
+        # also catch e.g. allergy "penicillin" vs salt "phenoxymethylpenicillin"
+        if any(a in w or w in a for a in _words(allergy) for w in med_words if len(w) >= 5 and len(a) >= 5):
+            return allergy
     for allergy in allergies:
         allergy_words = _words(allergy)
         if allergy_words and allergy_words <= med_words:
@@ -138,7 +170,7 @@ async def _owned(db, user, medicine_id: str) -> dict:
 
 async def _check_allergy(db, user, body: MedicineIn) -> str | None:
     profile = await db.profiles.find_one({"user_id": user["_id"]}) or {}
-    match = allergy_match(profile.get("allergies", []), body.name, body.salt)
+    match = allergy_match((profile.get("allergies") or []), body.name, body.salt)
     if match and not body.confirm_allergy_override:
         raise ApiError(status.HTTP_409_CONFLICT, "allergy_warning",
                        f'Warning: "{body.name}" may match your recorded allergy "{match}". '
@@ -239,7 +271,10 @@ async def log_intake(medicine_id: str, body: IntakeIn, tz_offset_minutes: int = 
     med = await _owned(db, user, medicine_id)
     if body.time not in med["times"]:
         raise ApiError(status.HTTP_422_UNPROCESSABLE_ENTITY, "invalid_time", "This medicine is not scheduled at that time.")
-    day = (body.day or _local_now(tz_offset_minutes).date()).isoformat()
+    today = _local_now(tz_offset_minutes).date()
+    if body.day and body.day > today:
+        raise ApiError(status.HTTP_422_UNPROCESSABLE_ENTITY, "future_day", "You can't mark a dose for a day that hasn't come yet.")
+    day = (body.day or today).isoformat()
     before = await db.medication_intake.find_one(
         {"user_id": user["_id"], "medicine_id": med["_id"], "day": day, "time": body.time})
     was_taken = bool(before and before.get("status") == "taken")
@@ -313,7 +348,7 @@ async def add_doctor_reminders(db, patient_id, lines: list[dict], prescription_i
         name = (m.get("name") or "").strip()
         if len(name) < 2:
             continue
-        match = allergy_match(profile.get("allergies", []), name, m.get("generic_name", ""))
+        match = allergy_match((profile.get("allergies") or []), name, m.get("generic_name", ""))
         if match:
             skipped.append({"name": name, "allergy": match})
             continue

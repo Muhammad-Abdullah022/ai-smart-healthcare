@@ -116,6 +116,9 @@ def _key(text: str) -> str:
 
 
 async def ensure_lab_data(db) -> None:
+    from app.core import cache
+
+    cache.clear()  # new or re-checked lab data: forget cached city/test lists
     if not all((DATA_DIR / f).exists() for f in FILES):
         return
     present = [f for f in FILES + EXTRA_LAB_FILES + EXTRA_PRICE_FILES + (DEMO_FILE,) if (DATA_DIR / f).exists()]

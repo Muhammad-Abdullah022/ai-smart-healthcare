@@ -23,7 +23,7 @@ from typing import Literal
 from bson import Binary
 from fastapi import APIRouter, Depends, File, Form, Request, UploadFile, status
 from fastapi.responses import Response
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator, ConfigDict
 
 from app.core.errors import ApiError
 from app.core.rate_limit import limit_by_user
@@ -130,6 +130,7 @@ async def doctor_consultations(user: dict = Depends(get_current_user), db=Depend
 # ---------------------------------------------------------------- consultations
 
 class ConsultRequest(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
     doctor_id: str
     reason: str = Field(min_length=3, max_length=800)
     share_assessment: bool = Field(default=False, description="Patient agreed to share the latest symptom check")
@@ -143,6 +144,13 @@ class ShareHistoryIn(BaseModel):
 
 class MessageIn(BaseModel):
     text: str = Field(min_length=1, max_length=2000)
+
+    @field_validator("text")
+    @classmethod
+    def _not_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("Message is empty")
+        return value.strip()
 
 
 class DeclineIn(BaseModel):
@@ -325,8 +333,8 @@ async def consultation_detail(cid: str, user: dict = Depends(get_current_user), 
         profile = await db.profiles.find_one({"user_id": c["user_id"]}) or {}
         out["patient"] = {"name": c["patient_name"], "age": age_of(profile.get("date_of_birth")),
                           "gender": profile.get("gender"), "city": profile.get("city"),
-                          "blood_group": profile.get("blood_group"), "allergies": profile.get("allergies", []),
-                          "conditions": profile.get("conditions", []), "online_now": hub.online(c["user_id"])}
+                          "blood_group": profile.get("blood_group"), "allergies": (profile.get("allergies") or []),
+                          "conditions": (profile.get("conditions") or []), "online_now": hub.online(c["user_id"])}
     return out
 
 

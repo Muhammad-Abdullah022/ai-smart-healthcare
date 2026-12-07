@@ -51,7 +51,7 @@ class _PriceComparisonScreenState extends State<PriceComparisonScreen> {
 
   Future<void> _pickCity() async {
     final c = await Navigator.of(context)
-        .push<String>(MaterialPageRoute(builder: (_) => CityPickerScreen(repository: _labs)));
+        .push<String>(MaterialPageRoute(builder: (_) => CityPickerScreen(repository: _labs, current: _city)));
     if (c == null || !mounted) return;
     setState(() => _city = c);
     _labs.saveCity(c).catchError((_) {});
@@ -260,13 +260,16 @@ class _PriceComparisonScreenState extends State<PriceComparisonScreen> {
                 ])),
               ),
             if (r.cheapest != null) _cheapestCard(r.cheapest!),
+            _savingsCard(r.items),
             if (r.items.isEmpty && r.loaded)
               _notice('No official price found for "${_name.text.trim()}". Check the spelling or try the salt '
                   'name (e.g. Paracetamol).'),
             if (r.items.isNotEmpty) ...[
               _section('All brands (${r.items.length})', Icons.format_list_bulleted_rounded),
               for (final (k, i) in r.items.indexed)
-                FadeSlideIn(index: k, child: _PriceCard(item: i, cheapest: _same(i, r.cheapest))),
+                FadeSlideIn(
+                    index: k,
+                    child: _PriceCard(item: i, cheapest: _same(i, r.cheapest), range: _unitRange(r.items))),
             ],
             if (r.otherBrands.isNotEmpty) ...[
               _section('Same medicine, price not in the official list', Icons.help_outline_rounded),
@@ -312,6 +315,63 @@ class _PriceComparisonScreenState extends State<PriceComparisonScreen> {
           ]);
         },
       );
+
+  /// Lowest and highest price per tablet / capsule among brands of the same strength (single medicine).
+  (double, double)? _unitRange(List<PriceItem> items) {
+    final u = [for (final i in items) if (i.perUnit != null && i.sameStrength && !i.combo) i.perUnit!];
+    if (u.length < 2) return null;
+    final lo = u.reduce((a, b) => a < b ? a : b), hi = u.reduce((a, b) => a > b ? a : b);
+    return hi > lo ? (lo, hi) : null;
+  }
+
+  /// "Save up to 64%": the cheapest vs the most expensive brand of the same strength, per tablet.
+  Widget _savingsCard(List<PriceItem> items) {
+    final same = [for (final i in items) if (i.perUnit != null && i.sameStrength && !i.combo) i];
+    if (same.length < 2) return const SizedBox.shrink();
+    same.sort((a, b) => a.perUnit!.compareTo(b.perUnit!));
+    final lo = same.first, hi = same.last;
+    if (hi.perUnit! <= lo.perUnit!) return const SizedBox.shrink();
+    final pct = ((1 - lo.perUnit! / hi.perUnit!) * 100).round();
+    final perMonth = (hi.perUnit! - lo.perUnit!) * 30;
+    return FadeSlideIn(
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 14),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(colors: [AppColors.header, AppColors.primaryDeep]),
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: AppColors.softShadow,
+        ),
+        child: Row(children: [
+          AnimatedRing(
+            size: 64,
+            stroke: 7,
+            value: pct / 100,
+            color: AppColors.softGreen,
+            track: Colors.white24,
+            child: AnimatedCount(
+                value: pct,
+                suffix: '%',
+                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15)),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(tr('You can save'),
+                  style: TextStyle(color: Colors.white.withAlpha(210), fontSize: 12.5, fontWeight: FontWeight.w600)),
+              Text('${lo.brand} instead of ${hi.brand}',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 2),
+              Text('About ${_rs(perMonth.roundToDouble())} a month if you take 1 ${_unitWord(lo.form)} a day',
+                  style: TextStyle(color: Colors.white.withAlpha(210), fontSize: 12)),
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
 
   bool _same(PriceItem a, PriceItem? b) => b != null && a.brand == b.brand && a.pack == b.pack && a.mrp == b.mrp;
 
@@ -384,9 +444,12 @@ class _PriceComparisonScreenState extends State<PriceComparisonScreen> {
           ),
           if (p.phone.isNotEmpty)
             IconButton(
-              tooltip: tr('Copy number'),
-              icon: Icon(Icons.call_outlined, color: AppColors.primary),
-              onPressed: () {
+              tooltip: tr('Call'),
+              icon: Icon(Icons.call_rounded, color: AppColors.primary),
+              onPressed: () async {
+                final ok = await launchUrl(Uri.parse('tel:${p.phone.replaceAll(RegExp(r'[^0-9+]'), '')}'))
+                    .catchError((_) => false);
+                if (ok || !mounted) return;
                 Clipboard.setData(ClipboardData(text: p.phone));
                 showMessage(context, 'Number copied: ${p.phone}');
               },
@@ -413,9 +476,12 @@ String _rs(double? v) {
 }
 
 class _PriceCard extends StatelessWidget {
-  const _PriceCard({required this.item, required this.cheapest});
+  const _PriceCard({required this.item, required this.cheapest, this.range});
   final PriceItem item;
   final bool cheapest;
+
+  /// (lowest, highest) price per unit: draws a bar showing how expensive this brand is.
+  final (double, double)? range;
 
   @override
   Widget build(BuildContext context) {
@@ -441,6 +507,10 @@ class _PriceCard extends StatelessWidget {
                 maxLines: 1, overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
             const SizedBox(height: 6),
+            if (range != null && i.perUnit != null && i.sameStrength && !i.combo) ...[
+              _UnitBar(value: i.perUnit!, lo: range!.$1, hi: range!.$2, cheapest: cheapest),
+              const SizedBox(height: 6),
+            ],
             Wrap(spacing: 6, runSpacing: 4, children: [
               if (cheapest) _tag('Cheapest', AppColors.green, AppColors.mint),
               if (i.sameStrength) _tag('Same strength', AppColors.primary, AppColors.primaryTint),
@@ -467,4 +537,47 @@ class _PriceCard extends StatelessWidget {
         decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(8)),
         child: Text(t, style: TextStyle(fontSize: 11, color: fg, fontWeight: FontWeight.w700)),
       );
+}
+
+/// Price per tablet compared with the other brands: short green bar = cheap, long red bar = expensive.
+class _UnitBar extends StatelessWidget {
+  const _UnitBar({required this.value, required this.lo, required this.hi, required this.cheapest});
+  final double value;
+  final double lo;
+  final double hi;
+  final bool cheapest;
+
+  @override
+  Widget build(BuildContext context) {
+    final f = 0.12 + 0.88 * ((value - lo) / (hi - lo)).clamp(0.0, 1.0);
+    final color = cheapest || f < 0.4
+        ? AppColors.success
+        : f < 0.75
+            ? AppColors.warning
+            : AppColors.critical;
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(6),
+        child: Container(
+          height: 6,
+          color: AppColors.border.withAlpha(120),
+          alignment: AlignmentDirectional.centerStart,
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: f),
+            duration: const Duration(milliseconds: 800),
+            curve: Curves.easeOutCubic,
+            builder: (_, v, __) => FractionallySizedBox(
+              widthFactor: v,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(6),
+                    gradient: LinearGradient(colors: [color.withAlpha(160), color])),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

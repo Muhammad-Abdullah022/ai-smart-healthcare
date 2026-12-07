@@ -47,15 +47,56 @@ class _VaccinesScreenState extends State<VaccinesScreen> {
 
   String? _selectId;
 
+  /// A vaccine counts only if given on (or at most 4 days before) its due date.
+  static const _graceDays = 4;
+
+  static DateTime _today() {
+    final n = DateTime.now();
+    return DateTime(n.year, n.month, n.day);
+  }
+
+  static DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
+
+  /// The first day this dose may be marked as given.
+  static DateTime _earliest(VaccineDose d) {
+    final due = _dateOnly(d.due);
+    return DateTime(due.year, due.month, due.day - _graceDays);
+  }
+
+  /// Too early: explain, and do not allow marking it.
+  Future<void> _tooEarly(VaccineDose d) {
+    final days = _earliest(d).difference(_today()).inDays;
+    return showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        icon: Icon(Icons.lock_clock_rounded, color: AppColors.warning, size: 40),
+        title: Text('Too early for ${d.vaccine}'),
+        content: Text('${d.vaccine} is given at ${d.age.toLowerCase()}, on ${_d(d.due)}. '
+            'That is ${days + _graceDays} days from now, so it cannot be marked as given yet.\n\n'
+            'If your child really got it early, please check with your EPI centre or Lady Health Worker.'),
+        actions: [FilledButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('OK')))],
+      ),
+    );
+  }
+
   Future<void> _toggle(Child c, VaccineDose d) async {
+    final today = _today();
+    if (d.status != 'given' && today.isBefore(_earliest(d))) {
+      await _tooEarly(d);
+      return;
+    }
+    var saved = false;
     try {
       if (d.status == 'given') {
         await _repo.unmarkGiven(c.id, d.key);
       } else {
-        final now = DateTime.now();
-        final today = DateTime(now.year, now.month, now.day);
-        final first = c.dob.isAfter(today) ? today : c.dob;
-        var initial = d.due.isAfter(today) ? today : d.due;
+        // Only dates from the due window (minus the grace days) up to today can be picked.
+        final dob = _dateOnly(c.dob);
+        var first = _earliest(d);
+        if (first.isBefore(dob)) first = dob;
+        if (first.isAfter(today)) first = today;
+        var initial = _dateOnly(d.due);
+        if (initial.isAfter(today)) initial = today;
         if (initial.isBefore(first)) initial = first;
         final on = await showDatePicker(
             context: context,
@@ -65,13 +106,22 @@ class _VaccinesScreenState extends State<VaccinesScreen> {
             lastDate: today);
         if (on == null) return;
         await _repo.markGiven(c.id, d.key, on);
-        if (mounted) celebrate(context, message: '${d.vaccine} ✓');
+        saved = true;
       }
       _reload();
     } on ApiException catch (e) {
       if (mounted) showMessage(context, e.message, error: true);
-    } catch (_) {
-      if (mounted) showMessage(context, 'Could not save. Please try again.', error: true);
+      return;
+    } catch (e) {
+      // Show the real reason, so it can be fixed.
+      if (mounted) showMessage(context, 'Could not save: $e', error: true);
+      return;
+    }
+    // The celebration is only decoration: a problem there must never look like a failed save.
+    if (saved && mounted) {
+      try {
+        celebrate(context, message: '${d.vaccine} ✓');
+      } catch (_) {}
     }
   }
 
@@ -116,57 +166,42 @@ class _VaccinesScreenState extends State<VaccinesScreen> {
           for (final d in c.doses) {
             groups.putIfAbsent(d.age, () => []).add(d);
           }
-          return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 100), children: [
-            if (kids.length > 1)
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(children: [
-                  for (var k = 0; k < kids.length; k++)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 8, bottom: 10),
-                      child: ChoiceChip(
-                        label: Text(kids[k].name, overflow: TextOverflow.ellipsis),
-                        selected: k == i,
-                        showCheckmark: false,
-                        selectedColor: AppColors.accent,
-                        labelStyle: TextStyle(
-                            color: k == i ? Colors.white : AppColors.deep, fontWeight: FontWeight.w600),
-                        onSelected: (_) => setState(() => _selected = k),
-                      ),
-                    ),
-                ]),
+          return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 110), children: [
+            _kidSwitcher(kids, i),
+            const SizedBox(height: 10),
+            FadeSlideIn(key: ValueKey('h-${c.id}'), child: _header(c)),
+            const SizedBox(height: 18),
+            for (final (gi, e) in groups.entries.indexed)
+              FadeSlideIn(
+                key: ValueKey('g-${c.id}-${e.key}'),
+                index: gi,
+                child: _group(c, e.key, e.value, last: gi == groups.length - 1),
               ),
-            _header(c),
+            const SizedBox(height: 10),
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Icon(Icons.info_outline_rounded, size: 16, color: AppColors.textMuted),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text('${c.source} Confirm dates with your EPI centre or Lady Health Worker.',
+                    style: TextStyle(fontSize: 11.5, color: AppColors.textMuted, height: 1.4)),
+              ),
+            ]),
             const SizedBox(height: 14),
-            for (final e in groups.entries) ...[
-              Padding(
-                padding: const EdgeInsets.fromLTRB(2, 6, 2, 8),
-                child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, children: [
-                  Text(e.key, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: AppColors.deep)),
-                  Text('· ${_d(e.value.first.due)}', style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
-                ]),
+            Center(
+              child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.critical,
+                  side: BorderSide(color: AppColors.critical.withAlpha(120)),
+                  shape: const StadiumBorder(),
+                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                ),
+                onPressed: _deleting ? null : () => _removeChild(c),
+                icon: _deleting
+                    ? SizedBox(
+                        width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.critical))
+                    : const Icon(Icons.delete_outline_rounded, size: 18),
+                label: Text('${tr('Remove')} ${c.name}'),
               ),
-              for (final (k, d) in e.value.indexed) FadeSlideIn(index: k, child: _doseTile(c, d)),
-            ],
-            const SizedBox(height: 8),
-            Text('${c.source} Confirm dates with your EPI centre or Lady Health Worker.',
-                style: TextStyle(fontSize: 11.5, color: AppColors.textMuted, height: 1.4)),
-            TextButton.icon(
-              onPressed: () async {
-                if (await showConfirmDialog(context,
-                    title: 'Remove ${c.name}?', message: tr('The vaccination record will be deleted.'),
-                    confirmLabel: tr('Remove'), destructive: true)) {
-                  try {
-                    await _repo.deleteChild(c.id);
-                    _selected = 0;
-                    _reload();
-                  } on ApiException catch (e) {
-                    if (context.mounted) showMessage(context, e.message, error: true);
-                  }
-                }
-              },
-              icon: Icon(Icons.delete_outline, color: AppColors.critical, size: 18),
-              label: Text(tr('Remove child'), style: TextStyle(color: AppColors.critical)),
             ),
           ]);
         },
@@ -174,51 +209,328 @@ class _VaccinesScreenState extends State<VaccinesScreen> {
     );
   }
 
+  bool _deleting = false;
+
+  /// Removes a child after asking. The child disappears at once; any error is shown, never hidden.
+  Future<void> _removeChild(Child c) async {
+    final ok = await showConfirmDialog(context,
+        title: 'Remove ${c.name}?',
+        message: tr('The vaccination record will be deleted.'),
+        confirmLabel: tr('Remove'),
+        destructive: true);
+    if (!ok || !mounted) return;
+    setState(() => _deleting = true);
+    try {
+      await _repo.deleteChild(c.id);
+      if (!mounted) return;
+      showMessage(context, '${c.name} removed');
+      setState(() {
+        _selected = 0;
+        _future = _repo.children();
+      });
+    } on ApiException catch (e) {
+      if (mounted) showMessage(context, e.message, error: true);
+    } catch (e) {
+      if (mounted) showMessage(context, 'Could not remove ${c.name}. Please try again.', error: true);
+    } finally {
+      if (mounted) setState(() => _deleting = false);
+    }
+  }
+
+  // ---------------------------------------------------------------- child chips
+  Widget _kidSwitcher(List<Child> kids, int selected) {
+    return SizedBox(
+      height: 52,
+      child: ListView(scrollDirection: Axis.horizontal, children: [
+        for (var k = 0; k < kids.length; k++)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 8),
+            child: Pressable(
+              onTap: () => setState(() => _selected = k),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 240),
+                curve: Curves.easeOutCubic,
+                padding: const EdgeInsets.fromLTRB(5, 5, 14, 5),
+                decoration: BoxDecoration(
+                  gradient: k == selected ? LinearGradient(colors: [AppColors.green, AppColors.header]) : null,
+                  color: k == selected ? null : AppColors.card,
+                  borderRadius: BorderRadius.circular(26),
+                  border: Border.all(color: k == selected ? Colors.transparent : AppColors.border),
+                ),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  _kidAvatar(kids[k], 21, light: k == selected),
+                  const SizedBox(width: 8),
+                  Text(kids[k].name,
+                      style: TextStyle(
+                          fontWeight: FontWeight.w700, color: k == selected ? Colors.white : AppColors.deep)),
+                ]),
+              ),
+            ),
+          ),
+        Pressable(
+          onTap: _addChild,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            decoration: BoxDecoration(
+              color: AppColors.mint,
+              borderRadius: BorderRadius.circular(26),
+              border: Border.all(color: AppColors.green.withAlpha(70)),
+            ),
+            child: Row(children: [
+              Icon(Icons.add_rounded, color: AppColors.green, size: 20),
+              const SizedBox(width: 4),
+              Text(tr('Add'), style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.green)),
+            ]),
+          ),
+        ),
+      ]),
+    );
+  }
+
+  Widget _kidAvatar(Child c, double r, {bool light = false}) {
+    final girl = c.gender == 'female';
+    final boy = c.gender == 'male';
+    final bg = light
+        ? Colors.white.withAlpha(50)
+        : girl
+            ? const Color(0xFFFCE7F3)
+            : boy
+                ? const Color(0xFFE0F2FE)
+                : AppColors.mint;
+    final fg = light
+        ? Colors.white
+        : girl
+            ? const Color(0xFFDB2777)
+            : boy
+                ? const Color(0xFF0284C7)
+                : AppColors.green;
+    return CircleAvatar(
+      radius: r,
+      backgroundColor: bg,
+      child: Icon(girl ? Icons.face_3_rounded : boy ? Icons.face_6_rounded : Icons.child_care_rounded,
+          color: fg, size: r * 1.15),
+    );
+  }
+
+  // ---------------------------------------------------------------- header
   Widget _header(Child c) {
     final next = c.next;
     final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
     final ageDays = now.difference(c.dob).inDays.clamp(0, 100000);
     final age = ageDays < 60
         ? '$ageDays days'
         : ageDays < 730
             ? '${(ageDays / 30.4).floor()} months'
             : '${(ageDays / 365.25).floor()} years';
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(colors: [AppColors.header, AppColors.primaryDeep]),
-        borderRadius: BorderRadius.circular(22),
-      ),
-      child: Row(children: [
-        AnimatedRing(
-          size: 72,
-          stroke: 7,
-          value: c.total == 0 ? 0 : c.given / c.total,
-          color: AppColors.softGreen,
-          track: Colors.white24,
-          child: Text('${c.given}/${c.total}',
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16)),
-        ),
-        const SizedBox(width: 16),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(c.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800)),
-            Text('Age $age', style: const TextStyle(color: Colors.white70, fontSize: 12.5)),
-            const SizedBox(height: 6),
-            if (c.overdue > 0)
-              Text('${c.overdue} vaccine${c.overdue == 1 ? '' : 's'} overdue',
-                  style: const TextStyle(color: Color(0xFFFFC9C9), fontWeight: FontWeight.w700))
-            else if (next != null)
-              Text('Next: ${next.vaccine} · ${_d(next.due)}',
-                  maxLines: 2,
+    final dueSoon = c.doses.where((d) => d.status == 'due').length;
+    String? nextWhen;
+    if (next != null) {
+      final days = DateTime(next.due.year, next.due.month, next.due.day).difference(today).inDays;
+      nextWhen = days == 0
+          ? 'due today'
+          : days > 0
+              ? 'in $days day${days == 1 ? '' : 's'}'
+              : next.status == 'overdue'
+                  ? '${-days} day${days == -1 ? '' : 's'} late'
+                  : 'due ${-days} day${days == -1 ? '' : 's'} ago';
+    }
+    return LivingGradient(
+      colors: [AppColors.header, AppColors.primaryDeep, AppColors.green],
+      borderRadius: BorderRadius.circular(24),
+      padding: const EdgeInsets.fromLTRB(16, 14, 6, 16),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          AnimatedRing(
+            size: 76,
+            stroke: 7,
+            value: c.total == 0 ? 0 : c.given / c.total,
+            color: AppColors.softGreen,
+            track: Colors.white24,
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              AnimatedCount(
+                  value: c.given,
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 18)),
+              Text('of ${c.total}', style: const TextStyle(color: Colors.white70, fontSize: 10.5)),
+            ]),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(c.name,
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13))
-            else
-              Text(tr('All routine vaccines done 🎉'), style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                  style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)),
+              Text('Age $age · born ${_d(c.dob)}', style: const TextStyle(color: Colors.white70, fontSize: 12.5)),
+            ]),
+          ),
+          PopupMenuButton<String>(
+            icon: const Icon(Icons.more_vert_rounded, color: Colors.white),
+            tooltip: tr('More'),
+            onSelected: (v) {
+              if (v == 'remove') _removeChild(c);
+            },
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                value: 'remove',
+                child: Row(children: [
+                  Icon(Icons.delete_outline_rounded, color: AppColors.critical),
+                  const SizedBox(width: 10),
+                  Text(tr('Remove child'), style: TextStyle(color: AppColors.critical)),
+                ]),
+              ),
+            ],
+          ),
+        ]),
+        const SizedBox(height: 12),
+        Row(children: [
+          _pill(Icons.check_circle_rounded, '${c.given}', tr('Given'), const Color(0xFFB7F5C9)),
+          const SizedBox(width: 6),
+          _pill(Icons.alarm_rounded, '$dueSoon', tr('Due soon'), const Color(0xFFFDE68A)),
+          const SizedBox(width: 6),
+          _pill(Icons.error_outline_rounded, '${c.overdue}', tr('Overdue'), const Color(0xFFFFC9C9)),
+          const SizedBox(width: 10),
+        ]),
+        const SizedBox(height: 10),
+        Padding(
+          padding: const EdgeInsetsDirectional.only(end: 10),
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+            decoration: BoxDecoration(color: Colors.white.withAlpha(30), borderRadius: BorderRadius.circular(14)),
+            child: next == null
+                ? Text(tr('All routine vaccines done 🎉'),
+                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700))
+                : Row(children: [
+                    const Icon(Icons.vaccines_rounded, color: Colors.white, size: 18),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text('Next: ${next.vaccine}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13)),
+                    ),
+                    Text(nextWhen ?? '',
+                        style: TextStyle(
+                            color: nextWhen != null && nextWhen.endsWith('late') ? const Color(0xFFFFC9C9) : Colors.white,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 12.5)),
+                  ]),
+          ),
+        ),
+      ]),
+    );
+  }
+
+  Widget _pill(IconData icon, String n, String label, Color color) => Expanded(
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 6),
+          decoration: BoxDecoration(color: Colors.white.withAlpha(26), borderRadius: BorderRadius.circular(12)),
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Icon(icon, size: 15, color: color),
+            const SizedBox(width: 4),
+            Text(n, style: TextStyle(color: color, fontWeight: FontWeight.w800)),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Colors.white70, fontSize: 11.5)),
+            ),
           ]),
+        ),
+      );
+
+  // ---------------------------------------------------------------- timeline
+  (Color, IconData) _groupLook(List<VaccineDose> ds) {
+    if (ds.every((d) => d.status == 'given')) return (AppColors.success, Icons.check_rounded);
+    if (ds.any((d) => d.status == 'overdue')) return (AppColors.critical, Icons.priority_high_rounded);
+    if (ds.any((d) => d.status == 'due')) return (AppColors.warning, Icons.alarm_rounded);
+    return (AppColors.textMuted, Icons.schedule_rounded);
+  }
+
+  Widget _group(Child c, String age, List<VaccineDose> ds, {required bool last}) {
+    final (color, icon) = _groupLook(ds);
+    final given = ds.where((d) => d.status == 'given').length;
+    return IntrinsicHeight(
+      child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        // Timeline: a coloured dot for this age and a line to the next one.
+        SizedBox(
+          width: 34,
+          child: Column(children: [
+            Container(
+              width: 28,
+              height: 28,
+              margin: const EdgeInsets.only(top: 4),
+              decoration: BoxDecoration(
+                color: color,
+                shape: BoxShape.circle,
+                boxShadow: [BoxShadow(color: color.withAlpha(70), blurRadius: 8)],
+              ),
+              child: Icon(icon, size: 16, color: Colors.white),
+            ),
+            if (!last)
+              Expanded(
+                child: Container(
+                  width: 2.5,
+                  margin: const EdgeInsets.symmetric(vertical: 4),
+                  decoration: BoxDecoration(
+                    color: given == ds.length ? AppColors.success.withAlpha(140) : AppColors.border,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+          ]),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Container(
+            margin: const EdgeInsets.only(bottom: 14),
+            decoration: BoxDecoration(
+              color: AppColors.card,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: color == AppColors.critical ? color.withAlpha(90) : AppColors.border),
+              boxShadow: AppColors.softShadow,
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
+                child: Row(children: [
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(age, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5, color: AppColors.deep)),
+                      Text(_d(ds.first.due), style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
+                    ]),
+                  ),
+                  Text('$given/${ds.length}', style: TextStyle(fontWeight: FontWeight.w800, color: color)),
+                ]),
+              ),
+              // Small progress bar for this age's vaccines.
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 0, end: ds.isEmpty ? 0 : given / ds.length),
+                    duration: const Duration(milliseconds: 700),
+                    curve: Curves.easeOutCubic,
+                    builder: (_, v, __) => LinearProgressIndicator(
+                      value: v,
+                      minHeight: 5,
+                      color: AppColors.success,
+                      backgroundColor: AppColors.border.withAlpha(120),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 4),
+              for (final (k, d) in ds.indexed) ...[
+                if (k > 0) Divider(height: 1, indent: 14, endIndent: 14, color: AppColors.border),
+                _doseTile(c, d),
+              ],
+            ]),
+          ),
         ),
       ]),
     );
@@ -231,24 +543,69 @@ class _VaccinesScreenState extends State<VaccinesScreen> {
       'due' => (AppColors.warning, Icons.alarm_rounded, 'Due now'),
       _ => (AppColors.textMuted, Icons.schedule_rounded, 'Upcoming'),
     };
-    return FadeSlideIn(child: Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      decoration: BoxDecoration(
-        color: AppColors.card,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: d.status == 'overdue' ? AppColors.critical.withAlpha(90) : AppColors.border),
+    final given = d.status == 'given';
+    return InkWell(
+      onTap: () => _toggle(c, d),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
+        child: Row(children: [
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 300),
+            transitionBuilder: (child, a) => ScaleTransition(scale: a, child: child),
+            child: Icon(icon, key: ValueKey(d.status), color: color, size: 26),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(d.vaccine,
+                  style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.deep,
+                      decoration: given ? TextDecoration.lineThrough : null,
+                      decorationColor: AppColors.textMuted)),
+              Text(d.protects, style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
+              const SizedBox(height: 3),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                decoration: BoxDecoration(color: color.withAlpha(28), borderRadius: BorderRadius.circular(8)),
+                child: Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: color)),
+              ),
+            ]),
+          ),
+          if (given)
+            IconButton(
+              tooltip: tr('Undo'),
+              icon: Icon(Icons.undo_rounded, color: AppColors.textMuted, size: 20),
+              onPressed: () => _toggle(c, d),
+            )
+          else if (_today().isBefore(_earliest(d)))
+            // Not yet: cannot be marked before its time.
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                visualDensity: VisualDensity.compact,
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                foregroundColor: AppColors.textMuted,
+                side: BorderSide(color: AppColors.border),
+              ),
+              onPressed: () => _tooEarly(d),
+              icon: const Icon(Icons.lock_clock_outlined, size: 16),
+              label: Text('In ${_dateOnly(d.due).difference(_today()).inDays} days',
+                  style: const TextStyle(fontSize: 12)),
+            )
+          else
+            FilledButton.tonal(
+              style: FilledButton.styleFrom(
+                visualDensity: VisualDensity.compact,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                backgroundColor: color == AppColors.textMuted ? AppColors.mint : color.withAlpha(36),
+                foregroundColor: color == AppColors.textMuted ? AppColors.green : color,
+              ),
+              onPressed: () => _toggle(c, d),
+              child: Text(tr('Mark given'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+            ),
+        ]),
       ),
-      child: ListTile(
-        onTap: () => _toggle(c, d),
-        leading: Icon(icon, color: color),
-        title: Text(d.vaccine, style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.deep)),
-        subtitle: Text('${d.protects}\n$label', style: TextStyle(fontSize: 12, color: color, height: 1.35)),
-        isThreeLine: true,
-        trailing: d.status == 'given'
-            ? Icon(Icons.undo_rounded, color: AppColors.textMuted, size: 20)
-            : Text(tr('Mark given'), style: TextStyle(color: AppColors.accent, fontWeight: FontWeight.w700, fontSize: 12.5)),
-      ),
-    ));
+    );
   }
 }
 

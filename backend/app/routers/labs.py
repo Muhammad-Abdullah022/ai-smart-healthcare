@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, Query
 from app.deps import get_current_user, get_db
 from app.labs.catalog import ENGLISH_NAME, FAMILIES, family_of
 from app.labs.loader import ALL_CITIES, _key
+from app.core.cache import cached
 
 router = APIRouter(prefix="/labs", tags=["labs"])
 
@@ -17,13 +18,17 @@ PRICE_NOTE = ("Prices are from each lab's own published list (checked on the dat
 
 @router.get("/cities")
 async def cities(user: dict = Depends(get_current_user), db=Depends(get_db)):
-    """All supported cities/tehsils, with how many sourced labs each has."""
-    counts: dict[str, int] = {}
-    async for lab in db.labs.find({}, {"city_key": 1}):
-        counts[lab["city_key"]] = counts.get(lab["city_key"], 0) + 1
-    out = [{"city": c["city"], "district": c["district"], "division": c["division"],
-            "labs": counts.get(c["city_key"], 0)} async for c in db.lab_locations.find({})]
-    return sorted(out, key=lambda c: (-c["labs"], c["city"]))
+    """All supported cities/tehsils, with how many sourced labs each has (kept 10 minutes: it rarely changes)."""
+
+    async def make():
+        counts: dict[str, int] = {}
+        async for lab in db.labs.find({}, {"city_key": 1}):
+            counts[lab["city_key"]] = counts.get(lab["city_key"], 0) + 1
+        out = [{"city": c["city"], "district": c["district"], "division": c["division"],
+                "labs": counts.get(c["city_key"], 0)} async for c in db.lab_locations.find({})]
+        return sorted(out, key=lambda c: (-c["labs"], c["city"]))
+
+    return await cached(db, ("lab_cities",), 600, make)
 
 
 DEMO_NOTE = "Approximate price — not published by the lab. Ask the lab for the real price."
@@ -32,6 +37,10 @@ DEMO_NOTE = "Approximate price — not published by the lab. Ask the lab for the
 @router.get("/tests")
 async def tests_for_city(city: str, demo: bool = False, user: dict = Depends(get_current_user), db=Depends(get_db)):
     """All standard tests (English names), with how many labs in the city publish a price for each."""
+    return await cached(db, ("lab_tests", _key(city), demo), 600, lambda: _tests_for_city(city, demo, db))
+
+
+async def _tests_for_city(city: str, demo: bool, db) -> list[dict]:
     ck = _key(city)
     lab_keys = list({lab["lab_key"] async for lab in db.labs.find({"city_key": ck}, {"lab_key": 1})})
     priced: dict[str, set[str]] = {}

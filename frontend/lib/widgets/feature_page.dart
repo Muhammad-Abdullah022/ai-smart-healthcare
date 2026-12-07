@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../core/theme/app_colors.dart';
 
@@ -33,7 +34,18 @@ class FeaturePage extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       floatingActionButton: floatingActionButton,
-      appBar: AppBar(actions: actions),
+      // Always a back arrow: when the page was opened directly (a link, or the web page reloaded) there is
+      // nothing to go back to, so it goes Home instead of leaving the user stuck.
+      appBar: AppBar(
+        actions: actions,
+        leading: BackButton(onPressed: () {
+          if (Navigator.of(context).canPop()) {
+            Navigator.of(context).pop();
+          } else {
+            context.go('/home');
+          }
+        }),
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
         children: [

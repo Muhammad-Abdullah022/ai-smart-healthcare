@@ -10,7 +10,7 @@ from datetime import date, datetime, timezone
 from typing import Literal
 
 from fastapi import APIRouter, Depends, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 
 from app.core.errors import ApiError
 from app.core.security import hash_password
@@ -27,6 +27,7 @@ MAX_MEMBERS = 10
 
 
 class MemberIn(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
     full_name: str = Field(min_length=2, max_length=80)
     relation: Relation
     date_of_birth: date | None = None

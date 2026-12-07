@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../core/theme/app_colors.dart';
 import '../../services/report_repository.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 /// A picked report file, ready to upload.
 class PickedReport {
@@ -135,7 +136,7 @@ class ReportAnalysisCard extends StatelessWidget {
                         : 'Values',
                 style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
           ),
-          for (final v in shown) ValueRow(value: v),
+          for (final (i, v) in shown.indexed) FadeSlideIn(index: i, offset: 12, child: ValueRow(value: v)),
         ],
         if (a.doctorType.isNotEmpty)
           Padding(

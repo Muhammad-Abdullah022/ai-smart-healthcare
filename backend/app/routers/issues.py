@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from typing import Literal
 
 from fastapi import APIRouter, Depends, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 
 from app.core.errors import ApiError
 from app.core.rate_limit import limit_by_user
@@ -22,6 +22,7 @@ Status = Literal["open", "in_progress", "resolved"]
 
 
 class IssueIn(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
     category: Category = "other"
     subject: str = Field(min_length=3, max_length=120)
     message: str = Field(min_length=3, max_length=2000)
@@ -29,6 +30,7 @@ class IssueIn(BaseModel):
 
 
 class ReplyIn(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
     text: str = Field(min_length=1, max_length=2000)
 
 

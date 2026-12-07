@@ -321,7 +321,8 @@ class ApiClient {
       var message = error['message'] as String? ?? 'Something went wrong.';
       if (details is List && details.isNotEmpty && details.first is Map) {
         final first = details.first as Map;
-        message = '${first['field']}: ${first['message']}';
+        final label = (first['label'] ?? first['field'] ?? '').toString();
+        message = label.isEmpty ? '${first['message']}' : '$label: ${first['message']}';
       }
       throw ApiException(message,
           code: error['code'] as String? ?? 'error', statusCode: response.statusCode);

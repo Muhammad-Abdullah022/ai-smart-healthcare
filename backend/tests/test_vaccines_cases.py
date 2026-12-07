@@ -139,3 +139,23 @@ def test_voice_command_sees_children(registered):
     r = client.post("/assistant/voice-command", headers=h, json={"text": "next vaccine", "language": "en"})
     assert r.status_code == 200, r.text
     assert "Zara" in r.json()["reply"]
+
+
+def test_vaccine_cannot_be_marked_before_its_time(registered):
+    client, tokens = registered
+    h = auth_header(tokens)
+    born = date.today()
+    cid = _add(client, h, name="Newborn", date_of_birth=born.isoformat()).json()["id"]
+    # Birth doses: fine today
+    assert client.post(f"/children/{cid}/vaccines/bcg", headers=h, json={}).status_code == 200
+    # 6-week dose for a baby born today: refused
+    r = client.post(f"/children/{cid}/vaccines/penta1", headers=h, json={})
+    assert r.status_code == 422 and r.json()["error"]["code"] == "too_early"
+    # Older child: a dose 3 days before its due date is fine (grace), 5 days before is not
+    dob = date.today() - timedelta(days=60)
+    cid2 = _add(client, h, name="Older", date_of_birth=dob.isoformat()).json()["id"]
+    ok = (dob + timedelta(days=42 - 3)).isoformat()
+    early = (dob + timedelta(days=42 - 5)).isoformat()
+    assert client.post(f"/children/{cid2}/vaccines/opv1", headers=h, json={"given_on": ok}).status_code == 200
+    r = client.post(f"/children/{cid2}/vaccines/pcv1", headers=h, json={"given_on": early})
+    assert r.status_code == 422 and r.json()["error"]["code"] == "too_early"

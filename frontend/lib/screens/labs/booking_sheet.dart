@@ -7,6 +7,7 @@ import '../../services/api_client.dart';
 import '../../services/entries_repository.dart';
 import '../../services/lab_repository.dart';
 import '../../core/i18n/lang.dart';
+import '../../widgets/motion.dart';
 
 /// Book the doctor the symptom check suggested: everything is filled in from the result;
 /// the user picks a date and taps Confirm. Saved as an appointment request (feature 11).
@@ -36,7 +37,7 @@ Future<void> showBookingSheet(BuildContext context, {required String specialty, 
       builder: (ctx, setSheet) => Padding(
         padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(ctx).viewInsets.bottom + 20),
         child: SingleChildScrollView(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: staggered([
             Text(tr('Book a doctor'), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
             const SizedBox(height: 12),
             Row(children: [
@@ -115,7 +116,7 @@ Future<void> showBookingSheet(BuildContext context, {required String specialty, 
                       }
                     },
             ),
-          ]),
+          ])),
         ),
       ),
     ),

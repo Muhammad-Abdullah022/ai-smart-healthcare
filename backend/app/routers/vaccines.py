@@ -43,6 +43,7 @@ SCHEDULE = [
     ("mr2", "MR-2 (measles-rubella)", "Measles, rubella", 456, "15 months"),
 ]
 KEYS = {s[0] for s in SCHEDULE}
+GRACE_DAYS = 4  # a dose given up to 4 days before its due date still counts
 
 
 class ChildIn(BaseModel):
@@ -166,6 +167,13 @@ async def mark_given(cid: str, key: str, body: GivenIn, user: dict = Depends(get
     dob = date.fromisoformat(dob) if isinstance(dob, str) else dob
     if on < dob:
         raise ApiError(status.HTTP_422_UNPROCESSABLE_ENTITY, "before_birth", "The date cannot be before the date of birth.")
+    # A dose counts only from its due date (with the usual 4-day grace): earlier is not valid.
+    name, days, age = next((n, d, a) for k, n, _, d, a in SCHEDULE if k == key)
+    earliest = dob + timedelta(days=days - GRACE_DAYS)
+    if on < earliest:
+        raise ApiError(status.HTTP_422_UNPROCESSABLE_ENTITY, "too_early",
+                       f"{name} is given at {age.lower()} (from {(dob + timedelta(days=days)).isoformat()}). "
+                       f"It cannot be marked as given on {on.isoformat()}.")
     await db.children.update_one({"_id": c["_id"]}, {"$set": {f"given.{key}": on.isoformat()}})
     c.setdefault("given", {})[key] = on.isoformat()
     return _child_out(c)

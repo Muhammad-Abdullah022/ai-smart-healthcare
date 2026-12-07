@@ -43,7 +43,7 @@ class _LabFinderScreenState extends State<LabFinderScreen> {
 
   Future<void> _chooseCity() async {
     final c = await Navigator.of(context)
-        .push<String>(MaterialPageRoute(builder: (_) => CityPickerScreen(repository: _repo)));
+        .push<String>(MaterialPageRoute(builder: (_) => CityPickerScreen(repository: _repo, current: _city)));
     if (c == null || !mounted) return;
     setState(() => _city = c);
     _repo.saveCity(c).catchError((_) {});
@@ -86,6 +86,22 @@ class _TestPickerScreenState extends State<TestPickerScreen> {
   String? _cityValue;
   Future<List<({String key, String name, int labsWithPrice})>>? _tests;
   String _q = '';
+  final _search = TextEditingController();
+
+  /// Tests people look for most, shown as one-tap chips.
+  static const _popular = ['CBC', 'Sugar', 'HbA1c', 'Lipid', 'Liver', 'Kidney', 'Thyroid', 'Urine', 'Vitamin D', 'Dengue'];
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  void _pick(String word) {
+    final next = _q.toLowerCase() == word.toLowerCase() ? '' : word;
+    _search.text = next;
+    setState(() => _q = next);
+  }
 
   String get _city => _cityValue ?? '';
 
@@ -113,7 +129,7 @@ class _TestPickerScreenState extends State<TestPickerScreen> {
 
   Future<void> _chooseCity() async {
     final c = await Navigator.of(context)
-        .push<String>(MaterialPageRoute(builder: (_) => CityPickerScreen(repository: _repo)));
+        .push<String>(MaterialPageRoute(builder: (_) => CityPickerScreen(repository: _repo, current: _cityValue)));
     if (c == null || !mounted) return;
     _repo.saveCity(c).catchError((_) {});
     _setCity(c);
@@ -162,34 +178,97 @@ class _TestPickerScreenState extends State<TestPickerScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
             child: TextField(
-              autofocus: true,
+              controller: _search,
               decoration: InputDecoration(
                   prefixIcon: Icon(Icons.search), hintText: tr('Search a test, e.g. CBC, sugar, thyroid')),
               onChanged: (v) => setState(() => _q = v),
             ),
           ),
-          Expanded(
-            child: ListView.separated(
-              padding: const EdgeInsets.only(bottom: 24),
-              itemCount: list.length,
-              separatorBuilder: (_, __) => Divider(height: 1, color: AppColors.border),
-              itemBuilder: (_, i) {
-                final t = list[i];
-                return FadeSlideIn(child: ListTile(
-                  leading: Icon(Icons.biotech_outlined, color: AppColors.accent),
-                  title: Text(t.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-                  subtitle: Text(
-                    t.labsWithPrice == 0
-                        ? 'No published price in $_city yet'
-                        : '${t.labsWithPrice} lab${t.labsWithPrice == 1 ? '' : 's'} with a price in $_city',
-                    style: TextStyle(color: t.labsWithPrice == 0 ? AppColors.textMuted : AppColors.success),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+            child: Row(children: [
+              for (final (i, w) in _popular.indexed)
+                FadeSlideIn(
+                  index: i,
+                  offset: 10,
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 8),
+                    child: ChoiceChip(
+                      avatar: Icon(Icons.biotech_outlined, size: 16, color: AppColors.accent),
+                      label: Text(w),
+                      selected: _q.toLowerCase() == w.toLowerCase(),
+                      onSelected: (_) => _pick(w),
+                    ),
                   ),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                      builder: (_) => LabOptionsScreen(tests: [t.name], city: _city, repository: _repo))),
-                ));
-              },
-            ),
+                ),
+            ]),
+          ),
+          Expanded(
+            child: list.isEmpty
+                ? EmptyView(
+                    icon: Icons.search_off_rounded,
+                    title: tr('No test found'),
+                    message: tr('Try another name, e.g. CBC, sugar or thyroid.'),
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                    itemCount: list.length,
+                    itemBuilder: (_, i) {
+                      final t = list[i];
+                      final has = t.labsWithPrice > 0;
+                      return FadeSlideIn(
+                        child: Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Pressable(
+                            onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                                builder: (_) => LabOptionsScreen(tests: [t.name], city: _city, repository: _repo))),
+                            child: Container(
+                              padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
+                              decoration: BoxDecoration(
+                                color: AppColors.card,
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(color: has ? AppColors.green.withAlpha(60) : AppColors.border),
+                              ),
+                              child: Row(children: [
+                                Container(
+                                  width: 42,
+                                  height: 42,
+                                  decoration: BoxDecoration(
+                                      color: has ? AppColors.mint : AppColors.background,
+                                      borderRadius: BorderRadius.circular(12)),
+                                  child: Icon(Icons.biotech_rounded,
+                                      color: has ? AppColors.green : AppColors.textMuted, size: 22),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                    Text(t.name,
+                                        style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.deep)),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      has ? 'Compare prices in $_city' : 'No published price in $_city yet',
+                                      style: TextStyle(fontSize: 12.5, color: AppColors.textMuted),
+                                    ),
+                                  ]),
+                                ),
+                                if (has)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                                    decoration: BoxDecoration(
+                                        color: AppColors.mint, borderRadius: BorderRadius.circular(20)),
+                                    child: Text('${t.labsWithPrice} lab${t.labsWithPrice == 1 ? '' : 's'}',
+                                        style: TextStyle(
+                                            fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.success)),
+                                  ),
+                                Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
+                              ]),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
           ),
         ]);
       },

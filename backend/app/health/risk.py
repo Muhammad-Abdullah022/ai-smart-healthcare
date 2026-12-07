@@ -39,7 +39,7 @@ def _has(items: list[str], *words: str) -> bool:
 def assess(profile: dict, age: int | None, vitals: dict, reports: list[dict]) -> dict:
     life = profile.get("lifestyle") or {}
     sex = profile.get("gender")
-    conditions = [c.lower() for c in profile.get("conditions", [])]
+    conditions = [c.lower() for c in profile.get("conditions") or []]
     family = [f.lower() for f in life.get("family_history", [])]
     labs = _lab_latest(reports)
     smoker = bool(life.get("smoker"))

@@ -9,6 +9,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 
 from app.core.config import get_settings
 from app.core.errors import register_error_handlers
@@ -81,6 +82,8 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
 
+    # Compress answers bigger than 1 KB (lab and doctor lists shrink ~5x): much faster on mobile data.
+    app.add_middleware(GZipMiddleware, minimum_size=1024)
     app.state.rate_limiter = RateLimiter()
     register_error_handlers(app)
     app.include_router(auth.router)

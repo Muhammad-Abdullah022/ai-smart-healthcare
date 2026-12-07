@@ -8,6 +8,8 @@ from app.geo import resolve_city
 
 router = APIRouter(prefix="/profile", tags=["profile"])
 
+_EMPTY = {"allergies": [], "conditions": [], "emergency_contacts": [], "blood_group": "Unknown", "language": "en"}
+
 
 def _profile_out(user: dict, profile: dict | None) -> ProfileOut:
     profile = profile or {}
@@ -18,11 +20,11 @@ def _profile_out(user: dict, profile: dict | None) -> ProfileOut:
         date_of_birth=profile.get("date_of_birth"),
         gender=profile.get("gender"),
         phone=profile.get("phone"),
-        blood_group=profile.get("blood_group", "Unknown"),
-        allergies=profile.get("allergies", []),
-        conditions=profile.get("conditions", []),
-        emergency_contacts=profile.get("emergency_contacts", []),
-        language=profile.get("language", "en"),
+        blood_group=profile.get("blood_group") or "Unknown",
+        allergies=profile.get("allergies") or [],
+        conditions=profile.get("conditions") or [],
+        emergency_contacts=profile.get("emergency_contacts") or [],
+        language=profile.get("language") or "en",
         city=profile.get("city"),
         notification_prefs=profile.get("notification_prefs") or {},
     )
@@ -40,6 +42,13 @@ async def update_profile(
     repo: UserRepository = Depends(get_repo),
 ):
     changes = body.model_dump(exclude_unset=True, mode="json")  # dates become "YYYY-MM-DD"
+    # A null sent for a list/choice field means "clear it" - store the empty value,
+    # never None (other features loop over these lists).
+    for key, empty in _EMPTY.items():
+        if key in changes and changes[key] is None:
+            changes[key] = empty
+    if "notification_prefs" in changes and changes["notification_prefs"] is None:
+        changes.pop("notification_prefs")
     if changes.get("city"):
         changes["city"] = resolve_city(changes["city"])  # "lhr", "Lahore, Pakistan" -> "Lahore"
     full_name = changes.pop("full_name", None)

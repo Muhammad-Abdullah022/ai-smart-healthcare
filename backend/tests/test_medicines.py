@@ -9,7 +9,9 @@ PANADOL = {"name": "Panadol", "salt": "Paracetamol", "strength": "500 mg", "form
 
 
 def test_allergy_matching_rules():
-    assert allergy_match(["Penicillin"], "Amoxil", "Amoxicillin") is None
+    # amoxicillin is a penicillin: the whole drug family is checked
+    assert allergy_match(["Penicillin"], "Amoxil", "Amoxicillin") == "Penicillin"
+    assert allergy_match(["Aspirin"], "Brufen", "Ibuprofen") == "Aspirin"
     assert allergy_match(["Penicillin"], "Pen-V", "Phenoxymethylpenicillin") == "Penicillin"
     assert allergy_match(["Aspirin"], "Disprin", "Aspirin") == "Aspirin"
     assert allergy_match(["Peanuts"], "Panadol", "Paracetamol") is None
