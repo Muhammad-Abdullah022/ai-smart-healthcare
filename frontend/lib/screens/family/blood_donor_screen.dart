@@ -12,6 +12,7 @@ import '../../widgets/state_views.dart';
 import '../labs/lab_options_screen.dart' show CityPickerScreen;
 import '../../core/i18n/lang.dart';
 import '../../widgets/motion.dart';
+import '../../widgets/feature_page.dart';
 
 const bloodGroups = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 const _blood = Color(0xFFC62828);
@@ -34,6 +35,7 @@ class _BloodDonorScreenState extends State<BloodDonorScreen> {
       initialIndex: widget.initialTab,
       child: Scaffold(
         appBar: AppBar(
+          leading: const AppBackButton(),
           title: Text(tr('Blood donors')),
           bottom: TabBar(
             indicatorColor: _blood,
@@ -406,6 +408,21 @@ class _DonorTabState extends State<_DonorTab> {
   bool _registered = false;
   bool _loading = true;
 
+  /// New donor: start with the city, phone and blood group already in the profile.
+  Future<void> _prefillFromProfile() async {
+    final auth = context.read<AuthProvider>().repository;
+    try {
+      final city = await LabRepository(_api).myCity();
+      final p = await auth.getProfile();
+      if (!mounted) return;
+      setState(() {
+        _city ??= city;
+        if (_phone.text.isEmpty) _phone.text = p.phone ?? '';
+        if (_group == null && p.bloodGroup != 'Unknown') _group = p.bloodGroup;
+      });
+    } catch (_) {}
+  }
+
   @override
   void initState() {
     super.initState();
@@ -422,6 +439,7 @@ class _DonorTabState extends State<_DonorTab> {
           _last = DateTime.tryParse('${d['last_donated'] ?? ''}');
         }
       });
+      if (d == null) _prefillFromProfile();
     }).catchError((_) {
       if (mounted) setState(() => _loading = false);
     });

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -230,10 +231,10 @@ class _DoctorListScreenState extends State<DoctorListScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(8, 10, 16, 6),
             child: Row(children: [
-              if (Navigator.of(context).canPop())
-                IconButton(icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20), onPressed: () => Navigator.pop(context))
-              else
-                const SizedBox(width: 8),
+              // Always a way back: Home when there is no page behind (opened from a link / reloaded).
+              IconButton(
+                  icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+                  onPressed: () => Navigator.of(context).canPop() ? Navigator.pop(context) : context.go('/home')),
               Container(
                 width: 52,
                 height: 52,

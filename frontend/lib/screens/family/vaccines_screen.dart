@@ -9,6 +9,7 @@ import '../../widgets/confirm_dialog.dart';
 import '../../widgets/state_views.dart';
 import '../../core/i18n/lang.dart';
 import '../../widgets/motion.dart';
+import '../../widgets/feature_page.dart';
 
 const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 String _d(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';
@@ -128,7 +129,7 @@ class _VaccinesScreenState extends State<VaccinesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(tr('Child vaccination'))),
+      appBar: AppBar(leading: const AppBackButton(), title: Text(tr('Child vaccination'))),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _addChild,
         backgroundColor: AppColors.accent,
@@ -583,6 +584,9 @@ class _VaccinesScreenState extends State<VaccinesScreen> {
             OutlinedButton.icon(
               style: OutlinedButton.styleFrom(
                 visualDensity: VisualDensity.compact,
+                // The app theme makes buttons full width; here it must stay small or the
+                // vaccine name gets squeezed into one letter per line.
+                minimumSize: const Size(0, 36),
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 foregroundColor: AppColors.textMuted,
                 side: BorderSide(color: AppColors.border),
@@ -596,6 +600,7 @@ class _VaccinesScreenState extends State<VaccinesScreen> {
             FilledButton.tonal(
               style: FilledButton.styleFrom(
                 visualDensity: VisualDensity.compact,
+                minimumSize: const Size(0, 36),
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 backgroundColor: color == AppColors.textMuted ? AppColors.mint : color.withAlpha(36),
                 foregroundColor: color == AppColors.textMuted ? AppColors.green : color,

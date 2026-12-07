@@ -8,6 +8,7 @@ import '../../widgets/confirm_dialog.dart';
 import '../../widgets/state_views.dart';
 import '../../core/i18n/lang.dart';
 import '../../widgets/motion.dart';
+import '../../widgets/feature_page.dart';
 
 const issueCategories = {
   'payment': 'Payment',
@@ -175,7 +176,7 @@ class _MyIssuesScreenState extends State<MyIssuesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(tr('Help & issues'))),
+      appBar: AppBar(leading: const AppBackButton(), title: Text(tr('Help & issues'))),
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: AppColors.green,
         foregroundColor: Colors.white,

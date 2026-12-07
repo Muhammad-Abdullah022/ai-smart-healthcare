@@ -146,12 +146,13 @@ class _LabOptionsScreenState extends State<LabOptionsScreen> {
             child: SegmentedButton<_Sort>(
               segments: [
                 ButtonSegment(
-                    value: _Sort.cheapest, icon: const Icon(Icons.trending_down_rounded), label: Text(tr('Cheapest'))),
-                ButtonSegment(value: _Sort.real, icon: const Icon(Icons.verified_outlined), label: Text(tr('Real price'))),
-                ButtonSegment(value: _Sort.name, icon: const Icon(Icons.sort_by_alpha_rounded), label: Text(tr('A–Z'))),
+                    value: _Sort.cheapest, icon: const Icon(Icons.trending_down_rounded), label: _segLabel(tr('Cheapest'))),
+                ButtonSegment(value: _Sort.real, icon: const Icon(Icons.verified_outlined), label: _segLabel(tr('Real price'))),
+                ButtonSegment(value: _Sort.name, icon: const Icon(Icons.sort_by_alpha_rounded), label: _segLabel(tr('A–Z'))),
               ],
               selected: {_sort},
               showSelectedIcon: false,
+              style: const ButtonStyle(visualDensity: VisualDensity.compact),
               onSelectionChanged: (s) => setState(() => _sort = s.first),
             ),
           ),
@@ -1032,3 +1033,8 @@ enum _LabFilter {
         _LabFilter.government => _isGov(l),
       };
 }
+
+
+/// One line that shrinks on small phones instead of breaking ("Cheape / st").
+Widget _segLabel(String text) =>
+    FittedBox(fit: BoxFit.scaleDown, child: Text(text, maxLines: 1, softWrap: false));

@@ -4,6 +4,7 @@ Run locally with:
     uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 Then open http://localhost:8000/docs to try the API.
 """
+from pathlib import Path
 import asyncio
 from contextlib import asynccontextmanager
 
@@ -117,6 +118,14 @@ def create_app() -> FastAPI:
     @app.get("/health", tags=["system"])
     async def health():
         return {"status": "ok", "version": "2026-11-27a"}
+
+    # Local testing only: if the web app was built (START_FRONTEND option 3 or
+    # `flutter build web`), serve it at http://localhost:8000/ so the app and the
+    # API share one address. The cloud server has no build folder, so nothing changes there.
+    web_dir = Path(__file__).resolve().parents[2] / "frontend" / "build" / "web"
+    if (web_dir / "index.html").exists() and (web_dir / "main.dart.js").exists():
+        from fastapi.staticfiles import StaticFiles
+        app.mount("/", StaticFiles(directory=web_dir, html=True), name="web")
 
     return app
 

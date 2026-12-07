@@ -1216,8 +1216,10 @@ class _DialPainter extends CustomPainter {
 
 /// Heart that pops and fills when switched on.
 class HeartToggle extends StatelessWidget {
-  const HeartToggle({super.key, required this.on, required this.onChanged, this.size = 24});
+  const HeartToggle({super.key, required this.on, required this.onChanged, this.size = 24, this.offColor});
   final bool on;
+  /// Colour of the empty heart (needed on a white button inside a white-text app bar).
+  final Color? offColor;
   final ValueChanged<bool> onChanged;
   final double size;
 
@@ -1235,7 +1237,7 @@ class HeartToggle extends StatelessWidget {
             scale: Tween(begin: 0.3, end: 1.0).animate(CurvedAnimation(parent: a, curve: Curves.elasticOut)),
             child: child),
         child: Icon(on ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-            key: ValueKey(on), size: size, color: on ? const Color(0xFFE11D48) : null),
+            key: ValueKey(on), size: size, color: on ? const Color(0xFFE11D48) : offColor),
       ),
     );
   }

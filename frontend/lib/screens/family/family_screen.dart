@@ -10,6 +10,7 @@ import '../../widgets/confirm_dialog.dart';
 import '../../widgets/state_views.dart';
 import '../../core/i18n/lang.dart';
 import '../../widgets/motion.dart';
+import '../../widgets/feature_page.dart';
 
 const relations = {
   'mother': 'Mother (Ammi)',
@@ -90,7 +91,7 @@ class _FamilyScreenState extends State<FamilyScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(tr('Family profiles'))),
+      appBar: AppBar(leading: const AppBackButton(), title: Text(tr('Family profiles'))),
       body: FutureBuilder(
         future: _future,
         builder: (context, snap) {

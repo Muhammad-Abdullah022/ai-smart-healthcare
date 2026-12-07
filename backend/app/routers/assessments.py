@@ -7,7 +7,7 @@ Order of work for every request:
   3. Safety post-checks: dosing advice removed; triage can only be raised by rules, never lowered.
   4. Result is saved to the user's own history.
 """
-from datetime import datetime, timezone
+from datetime import datetime, timezone, date
 
 from bson import ObjectId
 from fastapi import APIRouter, Depends, Request, status
@@ -108,6 +108,20 @@ def decide_care_path(ai_path: str, level: str, tests: list[str], specialist: str
     return ai_path, []
 
 
+def _fill_from_profile(body, profile: dict) -> None:
+    if body.age is None and profile.get("date_of_birth"):
+        try:
+            dob = date.fromisoformat(str(profile["date_of_birth"])[:10])
+            today = date.today()
+            age = today.year - dob.year - ((today.month, today.day) < (dob.month, dob.day))
+            if 0 <= age <= 120:
+                body.age = age
+        except ValueError:
+            pass
+    if body.sex is None and profile.get("gender") in ("male", "female"):
+        body.sex = profile["gender"]
+
+
 def _out(doc: dict) -> AssessmentOut:
     return AssessmentOut(id=str(doc["_id"]), **{k: v for k, v in doc.items() if k not in ("_id", "user_id")})
 
@@ -121,6 +135,7 @@ async def assess_symptoms(
     ai: AIService = Depends(get_ai_service),
 ):
     profile = await repo.get_profile(user["_id"]) or {}
+    _fill_from_profile(body, profile)  # don't ask age / sex again when the profile has them
     all_text = " ".join([body.symptoms] + [a.answer for a in body.answers])
     inputs_used = ["symptoms"] + [n for n, v in (("duration", body.duration != "not given"), ("severity", body.severity)) if v] + [
         name for name, value in (("age", body.age), ("sex", body.sex)) if value is not None

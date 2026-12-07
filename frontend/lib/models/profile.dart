@@ -28,6 +28,7 @@ class Profile {
     this.conditions = const [],
     this.emergencyContacts = const [],
     this.language = 'en',
+    this.city,
   });
 
   final String fullName;
@@ -40,6 +41,7 @@ class Profile {
   final List<String> conditions;
   final List<EmergencyContact> emergencyContacts;
   final String language;
+  final String? city;
 
   static const bloodGroups = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'Unknown'];
 
@@ -56,5 +58,6 @@ class Profile {
             .map((e) => EmergencyContact.fromJson(e as Map<String, dynamic>))
             .toList(),
         language: json['language'] as String? ?? 'en',
+        city: json['city'] as String?,
       );
 }

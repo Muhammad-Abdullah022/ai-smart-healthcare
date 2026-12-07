@@ -91,3 +91,20 @@ class FeaturePage extends StatelessWidget {
     );
   }
 }
+
+/// Back arrow that never leaves the user stuck: pops when there is a page behind,
+/// otherwise (opened from a notification link or a reloaded web page) goes Home.
+class AppBackButton extends StatelessWidget {
+  const AppBackButton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BackButton(onPressed: () {
+      if (Navigator.of(context).canPop()) {
+        Navigator.of(context).pop();
+      } else {
+        context.go('/home');
+      }
+    });
+  }
+}

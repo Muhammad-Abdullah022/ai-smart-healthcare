@@ -25,6 +25,7 @@ import 'patient_history_sheet.dart';
 import 'prescribe_sheet.dart';
 import '../../core/i18n/lang.dart';
 import '../../widgets/motion.dart';
+import '../../widgets/feature_page.dart';
 
 /// Live chat between a patient and a doctor, with the consultation steps
 /// (accept → pay with screenshot → doctor confirms → prescription or "visit the clinic").
@@ -483,6 +484,7 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
     return Scaffold(
       backgroundColor: AppColors.primaryTint,
       appBar: AppBar(
+        leading: const AppBackButton(),
         titleSpacing: 0,
         title: Row(children: [
           CircleAvatar(
@@ -938,7 +940,14 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
       if (s == 'requested') {
         hint = 'Request sent. You will be told here as soon as the doctor accepts.';
         buttons.add(_btn('Cancel request', Icons.close, AppColors.textMuted,
-            () => _run(() => _repo.cancel(widget.id)), outlined: true));
+            () async {
+          final ok = await showConfirmDialog(context,
+              title: 'Cancel this request?',
+              message: 'The doctor will not see your request any more. You can send a new one later.',
+              confirmLabel: 'Cancel request',
+              destructive: true);
+          if (ok) _run(() => _repo.cancel(widget.id));
+        }, outlined: true));
       } else if (s == 'awaiting_payment' && c.payment != null) {
         return _payPanel(c.payment!);
       } else if (s == 'payment_submitted') {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -88,7 +89,7 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
                 padding: const EdgeInsets.all(6),
                 child: _roundButton(
                   child: Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppColors.deep),
-                  onTap: () => Navigator.pop(context),
+                  onTap: () => Navigator.of(context).canPop() ? Navigator.pop(context) : context.go('/home'),
                   tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                 ),
               ),
@@ -102,6 +103,7 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
                       valueListenable: FavoriteDoctors.instance,
                       builder: (context, favs, _) => HeartToggle(
                         on: favs.contains(d.id),
+                        offColor: AppColors.deep,
                         onChanged: (v) => FavoriteDoctors.instance.set(d.id, v),
                       ),
                     ),

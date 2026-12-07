@@ -34,6 +34,17 @@ class Validators {
     return null;
   }
 
+  /// Optional phone: empty is fine, otherwise digits with + - ( ) spaces, 7-15 digits.
+  static String? phone(String? value) {
+    final text = value?.trim() ?? '';
+    if (text.isEmpty) return null;
+    final digits = text.replaceAll(RegExp(r'\D'), '');
+    if (!RegExp(r'^[+\d][\d\s\-()]*$').hasMatch(text) || digits.length < 7 || digits.length > 15) {
+      return 'Enter a valid phone number, e.g. 0300-1234567';
+    }
+    return null;
+  }
+
   static String? Function(String?) confirmPassword(String Function() original) {
     return (value) {
       if ((value ?? '').isEmpty) return 'Please confirm your password';

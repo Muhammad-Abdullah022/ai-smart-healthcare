@@ -75,6 +75,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ('Date of birth', profile.dateOfBirth ?? 'Not set'),
                   ('Gender', _gender(profile.gender)),
                   ('Phone', profile.phone ?? 'Not set'),
+                  ('City', profile.city ?? 'Not set'),
                 ]),
                 const SizedBox(height: 16),
                 _InfoCard(title: tr('Medical basics'), rows: [

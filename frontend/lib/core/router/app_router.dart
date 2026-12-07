@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 import '../../models/profile.dart';
 import '../../providers/auth_provider.dart';
@@ -91,7 +92,11 @@ GoRouter createRouter(AuthProvider auth) {
       ),
       GoRoute(
         path: '/profile/edit',
-        builder: (_, state) => EditProfileScreen(profile: state.extra! as Profile),
+        // On web the page can be rebuilt from the address bar, where `extra` is lost:
+        // then load the profile again instead of crashing (grey screen).
+        builder: (_, state) => state.extra is Profile
+            ? EditProfileScreen(profile: state.extra! as Profile)
+            : const _EditProfileLoader(),
       ),
       GoRoute(path: '/settings', builder: (_, __) => const SettingsScreen()),
       GoRoute(path: '/settings/consent', builder: (_, __) => const ConsentScreen()),
@@ -123,4 +128,27 @@ GoRouter createRouter(AuthProvider auth) {
       body: Center(child: Text(tr('Page not found'))),
     ),
   );
+}
+
+
+class _EditProfileLoader extends StatelessWidget {
+  const _EditProfileLoader();
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<Profile>(
+      future: context.read<AuthProvider>().repository.getProfile(),
+      builder: (context, snap) {
+        if (snap.hasData) return EditProfileScreen(profile: snap.data!);
+        return Scaffold(
+          appBar: AppBar(),
+          body: Center(
+            child: snap.hasError
+                ? Text('Could not load your profile. Please go back and try again.')
+                : const CircularProgressIndicator(),
+          ),
+        );
+      },
+    );
+  }
 }

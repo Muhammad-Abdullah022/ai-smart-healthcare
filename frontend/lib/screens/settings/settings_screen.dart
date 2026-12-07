@@ -15,6 +15,7 @@ import '../../widgets/confirm_dialog.dart';
 import '../../widgets/section_card.dart';
 import '../../core/i18n/lang.dart';
 import '../../widgets/motion.dart';
+import '../../widgets/feature_page.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -35,7 +36,7 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final user = context.watch<AuthProvider>().user;
     return Scaffold(
-      appBar: AppBar(title: Text(tr('Settings'), style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800))),
+      appBar: AppBar(leading: const AppBackButton(), title: Text(tr('Settings'), style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: staggered([
@@ -47,9 +48,7 @@ class SettingsScreen extends StatelessWidget {
               subtitle: user?.email ?? '',
               color: AppColors.primary,
               tint: AppColors.primaryTint,
-              trailing: user == null || user.emailVerified
-                  ? null
-                  : Text(tr('Not verified'), style: TextStyle(color: AppColors.warning, fontSize: 12)),
+              // No "Not verified" badge: the app has no email-verification step, so the user could never clear it.
             ),
             ListRow(
               icon: Icons.person_outline,

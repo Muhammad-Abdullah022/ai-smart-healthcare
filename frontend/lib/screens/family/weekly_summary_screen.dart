@@ -7,6 +7,7 @@ import '../../services/care_repository.dart';
 import '../../widgets/state_views.dart';
 import '../../core/i18n/lang.dart';
 import '../../widgets/motion.dart';
+import '../../widgets/feature_page.dart';
 
 /// "Your week in health" — the same summary that arrives as a notification every Sunday.
 class WeeklySummaryScreen extends StatefulWidget {
@@ -23,7 +24,7 @@ class _WeeklySummaryScreenState extends State<WeeklySummaryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(tr('Your week in health'))),
+      appBar: AppBar(leading: const AppBackButton(), title: Text(tr('Your week in health'))),
       body: FutureBuilder<Map<String, dynamic>>(
         future: _future,
         builder: (context, snap) {

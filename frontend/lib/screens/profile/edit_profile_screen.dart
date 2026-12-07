@@ -26,6 +26,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _name;
   late final TextEditingController _phone;
+  late final TextEditingController _city;
   late final TextEditingController _allergies;
   late final TextEditingController _conditions;
   late final TextEditingController _contactName;
@@ -43,6 +44,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     final contact = p.emergencyContacts.isEmpty ? null : p.emergencyContacts.first;
     _name = TextEditingController(text: p.fullName);
     _phone = TextEditingController(text: p.phone ?? '');
+    _city = TextEditingController(text: p.city ?? '');
     _allergies = TextEditingController(text: p.allergies.join(', '));
     _conditions = TextEditingController(text: p.conditions.join(', '));
     _contactName = TextEditingController(text: contact?.name ?? '');
@@ -54,7 +56,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   @override
   void dispose() {
-    for (final c in [_name, _phone, _allergies, _conditions, _contactName, _contactPhone]) {
+    for (final c in [_name, _phone, _city, _allergies, _conditions, _contactName, _contactPhone]) {
       c.dispose();
     }
     super.dispose();
@@ -80,7 +82,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     final hasContact = _contactName.text.trim().isNotEmpty;
-    if (hasContact && _contactPhone.text.trim().length < 5) {
+    if (hasContact && (_contactPhone.text.trim().isEmpty || Validators.phone(_contactPhone.text) != null)) {
       setState(() => _error = 'Please enter a valid phone number for the emergency contact.');
       return;
     }
@@ -91,6 +93,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     final changes = <String, dynamic>{
       'full_name': _name.text.trim(),
       'phone': _phone.text.trim().isEmpty ? null : _phone.text.trim(),
+      if (_city.text.trim().isNotEmpty) 'city': _city.text.trim(),
       'blood_group': _bloodGroup,
       'gender': _gender,
       'date_of_birth': _dob == null ? null : _formatDate(_dob!),
@@ -125,7 +128,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           children: staggered([
             AppTextField(label: tr('Full name'), controller: _name, icon: Icons.person_outline, validator: Validators.fullName),
             AppTextField(
-                label: tr('Phone'), controller: _phone, icon: Icons.phone_outlined, keyboardType: TextInputType.phone),
+                label: tr('Phone'),
+                controller: _phone,
+                icon: Icons.phone_outlined,
+                keyboardType: TextInputType.phone,
+                validator: Validators.phone),
+            AppTextField(
+                label: tr('City'),
+                controller: _city,
+                icon: Icons.location_city_outlined,
+                hint: tr('e.g. Lahore (used for nearby doctors and labs)')),
             Text(tr('Date of birth'), style: Theme.of(context).textTheme.labelLarge),
             const SizedBox(height: 6),
             OutlinedButton.icon(
@@ -166,6 +178,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               controller: _contactPhone,
               icon: Icons.phone_outlined,
               keyboardType: TextInputType.phone,
+              validator: Validators.phone,
               textInputAction: TextInputAction.done,
             ),
             if (_error != null) ErrorBanner(_error!),

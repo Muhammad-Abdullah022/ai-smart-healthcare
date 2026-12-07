@@ -16,6 +16,7 @@ import 'consultation_screen.dart';
 import '../../core/i18n/lang.dart';
 import '../../widgets/motion.dart';
 import '../doctors/sheet_parts.dart';
+import '../../widgets/feature_page.dart';
 
 Color statusColor(String s) => switch (s) {
       'requested' => AppColors.records,
@@ -144,7 +145,7 @@ class _MyConsultationsScreenState extends State<MyConsultationsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(tr('Online consultations'))),
+      appBar: AppBar(leading: const AppBackButton(), title: Text(tr('Online consultations'))),
       body: FutureBuilder<List<ConsultSummary>>(
         future: _future,
         builder: (context, snap) {
@@ -157,6 +158,8 @@ class _MyConsultationsScreenState extends State<MyConsultationsScreen> {
               title: tr('No consultations yet'),
               message: 'Ask the AI chatbot about your symptoms, then choose a doctor with the "Online" badge to chat, '
                   'pay and get a prescription.',
+              actionLabel: tr('Find a doctor'),
+              onAction: () => context.push('/feature/10'),
             );
           }
           return RefreshIndicator(

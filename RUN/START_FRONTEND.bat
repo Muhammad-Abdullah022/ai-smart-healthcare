@@ -22,8 +22,9 @@ if defined LANIP (
 echo.
 echo   1 = Chrome  ^(opens http://localhost:5000 - stable, no "web debug service" error^)
 echo   2 = Phone / emulator / Windows ^(choose the device in the next list^)
+echo   3 = Chrome FAST ^(release build: loads in seconds, for testing/demo; no hot reload^)
 set CHOICE=1
-set /p CHOICE=Type 1 or 2 and press Enter [1]: 
+set /p CHOICE=Type 1, 2 or 3 and press Enter [1]: 
 if "%CHOICE%"=="2" (
   call flutter run %DEFINES%
 ) else (
@@ -31,6 +32,10 @@ if "%CHOICE%"=="2" (
   echo Starting the web app... Chrome opens by itself when it is ready ^(first time takes 1-2 minutes^).
   echo Keep this window open. Press r here to reload after code changes, q to stop.
   start "" /b powershell -NoProfile -Command "for($i=0;$i -lt 240;$i++){try{Invoke-WebRequest -UseBasicParsing http://localhost:5000 -TimeoutSec 2 | Out-Null; Start-Process 'http://localhost:5000'; break}catch{Start-Sleep 2}}"
-  call flutter run -d web-server --web-hostname localhost --web-port 5000 %DEFINES%
+  if "%CHOICE%"=="3" (
+    call flutter run -d web-server --release --web-hostname localhost --web-port 5000 %DEFINES%
+  ) else (
+    call flutter run -d web-server --web-hostname localhost --web-port 5000 %DEFINES%
+  )
 )
 pause
