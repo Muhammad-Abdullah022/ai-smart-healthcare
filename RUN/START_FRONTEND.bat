@@ -23,8 +23,9 @@ echo.
 echo   1 = Chrome  ^(opens http://localhost:5000 - stable, no "web debug service" error^)
 echo   2 = Phone / emulator / Windows ^(choose the device in the next list^)
 echo   3 = Chrome FAST ^(release build: loads in seconds, for testing/demo; no hot reload^)
-set CHOICE=1
-set /p CHOICE=Type 1, 2 or 3 and press Enter [1]: 
+echo   ^(no key pressed in 10 seconds = 3^)
+choice /c 123 /t 10 /d 3 /n /m "Press 1, 2 or 3: "
+set CHOICE=%ERRORLEVEL%
 if "%CHOICE%"=="2" (
   call flutter run %DEFINES%
 ) else (

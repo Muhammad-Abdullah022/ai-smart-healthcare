@@ -83,13 +83,39 @@ LIMITATIONS = (
 )
 
 
+class _ConsentCheckedAI:
+    """The AI service, but it first checks the user's "AI processing" choice.
+
+    Opt-out: a user who never touched the switch can use AI (it is explained at sign-up);
+    a user who turned it OFF in Privacy & consent gets a clear message instead of their
+    health text being sent to Gemini / Groq.
+    """
+
+    def __init__(self, service: AIService, request: Request):
+        self._service, self._request = service, request
+
+    def __getattr__(self, name):
+        return getattr(self._service, name)
+
+    async def generate(self, *args, **kwargs):
+        user_id = getattr(self._request.state, "user_id", None)
+        if user_id is not None:
+            latest = await self._request.app.state.db.consents.find_one(
+                {"user_id": user_id, "category": "ai_processing"}, sort=[("created_at", -1)])
+            if latest is not None and not latest.get("granted"):
+                raise ApiError(status.HTTP_403_FORBIDDEN, "consent_required",
+                               "You turned off 'AI processing' in Privacy & consent. "
+                               "Turn it on to use the AI features.")
+        return await self._service.generate(*args, **kwargs)
+
+
 def get_ai_service(request: Request) -> AIService:
     # Tests put a fake service on app.state.ai.
     service = getattr(request.app.state, "ai", None)
     if service is None:
         # Built once and kept, so providers remember things like a working Groq model.
         service = request.app.state.ai = AIService.from_settings(get_settings())
-    return service
+    return _ConsentCheckedAI(service, request)  # type: ignore[return-value]
 
 
 def _raise_to(level: str, minimum: str) -> str:

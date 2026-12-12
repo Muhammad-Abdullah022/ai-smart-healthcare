@@ -10,6 +10,7 @@ import '../../widgets/section_card.dart';
 import '../../widgets/state_views.dart';
 import '../../core/i18n/lang.dart';
 import '../../widgets/motion.dart';
+import 'edit_profile_screen.dart';
 
 /// Shows the user's profile loaded from the backend.
 class ProfileScreen extends StatefulWidget {
@@ -98,7 +99,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   icon: const Icon(Icons.edit_outlined),
                   label: Text(tr('Edit profile')),
                   onPressed: () async {
-                    final changed = await context.push<bool>('/profile/edit', extra: profile);
+                    // A plain page (not a go_router route): saving refreshes the signed-in user, and a
+                    // router refresh would otherwise rebuild this page and lose the profile.
+                    final changed = await Navigator.of(context).push<bool>(
+                        MaterialPageRoute(builder: (_) => EditProfileScreen(profile: profile)));
                     if (changed == true) _reload();
                   },
                 ),

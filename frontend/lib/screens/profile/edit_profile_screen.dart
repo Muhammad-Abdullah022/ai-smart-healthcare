@@ -7,7 +7,6 @@ import '../../services/api_client.dart';
 import '../../utils/validators.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_text_field.dart';
-import '../../widgets/confirm_dialog.dart';
 import '../../widgets/error_banner.dart';
 import '../../core/i18n/lang.dart';
 import '../../widgets/motion.dart';

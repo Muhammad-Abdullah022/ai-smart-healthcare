@@ -50,3 +50,13 @@ def test_new_password_must_differ(registered):
     r = client.post("/auth/change-password", headers=h,
                     json={"current_password": "Secure123", "new_password": "Secure123"})
     assert r.status_code == 422
+
+
+def test_ai_processing_switch_is_respected(registered):
+    client, tokens = registered
+    h = auth_header(tokens)
+    states = {c["category"]: c["granted"] for c in client.get("/consents", headers=h).json()}
+    assert states["ai_processing"] is True and states["mental_health"] is False
+    client.post("/consents", headers=h, json={"category": "ai_processing", "granted": False})
+    r = client.post("/assessments/symptoms", headers=h, json={"symptoms": "fever and headache for 2 days"})
+    assert r.status_code == 403 and "AI processing" in r.json()["error"]["message"]

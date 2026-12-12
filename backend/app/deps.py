@@ -19,6 +19,7 @@ def get_repo(db=Depends(get_db)) -> UserRepository:
 
 
 async def get_current_user(
+    request: Request,
     credentials: HTTPAuthorizationCredentials | None = Depends(_bearer),
     repo: UserRepository = Depends(get_repo),
 ) -> dict:
@@ -37,6 +38,7 @@ async def get_current_user(
         raise ApiError(status.HTTP_401_UNAUTHORIZED, "invalid_token", "Please log in again.")
     if user.get("disabled") or user.get("approval") in ("pending", "rejected"):
         raise ApiError(status.HTTP_401_UNAUTHORIZED, "account_disabled", "This account cannot be used right now.")
+    request.state.user_id = user["_id"]  # lets AI calls check the user's "AI processing" consent
     return user
 
 

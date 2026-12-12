@@ -48,9 +48,12 @@ class ConsentState(BaseModel):
     updated_at: datetime | None
 
 
+OPT_OUT = {"ai_processing"}
+
+
 async def has_consent(db, user_id, category: str) -> bool:
     latest = await db.consents.find_one({"user_id": user_id, "category": category}, sort=[("created_at", -1)])
-    return bool(latest and latest["granted"])
+    return bool(latest["granted"]) if latest else category in OPT_OUT
 
 
 async def require_consent(db, user_id, category: str) -> None:
@@ -67,7 +70,9 @@ async def list_consents(user: dict = Depends(get_current_user), db=Depends(get_d
                                             sort=[("created_at", -1)])
         states.append(ConsentState(
             category=category, description=description,
-            granted=bool(latest and latest["granted"]),
+            # "AI processing" is on until the user turns it off (the AI is the core of the app);
+            # every other permission starts off.
+            granted=bool(latest["granted"]) if latest else category in OPT_OUT,
             version=latest["version"] if latest else None,
             updated_at=latest["created_at"] if latest else None,
         ))
